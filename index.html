@@ -98,6 +98,9 @@
   <div class="controles">
     <button id="btnIniciar">Iniciar cámara</button>
     <button id="btnSiguiente" disabled>Buscar / Siguiente</button>
+    <button id="btnMicro" type="button">Mic: ON</button>
+    <button id="btnCamara" type="button">Cambiar cámara</button>
+    
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -273,6 +276,47 @@
 
     btnIniciar.addEventListener("click", iniciarCamara);
     btnSiguiente.addEventListener("click", buscarPareja);
+    const btnMicro = document.getElementById("btnMicro");
+const btnCamara = document.getElementById("btnCamara");
+let facingModeActual = "user";
+let microActivo = true;
+
+btnMicro?.addEventListener("click", () => {
+  if (!localStream) return;
+  const audioTracks = localStream.getAudioTracks();
+  if (!audioTracks.length) return;
+
+  microActivo = !microActivo;
+  audioTracks.forEach((track) => (track.enabled = microActivo));
+  btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF";
+});
+
+btnCamara?.addEventListener("click", async () => {
+  if (!pc || !localStream) return;
+
+  facingModeActual = facingModeActual === "user" ? "environment" : "user";
+
+  const nuevoStream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: facingModeActual } },
+    audio: false,
+  });
+
+  const nuevoVideoTrack = nuevoStream.getVideoTracks()[0];
+  nuevoVideoTrack.enabled = true;
+
+  const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
+  if (sender) {
+    await sender.replaceTrack(nuevoVideoTrack);
+  }
+
+  localStream.getVideoTracks().forEach((t) => {
+    t.stop();
+    localStream.removeTrack(t);
+  });
+  localStream.addTrack(nuevoVideoTrack);
+  videoLocal.srcObject = localStream;
+});
+    
   </script>
 </body>
 </html>
