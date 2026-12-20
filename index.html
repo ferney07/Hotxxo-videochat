@@ -293,7 +293,7 @@ btnMicro?.addEventListener("click", () => {
   btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF";
 });
 
-btnCamara?.addEventListener("click", async () => {
+  btnCamara?.addEventListener("click", async () => {
   if (!pc || !localStream) {
     setEstado("Inicia la cámara y conecta antes de cambiar de lente.");
     return;
@@ -305,20 +305,21 @@ btnCamara?.addEventListener("click", async () => {
   const modoRespaldo = facingModeActual;
 
   try {
+    setEstado("Cambiando lente...");
     const dispositivos = await navigator.mediaDevices.enumerateDevices();
     camarasDisponibles = dispositivos.filter((d) => d.kind === "videoinput");
 
-    // 1. Libera el sensor actual antes de abrir el siguiente (clave para NotReadableError)
+    // 1. Apaga el sensor actual y espera 650ms (vital para Xiaomi / MIUI / HyperOS)
     tracksPrevios.forEach((t) => t.stop());
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 650));
 
     let nuevoStream = null;
     const siguienteModo = facingModeActual === "user" ? "environment" : "user";
 
-    // 2. Intenta con facingMode primero (suele ser más estable en Android)
+    // 2. Intenta primero por facingMode (suele abrir el lente principal sin tocar lentes macro)
     try {
       nuevoStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: siguienteModo } },
+        video: { facingMode: siguienteModo },
         audio: false,
       });
       facingModeActual = siguienteModo;
@@ -326,17 +327,22 @@ btnCamara?.addEventListener("click", async () => {
       nuevoStream = null;
     }
 
-    // 3. Respaldo por deviceId si facingMode no abrió otro lente
+    // 3. Respaldo por deviceId buscando etiquetas principales si facingMode falló
     if (!nuevoStream && camarasDisponibles.length > 1) {
       const candidatas = camarasDisponibles.filter((d) => d.deviceId && d.deviceId !== idActual);
-      const lista = candidatas.length ? candidatas : camarasDisponibles;
-      indiceCamaraActual = (indiceCamaraActual + 1) % lista.length;
-      const elegida = lista[indiceCamaraActual];
+      // Prioriza cámaras que digan "back" o "front" y evita lentes auxiliares si es posible
+      const principal = candidatas.find((d) =>
+        siguienteModo === "environment"
+          ? /back|rear|trasera|0/i.test(d.label)
+          : /front|user|frontal|1/i.test(d.label)
+      );
+      const elegida = principal || candidatas[0] || camarasDisponibles[0];
 
       nuevoStream = await navigator.mediaDevices.getUserMedia({
-        video: { deviceId: { ideal: elegida.deviceId } },
+        video: { deviceId: { exact: elegida.deviceId } },
         audio: false,
       });
+      facingModeActual = siguienteModo;
     }
 
     const nuevoVideoTrack = nuevoStream?.getVideoTracks()[0];
@@ -352,16 +358,17 @@ btnCamara?.addEventListener("click", async () => {
 
     videoLocal.srcObject = localStream;
     await videoLocal.play().catch(() => {});
-    setEstado("Cámara cambiada.");
+    setEstado("¡Conectado en videollamada!");
   } catch (err) {
     console.error("Error al cambiar cámara:", err);
 
-    // Intento de recuperación para no dejar el recuadro negro
+    // Recupera la cámara anterior para no dejar el recuadro negro
     try {
+      await new Promise((r) => setTimeout(r, 400));
       const fallbackStream = await navigator.mediaDevices.getUserMedia({
         video: idActual
           ? { deviceId: { ideal: idActual } }
-          : { facingMode: { ideal: modoRespaldo } },
+          : { facingMode: modoRespaldo },
         audio: false,
       });
       const fallbackTrack = fallbackStream.getVideoTracks()[0];
@@ -373,12 +380,13 @@ btnCamara?.addEventListener("click", async () => {
         videoLocal.srcObject = localStream;
         await videoLocal.play().catch(() => {});
       }
-    } catch (_) {}
-
-    setEstado("Error cámara: " + (err?.name || "no disponible"));
+      setEstado("Este navegador bloqueó el otro lente; se mantuvo la cámara actual.");
+    } catch (_) {
+      setEstado("No se pudo reactivar la cámara.");
+    }
   }
 });
-      
+  
       
   </script>
 </body>
