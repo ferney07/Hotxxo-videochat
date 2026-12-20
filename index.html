@@ -280,6 +280,8 @@
 const btnCamara = document.getElementById("btnCamara");
 let facingModeActual = "user";
 let microActivo = true;
+let camarasDisponibles = [];
+let indiceCamaraActual = 0;
 
 btnMicro?.addEventListener("click", () => {
   if (!localStream) return;
@@ -292,31 +294,52 @@ btnMicro?.addEventListener("click", () => {
 });
 
 btnCamara?.addEventListener("click", async () => {
-  if (!pc || !localStream) return;
-
-  facingModeActual = facingModeActual === "user" ? "environment" : "user";
-
-  const nuevoStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: facingModeActual } },
-    audio: false,
-  });
-
-  const nuevoVideoTrack = nuevoStream.getVideoTracks()[0];
-  nuevoVideoTrack.enabled = true;
-
-  const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
-  if (sender) {
-    await sender.replaceTrack(nuevoVideoTrack);
+  if (!pc || !localStream) {
+    setEstado("Inicia la cámara y conecta antes de cambiar de lente.");
+    return;
   }
 
-  localStream.getVideoTracks().forEach((t) => {
-    t.stop();
-    localStream.removeTrack(t);
-  });
-  localStream.addTrack(nuevoVideoTrack);
-  videoLocal.srcObject = localStream;
+  try {
+    const dispositivos = await navigator.mediaDevices.enumerateDevices();
+    camarasDisponibles = dispositivos.filter((d) => d.kind === "videoinput");
+
+    let constraintsVideo;
+    if (camarasDisponibles.length > 1) {
+      indiceCamaraActual = (indiceCamaraActual + 1) % camarasDisponibles.length;
+      const camaraElegida = camarasDisponibles[indiceCamaraActual];
+      constraintsVideo = { deviceId: { exact: camaraElegida.deviceId } };
+    } else {
+      facingModeActual = facingModeActual === "user" ? "environment" : "user";
+      constraintsVideo = { facingMode: { exact: facingModeActual } };
+    }
+
+    const nuevoStream = await navigator.mediaDevices.getUserMedia({
+      video: constraintsVideo,
+      audio: false,
+    });
+
+    const nuevoVideoTrack = nuevoStream.getVideoTracks()[0];
+    if (!nuevoVideoTrack) return;
+
+    const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+    if (sender) {
+      await sender.replaceTrack(nuevoVideoTrack);
+    }
+
+    localStream.getVideoTracks().forEach((t) => {
+      t.stop();
+      localStream.removeTrack(t);
+    });
+    localStream.addTrack(nuevoVideoTrack);
+
+    videoLocal.srcObject = localStream;
+    await videoLocal.play().catch(() => {});
+  } catch (err) {
+    console.error("Error al cambiar cámara:", err);
+    setEstado("No se pudo cambiar de cámara en este dispositivo.");
+  }
 });
-    
+      
   </script>
 </body>
 </html>
