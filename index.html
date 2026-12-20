@@ -299,46 +299,66 @@ btnCamara?.addEventListener("click", async () => {
     return;
   }
 
+  const trackAnterior = localStream.getVideoTracks()[0] || null;
+  const idActual = trackAnterior?.getSettings?.().deviceId || null;
+
   try {
     const dispositivos = await navigator.mediaDevices.enumerateDevices();
     camarasDisponibles = dispositivos.filter((d) => d.kind === "videoinput");
 
-    let constraintsVideo;
+    let nuevoStream = null;
+
     if (camarasDisponibles.length > 1) {
-      indiceCamaraActual = (indiceCamaraActual + 1) % camarasDisponibles.length;
-      const camaraElegida = camarasDisponibles[indiceCamaraActual];
-      constraintsVideo = { deviceId: { exact: camaraElegida.deviceId } };
-    } else {
-      facingModeActual = facingModeActual === "user" ? "environment" : "user";
-      constraintsVideo = { facingMode: { exact: facingModeActual } };
+      // Intenta primero una cámara distinta a la actual
+      const candidatas = camarasDisponibles.filter((d) => d.deviceId && d.deviceId !== idActual);
+      const lista = candidatas.length ? candidatas : camarasDisponibles;
+      indiceCamaraActual = (indiceCamaraActual + 1) % lista.length;
+      const elegida = lista[indiceCamaraActual];
+
+      try {
+        nuevoStream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { ideal: elegida.deviceId } },
+          audio: false,
+        });
+      } catch (_) {
+        nuevoStream = null;
+      }
     }
 
-    const nuevoStream = await navigator.mediaDevices.getUserMedia({
-      video: constraintsVideo,
-      audio: false,
-    });
+    if (!nuevoStream) {
+      facingModeActual = facingModeActual === "user" ? "environment" : "user";
+      nuevoStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingModeActual } },
+        audio: false,
+      });
+    }
 
     const nuevoVideoTrack = nuevoStream.getVideoTracks()[0];
-    if (!nuevoVideoTrack) return;
+    if (!nuevoVideoTrack) throw new Error("Sin track de video");
 
     const sender = pc.getSenders().find((s) => s.track?.kind === "video");
     if (sender) {
       await sender.replaceTrack(nuevoVideoTrack);
     }
 
+    localStream.removeTrack(trackAnterior || nuevoVideoTrack);
     localStream.getVideoTracks().forEach((t) => {
-      t.stop();
-      localStream.removeTrack(t);
+      if (t !== nuevoVideoTrack) {
+        t.stop();
+        localStream.removeTrack(t);
+      }
     });
     localStream.addTrack(nuevoVideoTrack);
 
     videoLocal.srcObject = localStream;
     await videoLocal.play().catch(() => {});
+    setEstado("Cámara cambiada.");
   } catch (err) {
     console.error("Error al cambiar cámara:", err);
-    setEstado("No se pudo cambiar de cámara en este dispositivo.");
+    setEstado("Error cámara: " + (err?.name || "no disponible"));
   }
 });
+      
       
   </script>
 </body>
