@@ -310,7 +310,7 @@ btnCamara?.addEventListener("click", async () => {
 
     // 1. Libera el sensor actual antes de abrir el siguiente (clave para NotReadableError)
     tracksPrevios.forEach((t) => t.stop());
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, 600));
 
     let nuevoStream = null;
     const siguienteModo = facingModeActual === "user" ? "environment" : "user";
