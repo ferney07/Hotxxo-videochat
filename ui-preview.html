@@ -628,4 +628,143 @@
       });
     }
 
-    function selectFromSheet(gifttFromSheet(gift
+        function selectFromSheet(giftId) {
+      if (giftId !== 'rose') {
+        const base = ['rose', ...favIds.filter(id => id !== 'rose')];
+        const filtered = base.filter(id => id !== giftId);
+        filtered[filtered.length - 1] = giftId;
+        favIds = filtered.slice(0, 4);
+        saveFavs();
+      }
+      closeGiftSheet();
+      document.getElementById('favBar').classList.add('open');
+      renderFavBar();
+      showToast(`${GIFTS.find(g => g.id === giftId).name} en tus favoritos`);
+      sendGift(giftId);
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfxBtn').textContent = sfxEnabled ? '🔊' : '🔇';
+    }
+
+    function playGiftSound(fx) {
+      if (!sfxEnabled) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (fx === 'rose') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (fx === 'cheers') {
+        [1760, 2349].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.11, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.55);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.58);
+        });
+      } else if (fx === 'champagne') {
+        const pop = audioCtx.createOscillator();
+        const popGain = audioCtx.createGain();
+        pop.frequency.setValueAtTime(220, now);
+        pop.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+        popGain.gain.setValueAtTime(0.22, now);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        pop.connect(popGain).connect(audioCtx.destination);
+        pop.start(now); pop.stop(now + 0.13);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.65);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.25));
+        const noise = audioCtx.createBufferSource();
+        const filter = audioCtx.createBiquadFilter();
+        const nGain = audioCtx.createGain();
+        filter.type = 'highpass'; filter.frequency.value = 3200;
+        nGain.gain.setValueAtTime(0.14, now + 0.08);
+        noise.buffer = buf;
+        noise.connect(filter).connect(nGain).connect(audioCtx.destination);
+        noise.start(now + 0.08);
+      } else if (fx === 'galaxy') {
+        [220, 277.18, 329.63, 440].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.08 + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + idx * 0.08); osc.stop(now + 2.05);
+        });
+      } else {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    }
+
+    function playGiftFx(gift) {
+      const layer = document.getElementById('fxLayer');
+      layer.innerHTML = '';
+      if (gift.fx === 'cheers') {
+        layer.innerHTML = `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>`;
+      } else if (gift.fx === 'galaxy') {
+        layer.innerHTML = `<div class="galaxy-fx">🌌</div>`;
+      } else {
+        layer.innerHTML = `<div class="pop-gift">${gift.icon}</div>`;
+      }
+      playGiftSound(gift.fx);
+      setTimeout(() => { if (layer.firstChild) layer.innerHTML = ''; }, 2150);
+    }
+
+    function showToast(text) {
+      const stage = document.querySelector('.stage');
+      const prev = stage.querySelector('.toast-msg');
+      if (prev) prev.remove();
+      const el = document.createElement('div');
+      el.className = 'toast-msg';
+      el.textContent = text;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1700);
+    }
+
+    function sendGift(giftId) {
+      const g = GIFTS.find(x => x.id === giftId);
+      if (!g) return;
+      if (gold < g.cost) {
+        showToast('Saldo insuficiente en Oro');
+        return;
+      }
+      gold -= g.cost;
+      document.getElementById('balanceBadge').textContent = `🪙 ${gold} Oro`;
+      document.getElementById('walletBadge').textContent = `🪙 ${gold} Oro`;
+      document.getElementById('stageStatus').textContent = `Enviaste ${g.name} (${g.cost} Oro)`;
+      playGiftFx(g);
+    }
+
+    renderFavBar();
+  </script>
+</body>
+</html>
+
