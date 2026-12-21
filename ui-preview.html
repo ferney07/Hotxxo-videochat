@@ -55,6 +55,17 @@
     .tab-btn.active, .btn.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
+    .btn.gift-btn {
+      width: 48px;
+      padding: 11px 0;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255,59,127,0.28), rgba(124,92,255,0.28));
+      border: 1px solid rgba(255,255,255,0.18);
+    }
     input, select {
       width: 100%;
       padding: 11px 12px;
@@ -79,17 +90,22 @@
       font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
+      background: rgba(250,204,21,0.14);
+      color: #fde047;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok {
       background: rgba(34,197,94,0.16);
       color: #86efac;
-      font-weight: 600;
     }
 
     /* Aleatorio */
     .stage {
       position: relative;
       flex: 1;
-      min-height: 360px;
-      background: #06070a;
+      min-height: 390px;
+      background: radial-gradient(circle at 50% 25%, #19152b, #06070a 70%);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
@@ -100,9 +116,9 @@
     .pip {
       position: absolute;
       right: 12px;
-      bottom: 76px;
-      width: 104px;
-      height: 148px;
+      bottom: 126px;
+      width: 98px;
+      height: 136px;
       border-radius: 14px;
       background: var(--panel-2);
       border: 2px solid rgba(255,255,255,0.22);
@@ -111,17 +127,191 @@
       justify-content: center;
       font-size: 12px;
       color: var(--muted);
+      z-index: 2;
     }
-    .controls {
+
+    /* Animación de regalos */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .toast-msg {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,24,36,0.92);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 6;
+    }
+    .cheers-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 56px;
+    }
+    .glass-l { animation: clinkLeft 1.1s ease-out forwards; }
+    .glass-r { animation: clinkRight 1.1s ease-out forwards; }
+    @keyframes clinkLeft {
+      0% { transform: translate(-110px, 35px) rotate(-28deg) scale(0.7); opacity: 0; }
+      45% { transform: translate(6px, -6px) rotate(12deg) scale(1.15); opacity: 1; }
+      65% { transform: translate(-6px, 0) rotate(-6deg) scale(1); }
+      100% { transform: translate(0, -28px) scale(0.95); opacity: 0; }
+    }
+    @keyframes clinkRight {
+      0% { transform: translate(110px, 35px) rotate(28deg) scale(0.7); opacity: 0; }
+      45% { transform: translate(-6px, -6px) rotate(-12deg) scale(1.15); opacity: 1; }
+      65% { transform: translate(6px, 0) rotate(6deg) scale(1); }
+      100% { transform: translate(0, -28px) scale(0.95); opacity: 0; }
+    }
+    .pop-gift {
+      font-size: 64px;
+      animation: popRise 1.3s ease-out forwards;
+    }
+    @keyframes popRise {
+      0% { transform: translateY(30px) scale(0.5); opacity: 0; }
+      35% { transform: translateY(-10px) scale(1.22); opacity: 1; }
+      100% { transform: translateY(-75px) scale(1.05); opacity: 0; }
+    }
+    .galaxy-fx {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,59,127,0.45), rgba(124,92,255,0.38) 48%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      animation: galaxyPulse 2.1s ease-out forwards;
+    }
+    @keyframes galaxyPulse {
+      0% { transform: scale(0.25) rotate(-25deg); opacity: 0; }
+      35% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1.65) rotate(35deg); opacity: 0; }
+    }
+
+    /* Favoritos en llamada */
+    .dock {
       position: absolute;
       left: 10px;
       right: 10px;
       bottom: 10px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
+      z-index: 4;
+    }
+    .fav-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20,24,36,0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .fav-bar.open { display: flex; }
+    .fav-slot {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .fav-slot .ico { font-size: 18px; line-height: 1.1; }
+    .fav-more {
+      width: 36px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(135deg, rgba(255,59,127,0.25), rgba(124,92,255,0.25));
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
     }
+    .controls {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+    }
+    .controls .btn { padding: 10px 10px; font-size: 12px; }
+    .controls .btn.primary { flex: 1; }
+
+    /* Cajón deslizable completo */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 20;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-height: 70dvh;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      margin: 0 auto;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .gift-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .gift-card.is-fav { border-color: var(--accent); }
+    .gift-card .ico { font-size: 26px; }
 
     /* Catálogo */
     .grid {
@@ -157,6 +347,7 @@
       grid-template-columns: repeat(4, 1fr);
       padding: 8px 6px;
       gap: 4px;
+      z-index: 10;
     }
     .nav button {
       background: transparent;
@@ -210,7 +401,7 @@
       <input type="email" placeholder="Correo electrónico" />
       <select id="genderSelect">
         <option value="male">Hombre (Espectador)</option>
-        <option value="female">Mujer (Solicitar modo modelo)</option>
+        <option value="female">Mujer (Solicitar acceso)</option>
       </select>
       <button class="btn primary" onclick="enterApp()">Continuar</button>
     </div>
@@ -219,40 +410,63 @@
   <!-- 2. ALEATORIO -->
   <section id="view-random" class="screen">
     <div class="topbar">
-      <span><strong>Ruleta 1-a-1</strong> · Modelos</span>
-      <span class="badge">Saldo: 120 cr</span>
+      <span><strong>Ruleta 1-a-1</strong> · En vivo</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="sfxBtn" type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleSfx()">🔊</button>
+        <span id="balanceBadge" class="badge">🪙 120 Oro</span>
+      </div>
     </div>
     <div class="stage">
-      <span style="color:var(--muted);">Conectando con modelo femenina...</span>
+      <span id="stageStatus" style="color:var(--muted);">Conectando en sala privada...</span>
       <div class="pip">Tu cámara (PiP)</div>
-      <div class="controls">
-        <button class="btn primary">Siguiente</button>
-        <button class="btn">Mic: ON</button>
-        <button class="btn">Cambiar cámara</button>
-        <button class="btn">Regalo</button>
+      <div id="fxLayer" class="fx-layer"></div>
+
+      <div class="dock">
+        <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
+        <div class="controls">
+          <button class="btn primary">Siguiente</button>
+          <button class="btn">Mic: ON</button>
+          <button class="btn">Cámara</button>
+          <button type="button" class="btn gift-btn" aria-label="Abrir favoritos de regalos" onclick="toggleFavBar()">🎁</button>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- CAJÓN DESLIZABLE DE TODOS LOS REGALOS -->
+  <div id="giftSheetBackdrop" class="sheet-backdrop" onclick="onBackdropClick(event)">
+    <div class="sheet" role="dialog" aria-label="Todos los regalos">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:14px;">Todos los regalos</strong>
+          <div style="font-size:11px;color:var(--muted);">Al elegir uno entra a tus favoritos (Rosa fija)</div>
+        </div>
+        <button type="button" onclick="closeGiftSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="allGiftsGrid" class="catalog-grid"></div>
+    </div>
+  </div>
 
   <!-- 3. CATALOGO -->
   <section id="view-catalog" class="screen">
     <div class="topbar">
       <span><strong>Catálogo</strong></span>
-      <span class="badge">En línea</span>
+      <span class="badge ok">En línea</span>
     </div>
     <div class="grid">
-      <article class="card" onclick="openVerifyHint('Valentina · Cúcuta · $1.50/min')">
-        <div class="thumb"><span class="badge">Libre</span></div>
+      <article class="card" onclick="openVerifyHint('Valentina · Cúcuta · 🪙 15 Oro/min')">
+        <div class="thumb"><span class="badge ok">Libre</span></div>
         <div class="card-body">
           <strong>Valentina</strong>
-          <div class="meta"><span>Colombia</span><span>$1.50/min</span></div>
+          <div class="meta"><span>Colombia</span><span>🪙 15/min</span></div>
         </div>
       </article>
-      <article class="card" onclick="openVerifyHint('Camila · Medellín · $2.00/min')">
-        <div class="thumb"><span class="badge">Libre</span></div>
+      <article class="card" onclick="openVerifyHint('Camila · Medellín · 🪙 20 Oro/min')">
+        <div class="thumb"><span class="badge ok">Libre</span></div>
         <div class="card-body">
           <strong>Camila</strong>
-          <div class="meta"><span>Colombia</span><span>$2.00/min</span></div>
+          <div class="meta"><span>Colombia</span><span>🪙 20/min</span></div>
         </div>
       </article>
     </div>
@@ -265,14 +479,14 @@
     </div>
   </section>
 
-  <!-- 4. MENSAJES / VERIFICACION MODELO -->
+  <!-- 4. MENSAJES / VERIFICACION -->
   <section id="view-messages" class="screen">
     <div class="topbar">
       <span><strong>Mensajes y Perfil</strong></span>
-      <span class="badge">Estado: Base UI</span>
+      <span class="badge ok">Base UI</span>
     </div>
     <div class="box">
-      <strong>Verificación en vivo (solo modelos)</strong>
+      <strong>Verificación en vivo</strong>
       <div class="oval">Cámara frontal + reto de rostro</div>
       <button class="btn primary">Capturar selfie en vivo</button>
     </div>
@@ -282,13 +496,13 @@
   <section id="view-wallet" class="screen">
     <div class="topbar">
       <span><strong>Billetera</strong></span>
-      <span class="badge">120 créditos</span>
+      <span id="walletBadge" class="badge">🪙 120 Oro</span>
     </div>
     <div class="box">
       <strong>Recargas y propinas</strong>
       <p style="margin:0;color:var(--muted);font-size:13px;">El cobro por minuto y regalos se validarán en servidor.</p>
       <div style="display:flex;gap:8px;">
-        <button class="btn primary" style="flex:1;">+ Recargar</button>
+        <button class="btn primary" style="flex:1;">+ Recargar Oro</button>
         <button class="btn" style="flex:1;">Historial</button>
       </div>
     </div>
@@ -302,26 +516,116 @@
   </nav>
 
   <script>
+    const GIFTS = [
+      { id: 'rose', name: 'Rosa', icon: '🌹', cost: 10, fx: 'rose', lockedFirst: true },
+      { id: 'cheers', name: 'Brindis', icon: '🥂', cost: 35, fx: 'cheers' },
+      { id: 'champagne', name: 'Champaña', icon: '🍾', cost: 90, fx: 'champagne' },
+      { id: 'galaxy', name: 'Galaxia', icon: '🌌', cost: 220, fx: 'galaxy' },
+      { id: 'diamond', name: 'Diamante', icon: '💎', cost: 150, fx: 'pop' },
+      { id: 'crown', name: 'Corona', icon: '👑', cost: 300, fx: 'galaxy' },
+      { id: 'heart', name: 'Pasión', icon: '💋', cost: 25, fx: 'pop' },
+      { id: 'fire', name: 'Fuego', icon: '🔥', cost: 50, fx: 'pop' }
+    ];
+
+    const STORAGE_KEY = 'cat_fav_gifts_v1';
+    let gold = 120;
+    let sfxEnabled = true;
+    let audioCtx = null;
+    let favIds = loadFavs();
+
+    function loadFavs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(parsed) && parsed.length === 4) {
+          return ['rose', ...parsed.filter(id => id !== 'rose')].slice(0, 4);
+        }
+      } catch (_) {}
+      return ['rose', 'cheers', 'champagne', 'galaxy'];
+    }
+
+    function saveFavs() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(favIds)); } catch (_) {}
+    }
+
     function setAuthMode(el) {
       document.querySelectorAll('.tabs-auth .tab-btn').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
     }
+
     function enterApp() {
       const gender = document.getElementById('genderSelect').value;
       document.getElementById('bottomNav').style.display = 'grid';
       goNav(gender === 'female' ? 'messages' : 'random');
     }
+
     function goNav(view) {
+      document.getElementById('favBar').classList.remove('open');
+      closeGiftSheet();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('view-' + view).classList.add('active');
       document.querySelectorAll('#bottomNav button').forEach(b => {
         b.classList.toggle('active', b.dataset.view === view);
       });
     }
+
     function openVerifyHint(text) {
       document.getElementById('detailTitle').textContent = text;
       document.getElementById('detailBox').style.display = 'flex';
     }
-  </script>
-</body>
-</html>
+
+    function toggleFavBar() {
+      const bar = document.getElementById('favBar');
+      const next = !bar.classList.contains('open');
+      bar.classList.toggle('open', next);
+      if (next) renderFavBar();
+    }
+
+    function renderFavBar() {
+      const bar = document.getElementById('favBar');
+      bar.innerHTML = '';
+      favIds.forEach(id => {
+        const g = GIFTS.find(x => x.id === id) || GIFTS[0];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fav-slot';
+        btn.innerHTML = `<span class="ico">${g.icon}</span><span>${g.name}</span>`;
+        btn.onclick = () => sendGift(g.id);
+        bar.appendChild(btn);
+      });
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'fav-more';
+      more.setAttribute('aria-label', 'Ver más regalos');
+      more.textContent = '›';
+      more.onclick = openGiftSheet;
+      bar.appendChild(more);
+    }
+
+    function openGiftSheet() {
+      renderAllGifts();
+      document.getElementById('giftSheetBackdrop').classList.add('open');
+    }
+
+    function closeGiftSheet() {
+      document.getElementById('giftSheetBackdrop').classList.remove('open');
+    }
+
+    function onBackdropClick(e) {
+      if (e.target.id === 'giftSheetBackdrop') closeGiftSheet();
+    }
+
+    function renderAllGifts() {
+      const grid = document.getElementById('allGiftsGrid');
+      grid.innerHTML = '';
+      GIFTS.forEach(g => {
+        const isFav = favIds.includes(g.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gift-card' + (isFav ? ' is-fav' : '');
+        btn.innerHTML = `<span class="ico">${g.icon}</span><span>${g.name}</span><span style="font-size:10px;color:#fde047;">🪙 ${g.cost}</span>`;
+        btn.onclick = () => selectFromSheet(g.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectFromSheet(gift
