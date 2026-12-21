@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cat & Videochat — UI</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141824;
+      --panel-2: #1c2233;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #ff3b7f;
+      --accent-2: #7c5cff;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,0.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen { display: none; flex: 1; padding: 14px 14px 84px; }
+    .screen.active { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Auth */
+    .auth-box {
+      margin: auto;
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tabs-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn, .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .tab-btn.active, .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.16);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    /* Aleatorio */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pip {
+      position: absolute;
+      right: 12px;
+      bottom: 76px;
+      width: 104px;
+      height: 148px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 2px solid rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* Catálogo */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .thumb {
+      height: 140px;
+      background: linear-gradient(160deg, #2b1d38, #141824);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-size: 12px;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Bottom nav */
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(20,24,36,0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      gap: 4px;
+    }
+    .nav button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--text); background: var(--panel-2); }
+
+    /* Modal / Verify */
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .oval {
+      width: 170px;
+      height: 220px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 3px dashed var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. AUTH -->
+  <section id="view-auth" class="screen active">
+    <div class="auth-box">
+      <h2 style="margin:0;">Cat & Videochat</h2>
+      <p style="margin:0;color:var(--muted);font-size:13px;">Acceso rápido por correo.</p>
+      <div class="tabs-auth">
+        <button class="tab-btn active" onclick="setAuthMode(this)">Iniciar sesión</button>
+        <button class="tab-btn" onclick="setAuthMode(this)">Registrarse</button>
+      </div>
+      <input type="email" placeholder="Correo electrónico" />
+      <select id="genderSelect">
+        <option value="male">Hombre (Espectador)</option>
+        <option value="female">Mujer (Solicitar modo modelo)</option>
+      </select>
+      <button class="btn primary" onclick="enterApp()">Continuar</button>
+    </div>
+  </section>
+
+  <!-- 2. ALEATORIO -->
+  <section id="view-random" class="screen">
+    <div class="topbar">
+      <span><strong>Ruleta 1-a-1</strong> · Modelos</span>
+      <span class="badge">Saldo: 120 cr</span>
+    </div>
+    <div class="stage">
+      <span style="color:var(--muted);">Conectando con modelo femenina...</span>
+      <div class="pip">Tu cámara (PiP)</div>
+      <div class="controls">
+        <button class="btn primary">Siguiente</button>
+        <button class="btn">Mic: ON</button>
+        <button class="btn">Cambiar cámara</button>
+        <button class="btn">Regalo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CATALOGO -->
+  <section id="view-catalog" class="screen">
+    <div class="topbar">
+      <span><strong>Catálogo</strong></span>
+      <span class="badge">En línea</span>
+    </div>
+    <div class="grid">
+      <article class="card" onclick="openVerifyHint('Valentina · Cúcuta · $1.50/min')">
+        <div class="thumb"><span class="badge">Libre</span></div>
+        <div class="card-body">
+          <strong>Valentina</strong>
+          <div class="meta"><span>Colombia</span><span>$1.50/min</span></div>
+        </div>
+      </article>
+      <article class="card" onclick="openVerifyHint('Camila · Medellín · $2.00/min')">
+        <div class="thumb"><span class="badge">Libre</span></div>
+        <div class="card-body">
+          <strong>Camila</strong>
+          <div class="meta"><span>Colombia</span><span>$2.00/min</span></div>
+        </div>
+      </article>
+    </div>
+    <div id="detailBox" class="box" style="display:none;">
+      <strong id="detailTitle"></strong>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" style="flex:1;" onclick="goNav('random')">Llamar</button>
+        <button class="btn" style="flex:1;" onclick="goNav('messages')">Mensaje</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MENSAJES / VERIFICACION MODELO -->
+  <section id="view-messages" class="screen">
+    <div class="topbar">
+      <span><strong>Mensajes y Perfil</strong></span>
+      <span class="badge">Estado: Base UI</span>
+    </div>
+    <div class="box">
+      <strong>Verificación en vivo (solo modelos)</strong>
+      <div class="oval">Cámara frontal + reto de rostro</div>
+      <button class="btn primary">Capturar selfie en vivo</button>
+    </div>
+  </section>
+
+  <!-- 5. BILLETERA -->
+  <section id="view-wallet" class="screen">
+    <div class="topbar">
+      <span><strong>Billetera</strong></span>
+      <span class="badge">120 créditos</span>
+    </div>
+    <div class="box">
+      <strong>Recargas y propinas</strong>
+      <p style="margin:0;color:var(--muted);font-size:13px;">El cobro por minuto y regalos se validarán en servidor.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" style="flex:1;">+ Recargar</button>
+        <button class="btn" style="flex:1;">Historial</button>
+      </div>
+    </div>
+  </section>
+
+  <nav id="bottomNav" class="nav" style="display:none;">
+    <button class="active" data-view="random" onclick="goNav('random')">Aleatorio</button>
+    <button data-view="catalog" onclick="goNav('catalog')">Catálogo</button>
+    <button data-view="messages" onclick="goNav('messages')">Mensajes</button>
+    <button data-view="wallet" onclick="goNav('wallet')">Billetera</button>
+  </nav>
+
+  <script>
+    function setAuthMode(el) {
+      document.querySelectorAll('.tabs-auth .tab-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function enterApp() {
+      const gender = document.getElementById('genderSelect').value;
+      document.getElementById('bottomNav').style.display = 'grid';
+      goNav(gender === 'female' ? 'messages' : 'random');
+    }
+    function goNav(view) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.querySelectorAll('#bottomNav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+    }
+    function openVerifyHint(text) {
+      document.getElementById('detailTitle').textContent = text;
+      document.getElementById('detailBox').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
