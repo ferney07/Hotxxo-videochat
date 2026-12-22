@@ -785,7 +785,7 @@
     <div class="auth-box">
       <div class="row-between">
         <h2 style="margin:0;">Cat & Videochat</h2>
-        <span class="badge ok">Prototipo v7</span>
+        <span class="badge ok">Prototipo v8</span>
       </div>
       <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
       <div class="tabs-auth">
@@ -1595,18 +1595,24 @@
       const navLastBtn = document.getElementById("navLastBtn");
 
       if (currentRole === "admin") {
-        navCatalogBtn.textContent = "Modelos"; navMessagesBtn.textContent = "Verificaciones";
-        navLastBtn.textContent = "Admin"; navLastBtn.onclick = () => goNav("admin");
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Verificaciones"; navMessagesBtn.setAttribute("aria-label", "Verificaciones");
+        navLastBtn.title = "Admin"; navLastBtn.setAttribute("aria-label", "Admin");
+        navLastBtn.dataset.view = "admin"; navLastBtn.onclick = () => goNav("admin");
         renderAdmin(); goNav("admin");
       } else if (currentRole === "female") {
-        navCatalogBtn.textContent = "Usuarios"; navMessagesBtn.textContent = "Perfil / Chat";
-        navLastBtn.textContent = "Billetera"; navLastBtn.onclick = () => goNav("wallet");
+        navCatalogBtn.title = "Usuarios"; navCatalogBtn.setAttribute("aria-label", "Usuarios");
+        navMessagesBtn.title = "Perfil / Chat"; navMessagesBtn.setAttribute("aria-label", "Perfil / Chat");
+        navLastBtn.title = "Monedero"; navLastBtn.setAttribute("aria-label", "Monedero");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
         document.getElementById("modelVerifyBox").style.display = "flex";
         document.getElementById("modelProfileBox").style.display = "flex";
         document.getElementById("messagesTitle").innerHTML = "<strong>Verificación y Perfil</strong>";
         goNav("messages");
       } else {
-        navCatalogBtn.textContent = "Modelos"; navMessagesBtn.textContent = "Mensajes";
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Mensajes"; navMessagesBtn.setAttribute("aria-label", "Mensajes");
+        navLastBtn.title = "Monedero"; navLastBtn.setAttribute("aria-label", "Monedero");
         navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
         document.getElementById("modelVerifyBox").style.display = "none";
         document.getElementById("modelProfileBox").style.display = "none";
