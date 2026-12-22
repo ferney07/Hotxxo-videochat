@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>Cat & Videochat — UI</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141824;
+      --panel-2: #1c2233;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #ff3b7f;
+      --accent-2: #7c5cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen { display: none; flex: 1; padding: 14px 14px 86px; }
+    .screen.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Auth */
+    .auth-box {
+      margin: auto;
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .tabs-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn, .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+      font-size: 13px;
+    }
+    .tab-btn.active, .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .btn.ok { background: rgba(34,197,94,0.22); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn.warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .btn.gift-btn {
+      width: 46px;
+      padding: 10px 0;
+      font-size: 19px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255,59,127,0.28), rgba(124,92,255,0.28));
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .error-text { font-size: 12px; color: #fca5a5; min-height: 16px; }
+    .rules-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-row input { width: auto; margin-top: 2px; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .lang-select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(250,204,21,0.14);
+      color: #fde047;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge.danger { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .badge.chat-free { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .badge.chat-paid { background: rgba(255,59,127,0.18); color: #f9a8d4; }
+
+    /* Zona aleatoria + Video */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 440px;
+      background: radial-gradient(circle at 50% 25%, #19152b, #06070a 70%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    video.remote-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      background: #06070a;
+    }
+    .stage-status {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: var(--text);
+      background: rgba(11,13,18,0.74);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      text-align: center;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-billing-pill {
+      position: absolute;
+      top: 46px;
+      left: 12px;
+      z-index: 3;
+      background: rgba(11,13,18,0.72);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #fde047;
+      display: none;
+    }
+    .stage-report-btn {
+      position: absolute;
+      top: 46px;
+      right: 12px;
+      z-index: 3;
+      background: rgba(239,68,68,0.22);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #fecaca;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pip {
+      position: absolute;
+      right: 12px;
+      bottom: 118px;
+      width: 88px;
+      height: 120px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 2px solid rgba(255,255,255,0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      z-index: 3;
+    }
+    video.local-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    video.local-video.rear { transform: none; }
+
+    /* Chat traducido en vivo */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(11,13,18,0.52);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 6px 8px;
+      max-width: calc(100% - 104px);
+      transition: transform 0.22s ease, opacity 0.35s ease;
+      touch-action: pan-y;
+    }
+    .chat-box.idle { opacity: 0.26; }
+    .chat-box.idle:focus-within, .chat-box:active { opacity: 0.96; }
+    .chat-box.hidden { display: none; }
+    .chat-reopen-btn {
+      display: none;
+      align-self: flex-start;
+      background: rgba(11,13,18,0.72);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-reopen-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 64px;
+      overflow-y: auto;
+    }
+    .msg-item {
+      font-size: 11.5px;
+      line-height: 1.25;
+      padding: 4px 7px;
+      border-radius: 9px;
+      background: rgba(28,34,51,0.78);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .msg-item.me { background: rgba(124,92,255,0.3); align-self: flex-end; }
+    .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 9.5px; color: var(--muted); }
+    .msg-toggle { background: none; border: 0; color: #fde047; font-size: 9.5px; padding: 0; cursor: pointer; text-decoration: underline; }
+    .chat-form { display: flex; gap: 5px; }
+    .chat-input { flex: 1; padding: 6px 9px; font-size: 12px; border-radius: 9px; background: rgba(11,13,18,0.68); }
+    .chat-send { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
+
+    /* Animación de regalos */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .toast-msg {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,24,36,0.96);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 50;
+    }
+    .cheers-wrap { display: flex; align-items: center; gap: 6px; font-size: 56px; }
+    .glass-l { animation: clinkLeft 1.1s ease-out forwards; }
+    .glass-r { animation: clinkRight 1.1s ease-out forwards; }
+    @keyframes clinkLeft {
+      0% { transform: translate(-110px, 35px) rotate(-28deg) scale(0.7); opacity: 0; }
+      45% { transform: translate(6px, -6px) rotate(12deg) scale(1.15); opacity: 1; }
+      65% { transform: translate(-6px, 0) rotate(-6deg) scale(1); }
+      100% { transform: translate(0, -28px) scale(0.95); opacity: 0; }
+    }
+    @keyframes clinkRight {
+      0% { transform: translate(110px, 35px) rotate(28deg) scale(0.7); opacity: 0; }
+      45% { transform: translate(-6px, -6px) rotate(-12deg) scale(1.15); opacity: 1; }
+      65% { transform: translate(6px, 0) rotate(6deg) scale(1); }
+      100% { transform: translate(0, -28px) scale(0.95); opacity: 0; }
+    }
+    .pop-gift { font-size: 64px; animation: popRise 1.3s ease-out forwards; }
+    @keyframes popRise {
+      0% { transform: translateY(30px) scale(0.5); opacity: 0; }
+      35% { transform: translateY(-10px) scale(1.22); opacity: 1; }
+      100% { transform: translateY(-75px) scale(1.05); opacity: 0; }
+    }
+    .galaxy-fx {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,59,127,0.45), rgba(124,92,255,0.38) 48%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      animation: galaxyPulse 2.1s ease-out forwards;
+    }
+    @keyframes galaxyPulse {
+      0% { transform: scale(0.25) rotate(-25deg); opacity: 0; }
+      35% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1.65) rotate(35deg); opacity: 0; }
+    }
+
+    /* Dock + Favoritos */
+    .dock {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 4;
+    }
+    .fav-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20,24,36,0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .fav-bar.open { display: flex; }
+    .fav-slot {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .fav-slot .ico { font-size: 18px; line-height: 1.1; }
+    .fav-more {
+      width: 36px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(135deg, rgba(255,59,127,0.25), rgba(124,92,255,0.25));
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .controls { display: flex; gap: 6px; justify-content: center; align-items: center; }
+    .controls .btn { padding: 10px 10px; font-size: 12px; }
+    .controls .btn.primary { flex: 1; }
+
+    /* Sheets & Modals */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.62);
+      z-index: 30;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-height: 82dvh;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 0 auto; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .gift-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .gift-card.is-fav { border-color: var(--accent); }
+    .gift-card .ico { font-size: 26px; }
+
+    /* Catálogo / Tarjetas */
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      height: 150px;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      position: relative;
+    }
+    .thumb-emoji {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .card-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .meta { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+
+    /* Ficha completa (perfil modal) */
+    .profile-hero {
+      height: 220px;
+      border-radius: 16px;
+      background: linear-gradient(150deg, #321b42, #15192b);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero .hero-emoji {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      pointer-events: none;
+    }
+    .thumb-strip { display: flex; gap: 8px; overflow-x: auto; }
+    .thumb-mini {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background: var(--panel-2);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .thumb-mini.active { border-color: var(--accent); }
+    .specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .spec-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px; }
+    .spec-box span { display: block; color: var(--muted); font-size: 10.5px; margin-bottom: 2px; }
+
+    /* Verificación facial en vivo */
+    .oval {
+      width: 190px;
+      height: 240px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 3px dashed var(--accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #06070a;
+      position: relative;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .oval video, .oval img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .oval span { position: relative; z-index: 2; padding: 12px; }
+
+    /* Perfil editor y fotos */
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .photo-item {
+      height: 86px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Ledger / Mensajes / Admin */
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .list-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; display: block; }
+
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .rank-king {
+      background: linear-gradient(135deg, rgba(250,204,21,0.28), rgba(245,158,11,0.32));
+      border-color: rgba(250,204,21,0.75);
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(250,204,21,0.28);
+    }
+    .vip-lock-banner {
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+
+    .recharge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pack-card {
+      background: #0d0f14;
+      border: 1px solid rgba(250,204,21,0.28);
+      border-radius: 13px;
+      padding: 11px 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+    .pack-card strong { font-size: 14px; color: #fde68a; }
+    .pack-card span { font-size: 11.5px; color: var(--muted); }
+    .vip-black-card {
+      background: linear-gradient(145deg, #111319, #07080b);
+      border: 1px solid rgba(250,204,21,0.55);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .vip-cta-btn {
+      background: linear-gradient(135deg, #eab308, #f59e0b);
+      color: #0b0d12;
+      font-weight: 800;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+
+    .nav.icon-only {
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .nav.icon-only button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border-radius: 14px;
+    }
+    .nav svg { width: 22px; height: 22px; display: block; }
+    .globe-launcher {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: rgba(11,13,18,0.68);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 24px;
+      padding: 18px 22px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .globe-launcher:active { transform: scale(0.96); }
+    .globe-launcher.hidden { display: none; }
+    .globe-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .globe-orbit {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(250,204,21,0.72);
+      border-top-color: var(--accent);
+      animation: orbitSpin 5.5s linear infinite;
+    }
+    .globe-orbit::after {
+      content: "➤";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(90deg);
+      font-size: 14px;
+      color: #fde047;
+    }
+    .globe-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #60a5fa, #2563eb 52%, #0f172a 100%);
+      box-shadow: inset -12px -10px 20px rgba(0,0,0,0.55), 0 0 24px rgba(59,130,246,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      animation: globeFloat 3s ease-in-out infinite;
+    }
+    .globe-launcher.searching .globe-orbit { animation-duration: 1.1s; border-color: var(--accent); }
+    .globe-launcher.searching .globe-core { transform: scale(1.06); }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes globeFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .globe-label { font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: 0.2px; }
+
+    /* Bottom nav */
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(20,24,36,0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      gap: 4px;
+      z-index: 15;
+    }
+    .nav button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--text); background: var(--panel-2); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. AUTH (Correo obligatorio + 5 reglas) -->
+  <section id="view-auth" class="screen active">
+    <div class="auth-box">
+      <div class="row-between">
+        <h2 style="margin:0;">Cat & Videochat</h2>
+        <span class="badge ok">Prototipo v7</span>
+      </div>
+      <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
+      <div class="tabs-auth">
+        <button type="button" class="tab-btn active" onclick="setAuthMode('login', this)">Iniciar sesión</button>
+        <button type="button" class="tab-btn" onclick="setAuthMode('register', this)">Registrarse</button>
+      </div>
+      <div>
+        <label class="label" for="authEmail">Correo electrónico *</label>
+        <div style="display:flex;gap:6px;">
+          <input id="authEmail" type="email" placeholder="tu-correo@ejemplo.com" required autocomplete="email" oninput="onEmailInput()" />
+          <button id="sendCodeBtn" type="button" class="btn" style="white-space:nowrap;padding:8px 10px;font-size:11.5px;" onclick="sendEmailCode()">Verificar</button>
+        </div>
+        <div id="emailVerifyRow" style="display:none;margin-top:6px;gap:6px;align-items:center;">
+          <input id="emailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" style="flex:1;padding:8px 10px;" />
+          <button type="button" class="btn ok" style="padding:8px 11px;font-size:11.5px;" onclick="confirmEmailCode()">Confirmar</button>
+        </div>
+        <div id="emailVerifyStatus" class="muted" style="margin-top:4px;font-size:11px;">Debes verificar tu correo real para recibir avisos y recibos de la app.</div>
+      </div>
+      <div>
+        <label class="label" for="authPass">Contraseña (mín. 6 caracteres) *</label>
+        <input id="authPass" type="password" placeholder="••••••" minlength="6" required />
+      </div>
+      <div>
+        <label class="label" for="genderSelect">¿Cómo deseas ingresar?</label>
+        <select id="genderSelect">
+          <option value="male">Hombre (Usuario / Espectador)</option>
+          <option value="female">Mujer (Modelo / Verificación facial)</option>
+          <option value="admin">Administrador (Solo modo pruebas)</option>
+        </select>
+      </div>
+      <div class="rules-box">
+        <strong>Reglas de convivencia:</strong><br/>
+        1. Ser mayor de edad (+18).<br/>
+        2. No tapar la cámara ni esconderse.<br/>
+        3. No compartir datos personales.<br/>
+        4. No insultar ni hacer spam.<br/>
+        5. No abusar de los reportes (sujeto a verificación).
+      </div>
+      <label class="check-row">
+        <input id="acceptRules" type="checkbox" />
+        <span>Confirmo que soy mayor de 18 años y acepto las 5 reglas.</span>
+      </label>
+      <div id="authError" class="error-text"></div>
+      <button type="button" class="btn primary" onclick="enterApp()">Continuar</button>
+    </div>
+  </section>
+
+  <!-- 2. ZONA ALEATORIA -->
+  <section id="view-random" class="screen">
+    <div class="topbar">
+      <span><strong>Zona aleatoria</strong> · En vivo</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <select id="myLangSelect" class="lang-select" aria-label="Idioma de traducción" onchange="onLangChange()">
+          <option value="es">ES</option>
+          <option value="en">EN</option>
+          <option value="pt">PT</option>
+          <option value="fr">FR</option>
+        </select>
+        <button id="sfxBtn" type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleSfx()">🔊</button>
+        <span id="balanceBadge" class="badge">🪙 120 Oro</span>
+      </div>
+    </div>
+    <div id="stage" class="stage" onclick="onStageTap(event)">
+      <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+      <span id="estado" class="stage-status">Listo para iniciar cámara y conexión.</span>
+      <div id="billingPill" class="stage-billing-pill">⏱ 00:00 · -0 Oro</div>
+      <button type="button" class="stage-report-btn" onclick="openReportModal()">⚠ Reportar</button>
+      <div class="pip">
+        <video id="localVideo" class="local-video" autoplay muted playsinline></video>
+      </div>
+      <div id="fxLayer" class="fx-layer"></div>
+      <button id="globeLauncher" type="button" class="globe-launcher" onclick="buscarPareja()" aria-label="Buscar en zona aleatoria">
+        <div class="globe-stage">
+          <div class="globe-orbit"></div>
+          <div class="globe-core">🌍</div>
+        </div>
+        <span id="globeLabel" class="globe-label">Toca la Tierra para buscar</span>
+      </button>
+
+      <div class="dock">
+        <button id="chatReopenBtn" type="button" class="chat-reopen-btn" onclick="setChatHidden(false)">💬 Chat</button>
+        <div id="chatBox" class="chat-box">
+          <div id="chatMessages" class="chat-messages"></div>
+          <form class="chat-form" onsubmit="sendChatMessage(event)">
+            <input id="chatInput" class="chat-input" type="text" maxlength="240" placeholder="Escribe (no compartas datos)..." autocomplete="off" />
+            <button type="submit" class="btn primary chat-send">Enviar</button>
+          </form>
+        </div>
+        <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
+        <div class="controls">
+          <button id="btnSiguiente" type="button" class="btn primary" disabled onclick="buscarPareja()">Buscar / Siguiente</button>
+          <button id="btnMicro" type="button" class="btn" onclick="toggleMic()">Mic: ON</button>
+          <button id="btnCamara" type="button" class="btn" onclick="switchCamera()">Cámara</button>
+          <button type="button" class="btn gift-btn" aria-label="Abrir favoritos de regalos" onclick="toggleFavBar()">🎁</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DIRECTORIO (MODELOS para Hombre / USUARIOS para Mujer) -->
+  <section id="view-catalog" class="screen">
+    <div class="topbar">
+      <span id="catalogTitle"><strong>Modelos</strong></span>
+      <span id="catalogCount" class="badge ok">En línea</span>
+    </div>
+    <div id="catalogChips" class="chip-row"></div>
+    <div id="countryChips" class="chip-row"></div>
+    <div id="countryLockBanner" class="vip-lock-banner" style="display:none;">
+      <span id="countryLockText">Filtro por país bloqueado: requiere VIP semanal (7 días) o 2,000 Oro gastados.</span>
+      <button type="button" class="btn primary" style="padding:5px 9px;font-size:11px;white-space:nowrap;" onclick="goNav('vip')">Ver VIP</button>
+    </div>
+    <div id="catalogGrid" class="grid"></div>
+  </section>
+
+  <!-- 4. MENSAJES / VERIFICACION / EDITAR PERFIL -->
+  <section id="view-messages" class="screen">
+    <div class="topbar">
+      <span id="messagesTitle"><strong>Mensajes y Perfil</strong></span>
+      <span id="verifyStatusBadge" class="badge warn">Pendiente</span>
+    </div>
+
+    <div id="modelVerifyBox" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Verificación facial en vivo</strong>
+        <span class="muted">Requerida para modelos</span>
+      </div>
+      <div class="oval">
+        <video id="verifyVideo" autoplay muted playsinline style="display:none;"></video>
+        <img id="verifyPreview" alt="Selfie de verificación" style="display:none;" />
+        <span id="verifyHint">Toca "Activar cámara frontal" para comprobar tu rostro</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" style="flex:1;" onclick="startVerifyCamera()">Activar cámara frontal</button>
+        <button type="button" class="btn primary" style="flex:1;" onclick="captureVerifySelfie()">Capturar selfie</button>
+      </div>
+      <div id="verifyMessage" class="muted" style="text-align:center;"></div>
+    </div>
+
+    <div id="modelProfileBox" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Mi perfil de Modelo</strong>
+        <span id="modelEarningsPill" class="badge ok">💰 Ganado: 0 Oro</span>
+      </div>
+      <div>
+        <label class="label" for="modAlias">Alias / Nombre público</label>
+        <input id="modAlias" type="text" placeholder="Ej: Valentina" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="modAge">Edad</label>
+          <input id="modAge" type="number" min="18" max="65" value="23" />
+        </div>
+        <div>
+          <label class="label" for="modEthnicity">Etnia</label>
+          <select id="modEthnicity">
+            <option value="Latina">Latina</option>
+            <option value="Mestiza">Mestiza</option>
+            <option value="Blanca">Blanca</option>
+            <option value="Afrodescendiente">Afrodescendiente</option>
+            <option value="Asiática">Asiática</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="modCity">Ciudad / País</label>
+          <input id="modCity" type="text" placeholder="Cúcuta, Colombia" />
+        </div>
+        <div>
+          <label class="label" for="modRate">Tarifa video (Oro/min)</label>
+          <input id="modRate" type="number" min="5" max="100" value="15" />
+        </div>
+      </div>
+      <div>
+        <label class="label" for="modBio">Sobre mí (qué hago, qué me gusta...)</label>
+        <textarea id="modBio" placeholder="Cuéntales a los usuarios sobre ti, tus gustos y cómo te gusta conversar..."></textarea>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <strong>Preferencia de chat</strong>
+        <select id="modChatMode" onchange="toggleChatPriceInput()">
+          <option value="free">💬 Chat gratis (0 Oro por mensaje)</option>
+          <option value="paid">💰 Cobrar por mensaje respondido</option>
+        </select>
+        <div id="modChatPriceWrap" style="display:none;">
+          <label class="label" for="modChatPrice">Tarifa por turno de respuesta (Oro)</label>
+          <select id="modChatPrice">
+            <option value="0.2" selected>0.2 Oro (única tarifa)</option>
+          </select>
+          <div class="muted" style="font-size:10.5px;margin-top:3px;">Se cobra 0.2 Oro una sola vez por turno de respuesta (aunque la modelo divida en varios renglones o guiones), hasta 10 turnos pagos; luego gratis.</div>
+        </div>
+      </div>
+      <div>
+        <label class="label">Catálogo de fotos (sube desde tu celular)</label>
+        <input id="modPhotoInput" type="file" accept="image/*" multiple onchange="handleModelPhotos(event)" />
+        <div id="modPhotoGrid" class="photo-grid" style="margin-top:8px;"></div>
+      </div>
+      <button type="button" class="btn primary" onclick="saveModelProfile()">Guardar cambios de perfil</button>
+    </div>
+
+    <div class="box">
+      <strong>Bandeja de mensajes</strong>
+      <div id="inboxList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- 5. BILLETERA -->
+  <section id="view-wallet" class="screen">
+    <div class="topbar">
+      <span><strong>Monedero</strong></span>
+      <span id="walletBadge" class="badge">🪙 120 Oro</span>
+    </div>
+    <div class="box">
+      <div class="row-between">
+        <div>
+          <div class="muted">Tu saldo actual</div>
+          <strong id="walletMainBalance" style="font-size:22px;">🪙 120 Oro</strong>
+        </div>
+        <span class="badge ok">70% Modelo · 30% App</span>
+      </div>
+    </div>
+
+    <div id="userRechargeBox" class="box">
+      <strong>Paquetes de Recarga (Oro)</strong>
+      <div class="recharge-grid">
+        <button type="button" class="pack-card" onclick="rechargeGold(100)"><strong>🪙 100 Oro</strong><span>$1.00 USD</span></button>
+        <button type="button" class="pack-card" onclick="rechargeGold(300)"><strong>🪙 300 Oro</strong><span>$3.00 USD</span></button>
+        <button type="button" class="pack-card" onclick="rechargeGold(500)"><strong>🪙 500 Oro</strong><span>$5.00 USD</span></button>
+        <button type="button" class="pack-card" onclick="rechargeGold(1200)"><strong>🪙 1,200 Oro</strong><span>$12.00 USD</span></button>
+        <button type="button" class="pack-card" onclick="rechargeGold(2500)"><strong>🪙 2,500 Oro</strong><span>$25.00 USD</span></button>
+        <button type="button" class="pack-card" onclick="rechargeGold(5000)"><strong>🪙 5,000 Oro</strong><span>$50.00 USD</span></button>
+      </div>
+    </div>
+
+    <div id="userVipCardBox" class="vip-black-card">
+      <div class="row-between">
+        <strong>👑 MEMBERSHIP VIP</strong>
+        <span class="badge">7 DÍAS</span>
+      </div>
+      <div class="muted" style="color:#e5e7eb;">Filtro por país, llamadas aleatorias gratis, bonos de Oro y video gratis.</div>
+      <div id="vipCardStatus" class="muted" style="font-size:11.5px;color:#fde68a;">Estado: Inactivo · Toca para ver beneficios y canjear recompensas</div>
+      <div class="row-between" style="margin-top:2px;">
+        <strong>500 Oro / semana</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn" style="padding:7px 10px;font-size:11.5px;" onclick="goNav('vip')">VIP</button>
+          <button type="button" class="vip-cta-btn" onclick="buyWeeklyVip()">¡HAZTE VIP!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modelWithdrawBox" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Retiros (Mín. 1,200 Oro = $12 USD)</strong>
+        <span class="badge ok">1 Oro = $0.01 USD</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="withdrawMethod">Canal de retiro</label>
+          <select id="withdrawMethod" onchange="updateWithdrawEstimate()">
+            <option value="binance">Binance (~1 día)</option>
+            <option value="paypal">PayPal (~1 día)</option>
+            <option value="bank">Transferencia directa (3 a 5 días)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="withdrawGold">Monto (Oro)</label>
+          <input id="withdrawGold" type="number" min="1200" step="100" value="1200" oninput="updateWithdrawEstimate()" />
+        </div>
+      </div>
+      <div>
+        <label class="label" for="withdrawDest">Destino (PayID/Correo/Cuenta)</label>
+        <input id="withdrawDest" type="text" placeholder="Ej: correo@ejemplo.com o ID / cuenta" />
+      </div>
+      <div id="withdrawEstimate" class="muted" style="font-size:11.5px;">Equivalente estimado: $12.00 USD · ~49,200 COP (referencia)</div>
+      <button type="button" class="btn primary" onclick="requestWithdrawal()">Solicitar retiro</button>
+      <div id="withdrawList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div class="box">
+      <strong>Historial de movimientos</strong>
+      <div id="ledgerList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+    <div class="box">
+      <strong>Avisos enviados al correo</strong>
+      <div id="emailOutboxList" class="muted">Sin avisos enviados todavía.</div>
+    </div>
+  </section>
+
+  <!-- 5B. APARTADO VIP (RECOMPENSAS Y BENEFICIOS) -->
+  <section id="view-vip" class="screen">
+    <div class="topbar">
+      <span><strong>VIP</strong> · Recompensas</span>
+      <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="goNav('wallet')">Volver</button>
+    </div>
+    <div class="vip-black-card">
+      <div class="row-between">
+        <strong>👑 MEMBERSHIP VIP</strong>
+        <span class="badge">7 DÍAS</span>
+      </div>
+      <div id="vipStatusBox" class="muted" style="color:#fde68a;">VIP: Inactivo · Rango: Sin rango · Gastado: 0 Oro · Pase 1m: 0 · Azar gratis: 0</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="vip-cta-btn" style="flex:1;" onclick="buyWeeklyVip()">Activar / Renovar (500 Oro)</button>
+        <button type="button" class="btn ok" style="flex:1;" onclick="claimDailyVipPerks()">Canjear bono diario</button>
+      </div>
+    </div>
+    <div class="box">
+      <strong>Beneficios incluidos</strong>
+      <div class="list-item">• Desbloqueo del filtro por país (o automático al gastar 2,000 Oro).</div>
+      <div class="list-item">• Bono diario de Oro + 1 tarjeta de 1 minuto de video gratis.</div>
+      <div class="list-item">• 1 llamada de Zona aleatoria gratis al día.</div>
+    </div>
+  </section>
+
+  <!-- 6. PANEL ADMINISTRADOR -->
+  <section id="view-admin" class="screen">
+    <div class="topbar">
+      <span><strong>Panel Admin</strong></span>
+      <span id="adminRevBadge" class="badge ok">App: 0 Oro</span>
+    </div>
+    <div class="box">
+      <strong>Cola de verificaciones faciales</strong>
+      <div id="adminVerifyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="box">
+      <strong>Reportes (con filtro anti-abuso)</strong>
+      <div id="adminReportList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- CAJÓN DESLIZABLE DE REGALOS -->
+  <div id="giftSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='giftSheetBackdrop') closeGiftSheet()">
+    <div class="sheet" role="dialog" aria-label="Todos los regalos">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <div>
+          <strong style="font-size:14px;">Todos los regalos</strong>
+          <div class="muted" style="font-size:11px;">El 70% se acredita a la modelo y el 30% a la plataforma</div>
+        </div>
+        <button type="button" onclick="closeGiftSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="allGiftsGrid" class="catalog-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHA COMPLETA DE PERFIL -->
+  <div id="profileSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='profileSheetBackdrop') closeProfileSheet()">
+    <div class="sheet" role="dialog" aria-label="Ficha completa">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <strong id="pfTitle" style="font-size:16px;">Perfil</strong>
+        <button type="button" onclick="closeProfileSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="pfHero" class="profile-hero">
+        <div id="pfHeroEmoji" class="hero-emoji"></div>
+        <span id="pfStatusBadge" class="badge ok">En línea</span>
+        <span id="pfRateBadge" class="badge">🪙 15/min</span>
+      </div>
+      <div id="pfThumbStrip" class="thumb-strip"></div>
+      <div id="pfSpecs" class="specs-grid"></div>
+      <div class="spec-box">
+        <span>Sobre mí</span>
+        <div id="pfBio" style="font-size:12.5px;line-height:1.35;"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="pfCallBtn" type="button" class="btn primary" style="flex:1;" onclick="startCallFromProfile()">Llamar ahora</button>
+        <button type="button" class="btn" style="flex:1;" onclick="openDmFromProfile()">Escribir</button>
+        <button type="button" class="btn gift-btn" onclick="giftFromProfile()">🎁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHAT DIRECTO -->
+  <div id="dmSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='dmSheetBackdrop') closeDmSheet()">
+    <div class="sheet" role="dialog" aria-label="Chat directo">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <div>
+          <strong id="dmTitle">Chat</strong>
+          <div id="dmPriceNote" class="muted" style="font-size:11px;"></div>
+        </div>
+        <button type="button" onclick="closeDmSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="dmThread" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+      <form style="display:flex;gap:6px;" onsubmit="sendDirectMessage(event)">
+        <input id="dmInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" />
+        <button type="submit" class="btn primary">Enviar</button>
+      </form>
+      <button id="dmSimReplyBtn" type="button" class="btn warn" style="font-size:11.5px;padding:7px;" onclick="simulateModelReply()">Simular respuesta de la modelo (cobra si es de pago)</button>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORTAR (5 reglas + anti-abuso) -->
+  <div id="reportSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='reportSheetBackdrop') closeReportModal()">
+    <div class="sheet" role="dialog" aria-label="Reportar llamada">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <strong>Reportar problema en la llamada</strong>
+        <button type="button" onclick="closeReportModal()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div>
+        <label class="label" for="reportReason">Motivo (según reglas)</label>
+        <select id="reportReason">
+          <option value="No tapar la cámara ni esconderse">No tapar la cámara ni esconderse</option>
+          <option value="Posible menor de edad (+18)">Posible menor de edad (+18)</option>
+          <option value="Compartir datos personales">Compartir datos personales</option>
+          <option value="Insultos o spam">Insultos o spam</option>
+        </select>
+      </div>
+      <div id="reportMetricsPreview" class="spec-box"></div>
+      <button type="button" class="btn danger" onclick="submitCallReport()">Enviar reporte al Administrador</button>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="nav icon-only" style="display:none;" aria-label="Navegación principal">
+    <button type="button" class="active" data-view="random" title="Azar" aria-label="Azar" onclick="goNav('random')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="7.5"/>
+        <path d="M12 4.5a11 11 0 0 0 0 15M12 4.5a11 11 0 0 1 0 15M4.8 12h14.4"/>
+        <path d="M3.5 16.5A10.5 10.5 0 0 0 19.5 19"/>
+        <path d="M17.5 19.8l2.3-.7-.7-2.3"/>
+      </svg>
+    </button>
+    <button type="button" data-view="catalog" id="navCatalogBtn" title="Directorio" aria-label="Directorio" onclick="goNav('catalog')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.6"/>
+        <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/>
+      </svg>
+    </button>
+    <button type="button" data-view="messages" id="navMessagesBtn" title="Mensajes" aria-label="Mensajes" onclick="goNav('messages')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7z"/>
+      </svg>
+    </button>
+    <button type="button" data-view="wallet" id="navLastBtn" title="Monedero" aria-label="Monedero" onclick="goNav('wallet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 7.5A2.5 2.5 0 0 1 7 5h10.5a2 2 0 0 1 2 2v1.5H6a1.5 1.5 0 0 0-1.5 1.5V7.5z"/>
+        <rect x="4" y="8.5" width="16.5" height="10.5" rx="2.5"/>
+        <circle cx="16.5" cy="13.8" r="1.2" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBho-ZhkmyO44A8CF2HygvRFiYvLu3D7Ro",
+      authDomain: "hotxxo--videochat.firebaseapp.com",
+      databaseURL: "https://hotxxo--videochat-default-rtdb.firebaseio.com",
+      projectId: "hotxxo--videochat",
+      storageBucket: "hotxxo--videochat.firebasestorage.app",
+      messagingSenderId: "152822337853",
+      appId: "1:152822337853:web:1ea0b2c9dff223ff6d3554",
+      measurementId: "G-D8Z6ZJNSED"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
+
+    const SPEND_RANKS = [
+      { min: 100000, label: "King", icon: "👑", cls: "rank-king" },
+      { min: 30000,  label: "Diamante 2", icon: "💎", cls: "" },
+      { min: 20000,  label: "Diamante 1", icon: "💎", cls: "" },
+      { min: 8000,   label: "Platino 3", icon: "💠", cls: "" },
+      { min: 4000,   label: "Platino 2", icon: "💠", cls: "" },
+      { min: 2000,   label: "Platino 1", icon: "💠", cls: "" },
+      { min: 1000,   label: "Plata 2", icon: "🥈", cls: "" },
+      { min: 500,    label: "Plata 1", icon: "🥈", cls: "" },
+      { min: 300,    label: "Bronce 2", icon: "🥉", cls: "" },
+      { min: 100,    label: "Bronce 1", icon: "🥉", cls: "" }
+    ];
+    let totalSpentGold = 0;
+    let vipExpiresAt = 0;
+    let vipFreeVideoPass = 0;
+    let vipFreeRandomCall = 0;
+    let lastVipClaimDay = "";
+    let countryFilter = "ALL";
+    let withdrawals = [];
+    let isRandomCallMode = true;
+
+    function getRankForSpent(spent) {
+      return SPEND_RANKS.find(r => spent >= r.min) || null;
+    }
+    function renderRankBadge(spent) {
+      const r = getRankForSpent(spent);
+      if (!r) return "";
+      return `<span class="rank-pill ${r.cls}">${r.icon} ${r.label}</span>`;
+    }
+    function isVipActive() {
+      return Date.now() < vipExpiresAt;
+    }
+    function canUseCountryFilter() {
+      return isVipActive() || totalSpentGold >= 2000;
+    }
+    function recordSpend(amount) {
+      totalSpentGold = Math.round((totalSpentGold + Math.max(0, amount)) * 100) / 100;
+      renderVipUI();
+    }
+    function buyWeeklyVip() {
+      if (currentRole === "female") { showToast("VIP aplica para usuarios"); return; }
+      const cost = 500;
+      if (userGold < cost) { showToast("Necesitas 500 Oro para VIP 7 días"); return; }
+      userGold -= cost;
+      const base = Math.max(Date.now(), vipExpiresAt);
+      vipExpiresAt = base + 7 * 24 * 60 * 60 * 1000;
+      vipFreeVideoPass += 1;
+      vipFreeRandomCall += 1;
+      recordSpend(cost);
+      addLedger("Membresía VIP (7 días)", -cost, "VIP Semanal");
+      updateBalanceUI();
+      showToast("VIP de 7 días activado");
+    }
+    function claimDailyVipPerks() {
+      if (!isVipActive()) { showToast("Activa tu VIP de 7 días primero"); return; }
+      const today = new Date().toISOString().slice(0, 10);
+      if (lastVipClaimDay === today) { showToast("Ya reclamaste tu bono diario VIP"); return; }
+      lastVipClaimDay = today;
+      userGold += 25;
+      vipFreeVideoPass += 1;
+      vipFreeRandomCall += 1;
+      addLedger("Bono diario VIP (+25 Oro + pases)", 25, "VIP Diario");
+      updateBalanceUI();
+      showToast("Bono VIP reclamado");
+    }
+    function renderVipUI() {
+      const el = document.getElementById("vipStatusBox");
+      if (!el) return;
+      const daysLeft = isVipActive() ? Math.max(1, Math.ceil((vipExpiresAt - Date.now()) / (24 * 60 * 60 * 1000))) : 0;
+      const rank = getRankForSpent(totalSpentGold);
+      const rankTxt = rank ? `${rank.icon} ${rank.label}` : "Sin rango";
+      const txt = `VIP: ${isVipActive() ? daysLeft + "d restantes" : "Inactivo"} · Rango: ${rankTxt} · Gastado: ${formatGold(totalSpentGold)} Oro · Pase 1m: ${vipFreeVideoPass} · Azar gratis: ${vipFreeRandomCall}`;
+      el.textContent = txt;
+      const cardEl = document.getElementById("vipCardStatus");
+      if (cardEl) cardEl.textContent = isVipActive() ? `Estado: Activo (${daysLeft}d) · Pase 1m: ${vipFreeVideoPass} · Azar gratis: ${vipFreeRandomCall}` : "Estado: Inactivo · Toca VIP para ver beneficios y canjear recompensas";
+    }
+    function updateWithdrawEstimate() {
+      const amt = Math.max(0, parseFloat(document.getElementById("withdrawGold")?.value || "1200") || 0);
+      const usd = (amt * 0.01).toFixed(2);
+      const cop = Math.round(amt * 0.01 * 4100).toLocaleString("es-CO");
+      const el = document.getElementById("withdrawEstimate");
+      if (el) el.textContent = `Equivalente estimado: $${usd} USD · ~${cop} COP (referencia) · Mínimo 1,200 Oro ($12 USD)`;
+    }
+    function requestWithdrawal() {
+      const method = document.getElementById("withdrawMethod").value;
+      const amt = parseFloat(document.getElementById("withdrawGold").value || "0");
+      const dest = (document.getElementById("withdrawDest").value || "").trim();
+      if (amt < 1200) { showToast("Retiro mínimo: 1,200 Oro ($12 USD)"); return; }
+      if (!dest) { showToast("Ingresa el destino del retiro"); return; }
+      const pool = currentRole === "female" ? modelEarnings : userGold;
+      if (pool < amt) { showToast("Saldo insuficiente para retirar"); return; }
+      if (currentRole === "female") modelEarnings = Math.round((modelEarnings - amt) * 100) / 100;
+      else userGold = Math.round((userGold - amt) * 100) / 100;
+      const eta = method === "bank" ? "3 a 5 días hábiles" : "~1 día";
+      withdrawals.unshift({ method, amt, dest, eta, ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      addLedger(`Retiro ${method.toUpperCase()} (${eta})`, -amt, "Retiro");
+      updateBalanceUI();
+      renderWithdrawals();
+      showToast("Solicitud de retiro registrada");
+    }
+    function renderWithdrawals() {
+      const el = document.getElementById("withdrawList");
+      if (!el) return;
+      el.innerHTML = withdrawals.length ? withdrawals.map(w => `<div class="list-item"><div class="row-between"><strong>${w.method.toUpperCase()} · -${formatGold(w.amt)} Oro</strong><span class="badge warn">${w.eta}</span></div><div class="muted">${w.dest} · ${w.ts}</div></div>`).join("") : "";
+    }
+
+    const PLATFORM_FEE_RATE = 0.30;
+    const GRACE_SECONDS = 12;
+
+    const videoLocal = document.getElementById("localVideo");
+    const videoRemoto = document.getElementById("remoteVideo");
+    const estadoEl = document.getElementById("estado");
+    const billingPill = document.getElementById("billingPill");
+    const btnSiguiente = document.getElementById("btnSiguiente");
+    const btnMicro = document.getElementById("btnMicro");
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatInputEl = document.getElementById("chatInput");
+    const chatBoxEl = document.getElementById("chatBox");
+    const chatReopenBtn = document.getElementById("chatReopenBtn");
+    const myLangSelect = document.getElementById("myLangSelect");
+
+    let localStream = null, verifyStream = null, pc = null, pendingCandidates = [];
+    const myId = "user_" + Math.random().toString(36).substring(2, 9);
+    let facingModeActual = "user", microActivo = true;
+    let activeSalaRef = null, activeGiftsRef = null, activeMessagesRef = null, roomStartTime = 0;
+
+    let currentRole = "male";
+    let currentEmail = "";
+    let authMode = "login";
+
+    let userGold = 120;
+    let modelEarnings = 0;
+    let platformRevenue = 0;
+    let ledger = [];
+
+    let callSeconds = 0;
+    let callChargedGold = 0;
+    let callBlackSamples = 0;
+    let callTotalSamples = 0;
+    let callInterval = null;
+    let activeCallProfileId = "mod_valentina";
+
+    let reporterStrikes = 0;
+    let lastReportTs = 0;
+
+    const translationCache = new Map();
+    const roomMsgStore = new Map();
+    let lastSendTs = 0, chatIdleTimer = null, chatHiddenManual = false, swipeStartX = 0, swipeStartY = 0;
+
+    const MODELS = [
+      {
+        id: "mod_valentina", name: "Valentina", age: 23, city: "Cúcuta, Colombia", country: "CO", lang: "ES / EN",
+        ethnicity: "Latina", rate: 15, chatMode: "free", chatPrice: 0, status: "En línea", earnings: 240,
+        bio: "Me encanta conversar de música, viajes y pasar un buen rato en vivo. ¡Escríbeme sin pena!",
+        photos: [
+          { bg: "linear-gradient(155deg,#4f1d45,#1a1730)", emoji: "🌹" },
+          { bg: "linear-gradient(155deg,#2b1d52,#111827)", emoji: "✨" },
+          { bg: "linear-gradient(155deg,#5a2232,#141824)", emoji: "💋" }
+        ]
+      },
+      {
+        id: "mod_camila", name: "Camila", age: 25, city: "Medellín, Colombia", country: "CO", lang: "ES",
+        ethnicity: "Mestiza", rate: 20, chatMode: "paid", chatPrice: 0.2, status: "En línea", earnings: 410,
+        bio: "Amante del café y las buenas charlas nocturnas. Respondo todos mis mensajes en vivo.",
+        photos: [
+          { bg: "linear-gradient(155deg,#1d3557,#141824)", emoji: "💎" },
+          { bg: "linear-gradient(155deg,#3d2352,#121622)", emoji: "👑" }
+        ]
+      },
+      {
+        id: "mod_sofia", name: "Sofía", age: 22, city: "Bogotá, Colombia", country: "CO", lang: "ES / PT",
+        ethnicity: "Blanca", rate: 18, chatMode: "paid", chatPrice: 0.2, status: "En línea", earnings: 180,
+        bio: "Siempre sonriendo y lista para una buena llamada. Si te gustan los juegos y el anime, mejor.",
+        photos: [
+          { bg: "linear-gradient(155deg,#4a1e3a,#111827)", emoji: "🦋" },
+          { bg: "linear-gradient(155deg,#1f2937,#312e81)", emoji: "🌙" }
+        ]
+      }
+    ];
+
+    const ACTIVE_USERS = [
+      { id: "usr_carlos", name: "Carlos M.", age: 29, city: "Cúcuta, Colombia", lang: "ES", ethnicity: "Latina", rate: 0, status: "En línea", bio: "Buscando buena compañía y una conversación divertida en videollamada.", photos: [{ bg: "linear-gradient(155deg,#1e3a5f,#0f172a)", emoji: "😎" }] },
+      { id: "usr_andres", name: "Andrés R.", age: 34, city: "Miami, USA", lang: "EN / ES", ethnicity: "Latina", rate: 0, status: "Activo hace 2m", bio: "Me gustan los regalos en vivo y charlar de negocios y viajes.", photos: [{ bg: "linear-gradient(155deg,#264653,#0f172a)", emoji: "🚀" }] },
+      { id: "usr_lucas", name: "Lucas T.", age: 27, city: "São Paulo, Brasil", lang: "PT / EN", ethnicity: "Mestiza", rate: 0, status: "En línea", bio: "Aquí para conocer chicas latinas y pasar un buen rato.", photos: [{ bg: "linear-gradient(155deg,#3a2d54,#0f172a)", emoji: "⚡" }] }
+    ];
+
+    const dmThreads = {};
+    let selectedProfile = null, activeDmTarget = null, catalogFilter = "all";
+
+    let verifications = [{ id: "ver_1", email: "sofia.demo@mail.com", alias: "Sofía", status: "pending", note: "Selfie frontal recibida" }];
+    let reports = [{ id: "rep_1", target: "Camila", reporter: "usuario_demo@mail.com", reason: "No tapar la cámara ni esconderse", charged: 20, blackPct: 78, confidence: "Alta", status: "open" }];
+
+    function showToast(text) {
+      const prev = document.querySelector(".toast-msg"); if (prev) prev.remove();
+      const el = document.createElement("div"); el.className = "toast-msg"; el.textContent = text;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2200);
+    }
+
+    function setAuthMode(mode, el) {
+      authMode = mode;
+      document.querySelectorAll(".tabs-auth .tab-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function syncRoleWalletUI() {
+      const isFemale = currentRole === "female";
+      const rec = document.getElementById("userRechargeBox");
+      const vipC = document.getElementById("userVipCardBox");
+      const wd = document.getElementById("modelWithdrawBox");
+      if (rec) rec.style.display = isFemale ? "none" : "block";
+      if (vipC) vipC.style.display = isFemale ? "none" : "flex";
+      if (wd) wd.style.display = isFemale ? "flex" : "none";
+    }
+    function updateBalanceUI() {
+      syncRoleWalletUI();
+      const val = currentRole === "female" ? modelEarnings : userGold;
+      const label = currentRole === "female" ? `💰 ${formatGold(val)} Oro` : `🪙 ${formatGold(val)} Oro`;
+      document.getElementById("balanceBadge").textContent = label;
+      document.getElementById("walletBadge").textContent = label;
+      document.getElementById("walletMainBalance").textContent = label;
+      document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${formatGold(modelEarnings)} Oro`;
+      document.getElementById("adminRevBadge").textContent = `App: ${formatGold(platformRevenue)} Oro`;
+    }
+
+    function formatGold(n) {
+      const val = Number(n || 0);
+      return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.00$/, "");
+    }
+
+    let emailVerified = false;
+    let verifiedEmailValue = "";
+    let pendingEmailCode = "";
+    let emailAlertsOutbox = [];
+
+    function onEmailInput() {
+      const cur = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (emailVerified && cur !== verifiedEmailValue) {
+        emailVerified = false;
+        verifiedEmailValue = "";
+        document.getElementById("emailVerifyStatus").textContent = "Cambiaste el correo; vuelve a verificarlo.";
+        document.getElementById("emailVerifyStatus").style.color = "#fcd34d";
+      }
+    }
+
+    function sendEmailCode() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const errEl = document.getElementById("authError");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = "Escribe un correo electrónico válido antes de verificar.";
+        return;
+      }
+      errEl.textContent = "";
+      pendingEmailCode = String(Math.floor(100000 + Math.random() * 900000));
+      const row = document.getElementById("emailVerifyRow");
+      row.style.display = "flex";
+      const status = document.getElementById("emailVerifyStatus");
+      status.style.color = "#fde047";
+      status.textContent = `Código de prueba generado para ${email}: ${pendingEmailCode} (en producción se envía por correo real).`;
+      showToast("Código de verificación enviado");
+    }
+
+    function confirmEmailCode() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const code = document.getElementById("emailCodeInput").value.trim();
+      const errEl = document.getElementById("authError");
+      const status = document.getElementById("emailVerifyStatus");
+      if (!pendingEmailCode) {
+        errEl.textContent = "Primero toca Verificar para generar el código.";
+        return;
+      }
+      if (code !== pendingEmailCode) {
+        errEl.textContent = "El código no coincide. Intenta de nuevo.";
+        return;
+      }
+      emailVerified = true;
+      verifiedEmailValue = email;
+      errEl.textContent = "";
+      status.style.color = "#86efac";
+      status.textContent = `Correo verificado: ${email}`;
+      queueEmailAlert("Verificación de correo", `Tu correo ${email} fue verificado en Cat & Videochat.`);
+      showToast("Correo verificado");
+    }
+
+    function queueEmailAlert(subject, body) {
+      if (!emailVerified || !verifiedEmailValue) return;
+      emailAlertsOutbox.unshift({
+        to: verifiedEmailValue,
+        subject,
+        body,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (emailAlertsOutbox.length > 20) emailAlertsOutbox.pop();
+    }
+
+    function addLedger(desc, amount, kind) {
+      const rounded = Math.round(Number(amount) * 100) / 100;
+      ledger.unshift({ ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), desc, amount: rounded, kind });
+      if (ledger.length > 30) ledger.pop();
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const list = document.getElementById("ledgerList");
+      if (!ledger.length) { list.innerHTML = `<div class="muted">Sin movimientos todavía. Envía un regalo o inicia una llamada.</div>`; return; }
+      list.innerHTML = ledger.map(x => `
+        <div class="list-item">
+          <div class="row-between"><strong>${x.desc}</strong><span style="color:${x.amount >= 0 ? '#86efac' : '#fca5a5'};font-weight:700;">${x.amount >= 0 ? '+' : ''}${formatGold(x.amount)} Oro</span></div>
+          <div class="muted">${x.ts} · ${x.kind}</div>
+        </div>
+      `).join("");
+      const mailList = document.getElementById("emailOutboxList");
+      if (mailList) {
+        mailList.innerHTML = emailAlertsOutbox.length
+          ? emailAlertsOutbox.map(m => `<div class="list-item"><strong>${m.subject}</strong><div class="muted">${m.to} · ${m.ts}</div><div>${m.body}</div></div>`).join("")
+          : "Sin avisos enviados todavía.";
+      }
+    }
+
+    function rechargeGold(amount) {
+      if (currentRole === "female") { showToast("Las modelos acumulan Oro por llamadas, mensajes y regalos"); return; }
+      userGold += amount; addLedger("Recarga demo de Oro", amount, "Recarga"); updateBalanceUI(); showToast(`+${amount} Oro acreditados`);
+    }
+
+    function enterApp() {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      const accepted = document.getElementById("acceptRules").checked;
+      const errEl = document.getElementById("authError");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Debes ingresar un correo electrónico válido."; return; }
+      if (pass.length < 6) { errEl.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
+      if (!emailVerified || verifiedEmailValue !== email.toLowerCase()) { errEl.textContent = "Debes verificar tu correo electrónico antes de continuar."; return; }
+      if (!accepted) { errEl.textContent = "Debes confirmar que eres mayor de 18 años y aceptar las reglas."; return; }
+      errEl.textContent = "";
+      currentEmail = email;
+      currentRole = document.getElementById("genderSelect").value;
+
+      document.getElementById("bottomNav").style.display = "grid";
+      const navCatalogBtn = document.getElementById("navCatalogBtn");
+      const navMessagesBtn = document.getElementById("navMessagesBtn");
+      const navLastBtn = document.getElementById("navLastBtn");
+
+      if (currentRole === "admin") {
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Verificaciones"; navMessagesBtn.setAttribute("aria-label", "Verificaciones");
+        navLastBtn.title = "Admin"; navLastBtn.setAttribute("aria-label", "Admin");
+        navLastBtn.dataset.view = "admin"; navLastBtn.onclick = () => goNav("admin");
+        renderAdmin(); goNav("admin");
+      } else if (currentRole === "female") {
+        navCatalogBtn.title = "Usuarios"; navCatalogBtn.setAttribute("aria-label", "Usuarios");
+        navMessagesBtn.title = "Perfil / Chat"; navMessagesBtn.setAttribute("aria-label", "Perfil / Chat");
+        navLastBtn.title = "Monedero"; navLastBtn.setAttribute("aria-label", "Monedero");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
+        document.getElementById("modelVerifyBox").style.display = "flex";
+        document.getElementById("modelProfileBox").style.display = "flex";
+        document.getElementById("messagesTitle").innerHTML = "<strong>Verificación y Perfil</strong>";
+        goNav("messages");
+      } else {
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Mensajes"; navMessagesBtn.setAttribute("aria-label", "Mensajes");
+        navLastBtn.title = "Monedero"; navLastBtn.setAttribute("aria-label", "Monedero");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
+        document.getElementById("modelVerifyBox").style.display = "none";
+        document.getElementById("modelProfileBox").style.display = "none";
+        document.getElementById("verifyStatusBadge").textContent = "Verificado";
+        document.getElementById("verifyStatusBadge").className = "badge ok";
+        goNav("random"); bumpChatActivity(); iniciarCamara();
+      }
+      updateBalanceUI(); renderCatalog(); renderInbox(); renderLedger();
+    }
+
+    function goNav(view) {
+      document.getElementById("favBar").classList.remove("open"); closeGiftSheet();
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll("#bottomNav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      if (view === "catalog") renderCatalog();
+      if (view === "messages") renderInbox();
+      if (view === "admin") renderAdmin();
+      if (view === "wallet") renderLedger();
+    }
+
+    function renderCatalog() {
+      const isFemale = currentRole === "female";
+      const list = isFemale ? ACTIVE_USERS : MODELS;
+      document.getElementById("catalogTitle").innerHTML = isFemale ? "<strong>Usuarios activos</strong>" : "<strong>Modelos</strong>";
+      document.getElementById("catalogCount").textContent = `${list.length} en línea`;
+      const chips = isFemale ? [{ id: "all", label: "Todos" }, { id: "online", label: "En línea" }] : [{ id: "all", label: "Todas" }, { id: "free", label: "Chat gratis" }, { id: "paid", label: "Chat de pago" }];
+      document.getElementById("catalogChips").innerHTML = chips.map(c => `<button type="button" class="chip ${catalogFilter === c.id ? "active" : ""}" onclick="catalogFilter='${c.id}';renderCatalog();">${c.label}</button>`).join("");
+      
+      const countries = ["ALL", "CO", "PE", "EC", "VE", "MX", "BR"];
+      const cChips = document.getElementById("countryChips");
+      const unlocked = isFemale || canUseCountryFilter();
+      const banner = document.getElementById("countryLockBanner");
+      if (banner) {
+        banner.style.display = unlocked ? "none" : "flex";
+        const lt = document.getElementById("countryLockText");
+        if (lt) lt.textContent = `Filtro por país bloqueado: requiere VIP (7 días) o 2,000 Oro gastados (llevas ${formatGold(totalSpentGold)}).`;
+      }
+      if (cChips) {
+        cChips.innerHTML = countries.map(code => {
+          const locked = !unlocked && code !== "ALL";
+          const active = countryFilter === code;
+          return `<button type="button" class="chip ${active ? "active" : ""}" onclick="selectCountryFilter('${code}')">${locked ? "🔒 " : ""}${code === "ALL" ? "Todos países" : code}</button>`;
+        }).join("");
+      }
+      const filtered = list.filter(item => {
+        const modeOk = isFemale ? (catalogFilter === "online" ? item.status === "En línea" : true) : (catalogFilter === "all" ? true : item.chatMode === catalogFilter);
+        const countryOk = isFemale || countryFilter === "ALL" || (item.country || "CO") === countryFilter;
+        return modeOk && countryOk;
+      });
+
+      document.getElementById("catalogGrid").innerHTML = filtered.map(item => {
+        const photo = item.photos[0] || { bg: "linear-gradient(155deg,#2b1d38,#141824)", emoji: "✨" };
+        const bgStyle = photo.dataUrl ? `background-image:url('${photo.dataUrl}')` : `background:${photo.bg}`;
+        const chatTag = !isFemale ? (item.chatMode === "free" ? `<span class="badge chat-free">💬 Gratis</span>` : `<span class="badge chat-paid">💬 ${item.chatPrice} Oro/msg</span>`) : `<span class="badge ok">${item.lang}</span>`;
+        return `
+          <article class="card" onclick="openProfileSheet('${item.id}')">
+            <div class="thumb" style="${bgStyle}">
+              ${photo.dataUrl ? "" : `<div class="thumb-emoji">${photo.emoji}</div>`}
+              <div class="row-between" style="position:relative;z-index:2;"><span class="badge ok">${item.status}</span></div>
+              <div style="position:relative;z-index:2;">${chatTag}</div>
+            </div>
+            <div class="card-body"><strong>${item.name}, ${item.age}</strong><div class="meta"><span>${item.city.split(",")[0]}</span><span>${!isFemale ? `🪙 ${item.rate}/min` : "Escribir 1º"}</span></div></div>
+          </article>`;
+      }).join("");
+    }
+
+
+    function selectCountryFilter(code) {
+      if (code !== "ALL" && currentRole !== "female" && !canUseCountryFilter()) {
+        showToast("Requiere VIP de 7 días o 2,000 Oro gastados");
+        goNav("wallet");
+        return;
+      }
+      countryFilter = code;
+      renderCatalog();
+    }
+
+    function openProfileSheet(id) {
+      const list = currentRole === "female" ? ACTIVE_USERS : MODELS;
+      const p = list.find(x => x.id === id); if (!p) return;
+      selectedProfile = p; activeCallProfileId = p.id;
+      document.getElementById("pfTitle").textContent = `${p.name}, ${p.age}`;
+      document.getElementById("pfStatusBadge").textContent = p.status;
+      document.getElementById("pfRateBadge").textContent = currentRole === "female" ? p.lang : `🪙 ${p.rate} Oro/min`;
+      document.getElementById("pfBio").textContent = p.bio;
+      document.getElementById("pfSpecs").innerHTML = [
+        { k: "Ciudad", v: p.city }, { k: "Idiomas", v: p.lang }, { k: "Etnia", v: p.ethnicity || "No especificada" },
+        { k: "Chat", v: currentRole === "female" ? "Puedes escribirle primero" : (p.chatMode === "free" ? "Gratis" : `${formatGold(p.chatPrice)} Oro por msg respondido`) }
+      ].map(s => `<div class="spec-box"><span>${s.k}</span>${s.v}</div>`).join("");
+      const strip = document.getElementById("pfThumbStrip");
+      strip.innerHTML = p.photos.map((ph, idx) => `<div class="thumb-mini ${idx === 0 ? "active" : ""}" style="${ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`).join("");
+      setHeroPhoto(0, strip.firstElementChild);
+      document.getElementById("pfCallBtn").textContent = currentRole === "female" ? "Invitar a llamada" : "Llamar ahora";
+      document.getElementById("profileSheetBackdrop").classList.add("open");
+    }
+
+    function setHeroPhoto(idx, el) {
+      if (!selectedProfile) return;
+      const ph = selectedProfile.photos[idx] || selectedProfile.photos[0];
+      const hero = document.getElementById("pfHero"), emoji = document.getElementById("pfHeroEmoji");
+      if (ph.dataUrl) { hero.style.backgroundImage = `url('${ph.dataUrl}')`; emoji.textContent = ""; }
+      else { hero.style.backgroundImage = "none"; hero.style.background = ph.bg; emoji.textContent = ph.emoji; }
+      document.querySelectorAll("#pfThumbStrip .thumb-mini").forEach(x => x.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function closeProfileSheet() { document.getElementById("profileSheetBackdrop").classList.remove("open"); }
+    function startCallFromProfile() { isRandomCallMode = false; closeProfileSheet(); goNav("random"); iniciarCamara().then(() => startBillingMonitor()); showToast(`Conectando con ${selectedProfile?.name || "sala"}...`); }
+    function giftFromProfile() { closeProfileSheet(); openGiftSheet(); }
+    function openDmFromProfile() { if (!selectedProfile) return; closeProfileSheet(); openDmSheet(selectedProfile); }
+
+    const PAID_MSG_LIMIT = 10;
+    const paidMsgCounts = {};
+    const turnOpenForBilling = {};
+
+    function openDmSheet(target) {
+      activeDmTarget = target; if (!dmThreads[target.id]) dmThreads[target.id] = [];
+      document.getElementById("dmTitle").textContent = target.name;
+      const isPaid = currentRole !== "female" && target.chatMode === "paid";
+      const used = getPaidCount(target.id);
+      const remaining = Math.max(0, PAID_MSG_LIMIT - used);
+      document.getElementById("dmPriceNote").textContent = isPaid
+        ? (remaining > 0
+            ? `Chat de pago: ${formatGold(target.chatPrice)} Oro por respuesta (${remaining} de ${PAID_MSG_LIMIT} cobrables restantes; luego gratis).`
+            : `Límite de ${PAID_MSG_LIMIT} mensajes pagos alcanzado: este chat ya es gratis.`)
+        : (currentRole === "female" ? "Envía un saludo para llamar su atención." : "Chat gratis.");
+      document.getElementById("dmSimReplyBtn").style.display = currentRole === "female" ? "none" : "block";
+      renderDmThread(); document.getElementById("dmSheetBackdrop").classList.add("open");
+    }
+    function closeDmSheet() { document.getElementById("dmSheetBackdrop").classList.remove("open"); renderInbox(); }
+    function renderDmThread() {
+      if (!activeDmTarget) return; const msgs = dmThreads[activeDmTarget.id] || []; const el = document.getElementById("dmThread");
+      el.innerHTML = msgs.length ? msgs.map(m => `<div class="msg-item ${m.from === "me" ? "me" : ""}" style="max-width:85%;"><div>${m.text}</div><div class="msg-meta">${m.meta || ""}</div></div>`).join("") : `<div class="muted" style="text-align:center;padding:12px 0;">Aún no hay mensajes. ¡Escribe el primero!</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+    function sendDirectMessage(e) {
+      e.preventDefault(); if (!activeDmTarget) return; const text = document.getElementById("dmInput").value.trim(); if (!text) return;
+      document.getElementById("dmInput").value = ""; dmThreads[activeDmTarget.id].push({ from: "me", text, meta: "Enviado · ahora" }); turnOpenForBilling[activeDmTarget.id] = true; renderDmThread();
+    }
+    function simulateModelReply() {
+      if (!activeDmTarget) return; const target = activeDmTarget; let note = "Gratis";
+      const used = paidMsgCounts[target.id] || 0;
+      const canChargeTurn = turnOpenForBilling[target.id] === true;
+      if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && canChargeTurn) {
+        const price = 0.2;
+        if (userGold < price) { showToast("Saldo insuficiente"); return; }
+        userGold = Math.round((userGold - price) * 100) / 100;
+        const modelCut = Math.round(price * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+        platformRevenue = Math.round((platformRevenue + (price - modelCut)) * 100) / 100;
+        target.earnings = Math.round(((target.earnings || 0) + modelCut) * 100) / 100;
+        paidMsgCounts[target.id] = used + 1;
+        turnOpenForBilling[target.id] = false;
+        recordSpend(price);
+        addLedger(`Turno ${used + 1}/${PAID_MSG_LIMIT} por ${target.name}`, -price, "Chat de pago");
+        updateBalanceUI();
+        note = `-${formatGold(price)} Oro (turno ${used + 1}/${PAID_MSG_LIMIT})`;
+      } else if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && !canChargeTurn) {
+        note = "0 Oro (misma respuesta / varios guiones)";
+      } else if (target.chatMode === "paid" && used >= PAID_MSG_LIMIT) {
+        note = "Gratis (10 turnos pagos cumplidos)";
+      }
+      dmThreads[target.id].push({ from: "them", text: "¡Hola! Qué bueno saber de ti 😊 ¿Hacemos videollamada?", meta: note });
+      openDmSheet(target);
+      renderDmThread();
+    }
+    function renderInbox() {
+      const list = document.getElementById("inboxList"); const entries = Object.keys(dmThreads);
+      if (!entries.length) { list.innerHTML = `<div class="muted">No hay conversaciones abiertas.</div>`; return; }
+      const source = currentRole === "female" ? ACTIVE_USERS : MODELS;
+      list.innerHTML = entries.map(id => { const p = source.find(x => x.id === id) || { id, name: id }; const last = dmThreads[id][dmThreads[id].length - 1]; return `<div class="list-item" style="cursor:pointer;" onclick="openDmById('${id}')"><div class="row-between"><strong>${p.name}</strong><span class="muted">${dmThreads[id].length} msg</span></div><div class="muted">${last ? last.text : ""}</div></div>`; }).join("");
+    }
+    function openDmById(id) { const p = (currentRole === "female" ? ACTIVE_USERS : MODELS).find(x => x.id === id); if (p) openDmSheet(p); }
+
+    async function startVerifyCamera() {
+      const v = document.getElementById("verifyVideo"), img = document.getElementById("verifyPreview"), hint = document.getElementById("verifyHint"), msg = document.getElementById("verifyMessage");
+      try {
+        if (verifyStream) verifyStream.getTracks().forEach(t => t.stop());
+        verifyStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        v.srcObject = verifyStream; v.style.display = "block"; img.style.display = "none"; hint.style.display = "none";
+        msg.textContent = "Cámara frontal activa. Ubica tu rostro dentro del óvalo.";
+      } catch (err) { msg.textContent = "No se pudo abrir la cámara frontal: " + err.message; }
+    }
+    function captureVerifySelfie() {
+      const v = document.getElementById("verifyVideo"), img = document.getElementById("verifyPreview"), msg = document.getElementById("verifyMessage");
+      if (!verifyStream || !v.videoWidth) { msg.textContent = "Primero activa la cámara frontal."; return; }
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+      img.src = c.toDataURL("image/jpeg", 0.8); img.style.display = "block"; v.style.display = "none";
+      verifyStream.getTracks().forEach(t => t.stop()); verifyStream = null;
+      verifications.unshift({ id: "ver_" + Date.now(), email: currentEmail, alias: document.getElementById("modAlias").value.trim() || "Modelo nueva", status: "pending", note: "Selfie frontal capturada" });
+      document.getElementById("verifyStatusBadge").textContent = "En revisión"; document.getElementById("verifyStatusBadge").className = "badge warn";
+      msg.textContent = "Selfie enviada a revisión del Administrador."; showToast("Selfie enviada");
+    }
+
+    let uploadedModelPhotos = [];
+    function toggleChatPriceInput() { document.getElementById("modChatPriceWrap").style.display = document.getElementById("modChatMode").value === "paid" ? "block" : "none"; }
+    function handleModelPhotos(e) {
+      Array.from(e.target.files || []).slice(0, 6).forEach(file => {
+        const r = new FileReader(); r.onload = ev => { uploadedModelPhotos.push({ dataUrl: ev.target.result, bg: "", emoji: "" }); renderModelPhotos(); }; r.readAsDataURL(file);
+      });
+    }
+    function renderModelPhotos() {
+      document.getElementById("modPhotoGrid").innerHTML = uploadedModelPhotos.map((p, i) => `<div class="photo-item"><img src="${p.dataUrl}" alt="Foto ${i + 1}" /><button type="button" class="photo-del" onclick="uploadedModelPhotos.splice(${i},1);renderModelPhotos();">×</button></div>`).join("");
+    }
+    function saveModelProfile() {
+      const alias = document.getElementById("modAlias").value.trim() || "Modelo";
+      const age = parseInt(document.getElementById("modAge").value, 10) || 22;
+      const ethnicity = document.getElementById("modEthnicity").value;
+      const city = document.getElementById("modCity").value.trim() || "Colombia";
+      const rate = parseInt(document.getElementById("modRate").value, 10) || 15;
+      const bio = document.getElementById("modBio").value.trim() || "Lista para conversar en vivo.";
+      const chatMode = document.getElementById("modChatMode").value;
+      const chatPrice = chatMode === "paid" ? (parseFloat(document.getElementById("modChatPrice").value) || 0.3) : 0;
+      const photos = uploadedModelPhotos.length ? uploadedModelPhotos : [{ bg: "linear-gradient(155deg,#4f1d45,#1a1730)", emoji: "🌹" }];
+      const existing = MODELS.find(m => m.id === "mod_me");
+      if (existing) Object.assign(existing, { name: alias, age, ethnicity, city, rate, bio, chatMode, chatPrice, photos });
+      else MODELS.unshift({ id: "mod_me", name: alias, age, ethnicity, city, lang: "ES", rate, chatMode, chatPrice, status: "En línea", earnings: modelEarnings, bio, photos });
+      showToast("Perfil guardado y publicado");
+    }
+
+    function sampleRemoteBrightness() {
+      if (!videoRemoto.videoWidth || !videoRemoto.srcObject) return 0;
+      try {
+        const c = document.createElement("canvas"); c.width = 24; c.height = 18;
+        const ctx = c.getContext("2d"); ctx.drawImage(videoRemoto, 0, 0, 24, 18);
+        const d = ctx.getImageData(0, 0, 24, 18).data; let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+        return sum / (d.length / 4);
+      } catch (_) { return 0; }
+    }
+    function stopBillingMonitor() { if (callInterval) { clearInterval(callInterval); callInterval = null; } billingPill.style.display = "none"; }
+    function startBillingMonitor() {
+      stopBillingMonitor(); callSeconds = 0; callChargedGold = 0; callBlackSamples = 0; callTotalSamples = 0;
+      const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0]; billingPill.style.display = "block";
+      callInterval = setInterval(() => {
+        callSeconds += 1;
+        if (callSeconds % 5 === 0) { callTotalSamples += 1; if (sampleRemoteBrightness() < 14) callBlackSamples += 1; }
+        const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0"), ss = String(callSeconds % 60).padStart(2, "0");
+        if (currentRole === "male") {
+          if (isRandomCallMode) {
+            if (callSeconds === 15) {
+              if (vipFreeRandomCall > 0) { vipFreeRandomCall -= 1; showToast("Usaste tu llamada aleatoria gratis VIP"); renderVipUI(); }
+              else {
+                const entryFee = 15;
+                if (userGold < entryFee) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+                userGold -= entryFee; callChargedGold += entryFee; recordSpend(entryFee);
+                const cut = Math.round(entryFee * (1 - PLATFORM_FEE_RATE));
+                platformRevenue += (entryFee - cut); model.earnings = (model.earnings || 0) + cut;
+                addLedger(`Entrada azar (15s) con ${model.name}`, -entryFee, "Azar"); updateBalanceUI();
+              }
+            } else if (callSeconds > 15 && (callSeconds - 15) % 60 === 0) {
+              const rate = 20;
+              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+              userGold -= rate; callChargedGold += rate; recordSpend(rate);
+              const cut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
+              platformRevenue += (rate - cut); model.earnings = (model.earnings || 0) + cut;
+              addLedger(`Minuto azar (20/min) con ${model.name}`, -rate, "Azar"); updateBalanceUI();
+            }
+          } else if (callSeconds > GRACE_SECONDS && (callSeconds - GRACE_SECONDS) % 60 === 1) {
+            const rate = model.rate || 15;
+            if (vipFreeVideoPass > 0 && callSeconds <= GRACE_SECONDS + 1) { vipFreeVideoPass -= 1; showToast("Pase 1 min video gratis VIP aplicado"); renderVipUI(); }
+            else {
+              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+              userGold -= rate; callChargedGold += rate; recordSpend(rate);
+              const modelCut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
+              platformRevenue += (rate - modelCut); model.earnings = (model.earnings || 0) + modelCut;
+              addLedger(`Minuto privado con ${model.name}`, -rate, "Privado"); updateBalanceUI();
+            }
+          }
+        }
+        billingPill.textContent = `⏱ ${mm}:${ss} · -${callChargedGold} Oro`;
+      }, 1000);
+    }
+
+    function openReportModal() {
+      const pct = callTotalSamples ? Math.round((callBlackSamples / callTotalSamples) * 100) : 0;
+      document.getElementById("reportMetricsPreview").innerHTML = `<span>Evidencia técnica automática</span><div>Duración: <strong>${callSeconds}s</strong> · Cobrado: <strong>${callChargedGold}</strong> · Negro: <strong>${pct}%</strong></div>`;
+      document.getElementById("reportSheetBackdrop").classList.add("open");
+    }
+    function closeReportModal() { document.getElementById("reportSheetBackdrop").classList.remove("open"); }
+    function submitCallReport() {
+      const now = Date.now();
+      if (now - lastReportTs < 20000) { showToast("Espera unos segundos antes de enviar otro reporte"); return; }
+      lastReportTs = now;
+      const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
+      const reason = document.getElementById("reportReason").value;
+      const pct = callTotalSamples ? Math.round((callBlackSamples / callTotalSamples) * 100) : 0;
+      const confidence = reporterStrikes >= 2 ? "Baja (reincidente)" : (pct >= 50 ? "Alta" : "Media");
+      reports.unshift({ id: "rep_" + now, target: model.name, reporter: currentEmail, reason, charged: callChargedGold, blackPct: pct, confidence, status: "open" });
+      closeReportModal(); showToast("Reporte enviado al Administrador");
+    }
+
+    function renderAdmin() {
+      document.getElementById("adminVerifyList").innerHTML = verifications.map(v => `
+        <div class="list-item">
+          <div class="row-between"><strong>${v.alias} (${v.email})</strong><span class="badge ${v.status === 'approved' ? 'ok' : v.status === 'rejected' ? 'danger' : 'warn'}">${v.status}</span></div>
+          <div class="muted">${v.note}</div>
+          ${v.status === 'pending' ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" style="flex:1;" onclick="resolveVerification('${v.id}','approved')">Aprobar</button><button type="button" class="btn danger" style="flex:1;" onclick="resolveVerification('${v.id}','rejected')">Rechazar</button></div>` : ""}
+        </div>`).join("");
+      document.getElementById("adminReportList").innerHTML = reports.map(r => `
+        <div class="list-item">
+          <div class="row-between"><strong>${r.target} · ${r.reason}</strong><span class="badge ${r.status === 'open' ? 'warn' : 'ok'}">${r.status}</span></div>
+          <div class="muted">Reportó: ${r.reporter} · Confianza: ${r.confidence} · Cobrado: ${r.charged} Oro · Negro: ${r.blackPct}%</div>
+          ${r.status === 'open' ? `<div style="display:flex;gap:6px;"><button type="button" class="btn danger" style="flex:1;" onclick="resolveReport('${r.id}','refund')">Confirmar y reembolsar</button><button type="button" class="btn" style="flex:1;" onclick="resolveReport('${r.id}','false_report')">Reporte falso</button></div>` : ""}
+        </div>`).join("");
+    }
+    function resolveVerification(id, status) { const v = verifications.find(x => x.id === id); if (v) { v.status = status; renderAdmin(); showToast(`Verificación ${status}`); } }
+    function resolveReport(id, action) {
+      const r = reports.find(x => x.id === id); if (!r) return;
+      if (action === "refund") { r.status = "reembolsado"; if (r.charged > 0) { userGold += r.charged; addLedger(`Reembolso (${r.target})`, r.charged, "Admin"); updateBalanceUI(); } showToast("Reembolso aplicado"); }
+      else { r.status = "falso / abuso"; reporterStrikes += 1; showToast("Marcado como reporte falso"); }
+      renderAdmin();
+    }
+
+    function bumpChatActivity() { chatBoxEl.classList.remove("idle"); clearTimeout(chatIdleTimer); chatIdleTimer = setTimeout(() => { if (!chatHiddenManual && document.activeElement !== chatInputEl) chatBoxEl.classList.add("idle"); }, 4500); }
+    function setChatHidden(hidden) { chatHiddenManual = hidden; chatBoxEl.style.transform = ""; chatBoxEl.classList.toggle("hidden", hidden); chatReopenBtn.classList.toggle("visible", hidden); if (!hidden) bumpChatActivity(); }
+    function onStageTap(event) { if (event.target.closest(".controls, .fav-bar, .pip, .chat-box, .chat-reopen-btn, .stage-report-btn")) return; setChatHidden(!chatHiddenManual); }
+    chatBoxEl.addEventListener("touchstart", e => { const t = e.touches[0]; swipeStartX = t.clientX; swipeStartY = t.clientY; bumpChatActivity(); }, { passive: true });
+    chatBoxEl.addEventListener("touchmove", e => { const t = e.touches[0]; const dx = t.clientX - swipeStartX; const dy = t.clientY - swipeStartY; if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) chatBoxEl.style.transform = `translateX(${dx}px)`; }, { passive: true });
+    chatBoxEl.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - swipeStartX; if (Math.abs(dx) > 70) setChatHidden(true); else chatBoxEl.style.transform = ""; });
+    chatInputEl.addEventListener("focus", bumpChatActivity); chatInputEl.addEventListener("input", bumpChatActivity);
+    function setEstado(msg) { estadoEl.textContent = msg; }
+
+    async function agregarCandidatoSeguro(cand) { if (!cand || !pc) return; if (pc.remoteDescription?.type) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {} } else pendingCandidates.push(cand); }
+    async function vaciarColaCandidatos() { while (pendingCandidates.length && pc?.remoteDescription) { const c = pendingCandidates.shift(); try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} } }
+    function limpiarListenersSala() { if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); } if (activeGiftsRef) activeGiftsRef.off(); if (activeMessagesRef) activeMessagesRef.off(); }
+    function setGlobeState(mode) { const g = document.getElementById("globeLauncher"); const l = document.getElementById("globeLabel"); if (!g || !l) return; if (mode === "hidden") { g.classList.add("hidden"); g.classList.remove("searching"); } else if (mode === "searching") { g.classList.remove("hidden"); g.classList.add("searching"); l.textContent = currentRole === "female" ? "Buscando usuario..." : "Buscando modelo..."; } else { g.classList.remove("hidden"); g.classList.remove("searching"); l.textContent = "Toca la Tierra para buscar"; } }
+    function limpiarConexion() { setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
+    function isEmojiOnly(text) { return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "").length === 0; }
+    async function translateAuto(text, sourceLang, targetLang) {
+      const clean = (text || "").trim(); if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) return clean;
+      const key = `${sourceLang || "auto"}->${targetLang}:${clean}`; if (translationCache.has(key)) return translationCache.get(key);
+      try { const res = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, sourceLang, targetLang }) }); if (res.ok) { const d = await res.json(); if (d?.translatedText) { translationCache.set(key, d.translatedText); return d.translatedText; } } } catch (_) {}
+      try { const pair = `${sourceLang && sourceLang !== targetLang ? sourceLang : "autodetect"}|${targetLang}`; const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(pair)}`); if (res.ok) { const d = await res.json(); const out = d?.responseData?.translatedText; if (out && !/MYMEMORY WARNING/i.test(out)) { translationCache.set(key, out); return out; } } } catch (_) {}
+      return clean;
+    }
+    function renderChatMessage(msgKey, payload, displayText, showOriginal) {
+      const isMe = payload.senderId === myId; let item = chatMessagesEl.querySelector(`[data-msg-key="${msgKey}"]`);
+      if (!item) { item = document.createElement("div"); item.className = "msg-item" + (isMe ? " me" : ""); item.dataset.msgKey = msgKey; chatMessagesEl.appendChild(item); }
+      const langLabel = (payload.lang || "auto").toUpperCase(); const wasTranslated = !isMe && displayText !== payload.text;
+      item.innerHTML = ""; const t = document.createElement("div"); t.textContent = showOriginal ? payload.text : displayText; item.appendChild(t);
+      const meta = document.createElement("div"); meta.className = "msg-meta"; const tag = document.createElement("span"); tag.textContent = isMe ? `Tú · ${langLabel}` : `${langLabel}${wasTranslated ? " · Auto" : ""}`; meta.appendChild(tag);
+      if (wasTranslated) { const btn = document.createElement("button"); btn.type = "button"; btn.className = "msg-toggle"; btn.textContent = showOriginal ? "Ver traducido" : "Original"; btn.onclick = () => { const e = roomMsgStore.get(msgKey); if (!e) return; e.showOriginal = !e.showOriginal; renderChatMessage(msgKey, e.payload, e.translated, e.showOriginal); }; meta.appendChild(btn); }
+      item.appendChild(meta); chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight; bumpChatActivity();
+    }
+    async function sendChatMessage(event) {
+      event.preventDefault(); const text = chatInputEl.value.trim(); if (!text) return;
+      const now = Date.now(); if (now - lastSendTs < 600) return; lastSendTs = now;
+      const payload = { text, lang: myLangSelect.value || "es", senderId: myId, ts: now }; chatInputEl.value = "";
+      const localKey = "local_" + now + "_" + Math.random().toString(36).slice(2, 6);
+      roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false }); renderChatMessage(localKey, payload, text, false);
+      if (activeMessagesRef) await activeMessagesRef.push(payload);
+    }
+    function escucharMensajesSala(salaRef) {
+      if (activeMessagesRef) activeMessagesRef.off(); activeMessagesRef = salaRef.child("messages");
+      activeMessagesRef.on("child_added", async snap => {
+        const val = snap.val(); if (!val?.text || val.senderId === myId || (val.ts && val.ts < roomStartTime - 3000)) return;
+        const key = snap.key, targetLang = myLangSelect.value || "es";
+        roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false }); renderChatMessage(key, val, val.text, false);
+        const translated = await translateAuto(val.text, val.lang, targetLang);
+        const current = roomMsgStore.get(key); if (current) { current.translated = translated; renderChatMessage(key, val, translated, current.showOriginal); }
+      });
+    }
+    async function onLangChange() {
+      const targetLang = myLangSelect.value || "es";
+      for (const [key, entry] of roomMsgStore.entries()) { if (entry.payload.senderId === myId) continue; entry.translated = await translateAuto(entry.payload.text, entry.payload.lang, targetLang); renderChatMessage(key, entry.payload, entry.translated, entry.showOriginal); }
+    }
+    function escucharRegalosSala(salaRef) {
+      if (activeGiftsRef) activeGiftsRef.off(); activeGiftsRef = salaRef.child("gifts");
+      activeGiftsRef.on("child_added", snap => {
+        const val = snap.val(); if (!val?.giftId || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
+        const g = GIFTS.find(x => x.id === val.giftId);
+        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE)); modelEarnings += cut; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (70%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+      });
+    }
+    async function iniciarCamara() {
+      setEstado("Solicitando permiso de cámara y micrófono...");
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error("Sin soporte de cámara.");
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingModeActual, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: true });
+        videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user");
+        localStream.getAudioTracks().forEach(t => { t.enabled = microActivo; }); await videoLocal.play().catch(() => {});
+        btnSiguiente.disabled = false; setEstado("Cámara activa. Toca Buscar / Siguiente.");
+      } catch (err) { setEstado("Error cámara/mic: " + (err.name || "") + " - " + err.message); }
+    }
+    function toggleMic() { if (!localStream) return; const a = localStream.getAudioTracks(); if (!a.length) return; microActivo = !microActivo; a.forEach(t => { t.enabled = microActivo; }); btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF"; }
+    async function switchCamera() {
+      if (!localStream) return iniciarCamara();
+      const tracksPrevios = localStream.getVideoTracks(), trackAnterior = tracksPrevios[0] || null, idActual = trackAnterior?.getSettings?.().deviceId || null, modoRespaldo = facingModeActual;
+      try {
+        setEstado("Cambiando lente...");
+        const dispositivos = await navigator.mediaDevices.enumerateDevices(), camarasDisponibles = dispositivos.filter(d => d.kind === "videoinput");
+        tracksPrevios.forEach(t => t.stop()); await new Promise(r => setTimeout(r, 650));
+        let nuevoStream = null; const siguienteModo = facingModeActual === "user" ? "environment" : "user";
+        try { nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: siguienteModo, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: false }); facingModeActual = siguienteModo; } catch (_) {}
+        if (!nuevoStream && camarasDisponibles.length > 1) {
+          const candidatas = camarasDisponibles.filter(d => d.deviceId && d.deviceId !== idActual);
+          const elegida = candidatas.find(d => siguienteModo === "environment" ? /back|rear|trasera|0/i.test(d.label) : /front|user|frontal|1/i.test(d.label)) || candidatas[0] || camarasDisponibles[0];
+          nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: elegida.deviceId } }, audio: false }); facingModeActual = siguienteModo;
+        }
+        const nuevoVideoTrack = nuevoStream?.getVideoTracks()?.[0]; if (!nuevoVideoTrack) throw new Error("Sin track");
+        const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(nuevoVideoTrack);
+        tracksPrevios.forEach(t => localStream.removeTrack(t)); localStream.addTrack(nuevoVideoTrack);
+        videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {});
+        setEstado(pc ? "¡Conectado en videollamada!" : "Cámara cambiada.");
+      } catch (err) {
+        try { await new Promise(r => setTimeout(r, 400)); const fb = await navigator.mediaDevices.getUserMedia({ video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo }, audio: false }); const ft = fb.getVideoTracks()[0]; if (ft) { const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(ft); localStream.getVideoTracks().forEach(t => localStream.removeTrack(t)); localStream.addTrack(ft); videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {}); } setEstado("Se mantuvo la cámara actual."); } catch (_) { setEstado("No se pudo reactivar la cámara."); }
+      }
+    }
+    async function buscarPareja() { isRandomCallMode = true; setGlobeState("searching");
+      if (!localStream) { await iniciarCamara(); if (!localStream) return; }
+      limpiarConexion(); roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
+      const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef);
+      const data = (await salaRef.once("value")).val();
+      pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
+      pc.ontrack = e => { if (e.streams?.[0]) { videoRemoto.srcObject = e.streams[0]; videoRemoto.play().catch(() => {}); setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } };
+      if (data?.offer && data.creator !== myId && !data.answer) {
+        pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await vaciarColaCandidatos();
+        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId });
+        salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
+      } else {
+        await salaRef.set({ creator: myId, createdAt: Date.now() });
+        pc.onicecandidate = e => { if (e.candidate) salaRef.child("creatorCandidates").push(e.candidate.toJSON()); };
+        const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await salaRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
+        salaRef.child("answer").on("value", async s => { const ans = s.val(); if (ans && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(ans)); await vaciarColaCandidatos(); } });
+        salaRef.child("peerCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
+        setEstado("Esperando a otro usuario en la Zona aleatoria...");
+      }
+    }
+
+    const GIFTS = [
+      { id: "rose", name: "Rosa", icon: "🌹", cost: 10, fx: "rose" },
+      { id: "teddy", name: "Osito", icon: "🧸", cost: 20, fx: "teddy" },
+      { id: "heart", name: "Pasión", icon: "💋", cost: 25, fx: "heart" },
+      { id: "cheers", name: "Brindis", icon: "🥂", cost: 35, fx: "cheers" },
+      { id: "fire", name: "Fuego", icon: "🔥", cost: 50, fx: "fire" },
+      { id: "star", name: "Estrella fugaz", icon: "🌠", cost: 75, fx: "star" },
+      { id: "champagne", name: "Champaña", icon: "🍾", cost: 90, fx: "champagne" },
+      { id: "diamond", name: "Diamante", icon: "💎", cost: 150, fx: "diamond" },
+      { id: "galaxy", name: "Galaxia", icon: "🌌", cost: 220, fx: "galaxy" },
+      { id: "crown", name: "Corona", icon: "👑", cost: 300, fx: "crown" },
+      { id: "rocket", name: "Cohete", icon: "🚀", cost: 500, fx: "rocket" },
+      { id: "throne", name: "Trono real", icon: "🏰", cost: 1000, fx: "throne" }
+    ];
+    const STORAGE_KEY = "cat_fav_gifts_v1";
+    let sfxEnabled = true, audioCtx = null, favIds = loadFavs();
+    function loadFavs() { try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (Array.isArray(p) && p.length === 4) return ["rose", ...p.filter(id => id !== "rose")].slice(0, 4); } catch (_) {} return ["rose", "cheers", "champagne", "galaxy"]; }
+    function saveFavs() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(favIds)); } catch (_) {} }
+    function toggleFavBar() { const bar = document.getElementById("favBar"); const next = !bar.classList.contains("open"); bar.classList.toggle("open", next); if (next) renderFavBar(); }
+    function renderFavBar() {
+      const bar = document.getElementById("favBar"); bar.innerHTML = "";
+      favIds.forEach(id => { const g = GIFTS.find(x => x.id === id) || GIFTS[0]; const btn = document.createElement("button"); btn.type = "button"; btn.className = "fav-slot"; btn.innerHTML = `<span class="ico">${g.icon}</span><span>${g.name}</span>`; btn.onclick = () => sendGift(g.id); bar.appendChild(btn); });
+      const more = document.createElement("button"); more.type = "button"; more.className = "fav-more"; more.textContent = "›"; more.onclick = openGiftSheet; bar.appendChild(more);
+    }
+    function openGiftSheet() { document.getElementById("allGiftsGrid").innerHTML = GIFTS.map(g => `<button type="button" class="gift-card ${favIds.includes(g.id) ? "is-fav" : ""}" onclick="selectFromSheet('${g.id}')"><span class="ico">${g.icon}</span><span>${g.name}</span><span style="font-size:10px;color:#fde047;">🪙 ${g.cost}</span></button>`).join(""); document.getElementById("giftSheetBackdrop").classList.add("open"); }
+    function closeGiftSheet() { document.getElementById("giftSheetBackdrop").classList.remove("open"); }
+    function selectFromSheet(giftId) { if (giftId !== "rose") { const base = ["rose", ...favIds.filter(id => id !== "rose")].filter(id => id !== giftId); base[base.length - 1] = giftId; favIds = base.slice(0, 4); saveFavs(); } closeGiftSheet(); document.getElementById("favBar").classList.add("open"); renderFavBar(); sendGift(giftId); }
+    function toggleSfx() { sfxEnabled = !sfxEnabled; document.getElementById("sfxBtn").textContent = sfxEnabled ? "🔊" : "🔇"; }
+    function playNoiseBurst(duration, filterType, freqStart, freqEnd, gainPeak, delay = 0) {
+      const len = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = filterType;
+      const t0 = audioCtx.currentTime + delay;
+      filter.frequency.setValueAtTime(freqStart, t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + duration);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      src.connect(filter).connect(g).connect(audioCtx.destination);
+      src.start(t0);
+    }
+    function playTone(freqStart, freqEnd, duration, type = "sine", gainPeak = 0.12, delay = 0) {
+      const t0 = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), t0 + duration);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+    function playGiftSound(fx) {
+      if (!sfxEnabled) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (fx === "cheers") {
+        // Dos copas chocando (tintineo metálico doble)
+        playTone(2680, 2610, 0.28, "sine", 0.11, 0);
+        playTone(4120, 4050, 0.18, "triangle", 0.05, 0.01);
+        playTone(2920, 2850, 0.34, "sine", 0.11, 0.12);
+        playTone(4580, 4490, 0.22, "triangle", 0.05, 0.13);
+      } else if (fx === "teddy") {
+        // Confeti / pop suave + lluvia de papelitos
+        playTone(240, 620, 0.09, "sine", 0.14, 0);
+        playNoiseBurst(0.28, "bandpass", 2800, 1200, 0.12, 0.05);
+        [1200, 1550, 1950, 2300].forEach((f, idx) => playTone(f, f * 1.06, 0.08, "triangle", 0.04, 0.08 + idx * 0.045));
+      } else if (fx === "star") {
+        // Estrella fugaz (silbido ascendente + estela brillante)
+        playTone(520, 2600, 0.45, "sine", 0.09, 0);
+        playNoiseBurst(0.45, "highpass", 1800, 6500, 0.09, 0.04);
+        playTone(1760, 2349, 0.35, "triangle", 0.07, 0.24);
+      } else if (fx === "champagne") {
+        // Corcho + burbujeo de champaña
+        playTone(190, 880, 0.08, "triangle", 0.18, 0);
+        playNoiseBurst(0.55, "highpass", 2200, 5200, 0.11, 0.09);
+      } else if (fx === "diamond") {
+        // Destello cristalino
+        [1480, 2217, 2960, 3950].forEach((f, i) => playTone(f, f * 1.02, 0.25, "sine", 0.07, i * 0.055));
+      } else if (fx === "galaxy") {
+        // Barrido espacial profundo
+        playTone(130, 540, 0.95, "sine", 0.12, 0);
+        playNoiseBurst(0.85, "bandpass", 600, 2400, 0.08, 0.1);
+      } else if (fx === "crown" || fx === "throne") {
+        // Acorde real
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f, 0.55, "triangle", 0.09, i * 0.08));
+      } else if (fx === "rocket") {
+        // Despegue de cohete
+        playNoiseBurst(0.8, "lowpass", 520, 120, 0.22, 0);
+        playTone(110, 820, 0.75, "sawtooth", 0.08, 0.05);
+      } else if (fx === "fire") {
+        playNoiseBurst(0.35, "bandpass", 900, 2200, 0.13, 0);
+        playTone(320, 640, 0.22, "sawtooth", 0.06, 0);
+      } else {
+        // Rosa / corazón
+        playTone(440, 740, 0.22, "sine", 0.1, 0);
+        playTone(660, 990, 0.25, "triangle", 0.06, 0.08);
+      }
+    }
+    function playGiftFx(gift) { const layer = document.getElementById("fxLayer"); layer.innerHTML = gift.fx === "cheers" ? `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>` : gift.fx === "galaxy" ? `<div class="galaxy-fx">🌌</div>` : `<div class="pop-gift">${gift.icon}</div>`; playGiftSound(gift.fx); setTimeout(() => { if (layer.firstChild) layer.innerHTML = ""; }, 2150); }
+    function sendGift(giftId) {
+      const g = GIFTS.find(x => x.id === giftId); if (!g) return;
+      if (currentRole === "female") { showToast("Solo los usuarios envían regalos"); return; }
+      if (userGold < g.cost) { showToast("Saldo insuficiente en Oro"); return; }
+      userGold -= g.cost; const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
+      const modelCut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE)); platformRevenue += (g.cost - modelCut); model.earnings = (model.earnings || 0) + modelCut;
+      addLedger(`Regalo ${g.name} a ${model.name}`, -g.cost, `Modelo +${modelCut}`); updateBalanceUI();
+      setEstado(`Enviaste ${g.name} (-${g.cost} Oro)`); playGiftFx(g);
+      if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
+    }
+
+    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals();
+  </script>
+</body>
+</html>
