@@ -604,6 +604,39 @@
     .muted { color: var(--muted); font-size: 12px; }
     .label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; display: block; }
 
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .rank-king {
+      background: linear-gradient(135deg, rgba(250,204,21,0.28), rgba(245,158,11,0.32));
+      border-color: rgba(250,204,21,0.75);
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(250,204,21,0.28);
+    }
+    .vip-lock-banner {
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* Bottom nav */
     .nav {
       position: fixed;
@@ -636,7 +669,7 @@
     <div class="auth-box">
       <div class="row-between">
         <h2 style="margin:0;">Cat & Videochat</h2>
-        <span class="badge ok">Prototipo v5</span>
+        <span class="badge ok">Prototipo v6</span>
       </div>
       <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
       <div class="tabs-auth">
@@ -736,6 +769,11 @@
       <span id="catalogCount" class="badge ok">En línea</span>
     </div>
     <div id="catalogChips" class="chip-row"></div>
+    <div id="countryChips" class="chip-row"></div>
+    <div id="countryLockBanner" class="vip-lock-banner" style="display:none;">
+      <span id="countryLockText">Filtro por país bloqueado: requiere VIP semanal (7 días) o 2,000 Oro gastados.</span>
+      <button type="button" class="btn primary" style="padding:5px 9px;font-size:11px;white-space:nowrap;" onclick="goNav('wallet')">Ver VIP</button>
+    </div>
     <div id="catalogGrid" class="grid"></div>
   </section>
 
@@ -810,12 +848,11 @@
           <option value="paid">💰 Cobrar por mensaje respondido</option>
         </select>
         <div id="modChatPriceWrap" style="display:none;">
-          <label class="label" for="modChatPrice">Tarifa por mensaje respondido (Oro)</label>
+          <label class="label" for="modChatPrice">Tarifa por turno de respuesta (Oro)</label>
           <select id="modChatPrice">
-            <option value="0.2">0.2 Oro</option>
-            <option value="0.3" selected>0.3 Oro</option>
+            <option value="0.2" selected>0.2 Oro (única tarifa)</option>
           </select>
-          <div class="muted" style="font-size:10.5px;margin-top:3px;">Solo se cobran los primeros 10 mensajes respondidos; luego el chat pasa a ser gratis.</div>
+          <div class="muted" style="font-size:10.5px;margin-top:3px;">Se cobra 0.2 Oro una sola vez por turno de respuesta (aunque la modelo divida en varios renglones o guiones), hasta 10 turnos pagos; luego gratis.</div>
         </div>
       </div>
       <div>
@@ -847,10 +884,39 @@
         <span class="badge ok">Comisión 30% app</span>
       </div>
       <p class="muted" style="margin:0;">Al enviar regalos o pagar por minuto/mensaje, se descuenta del usuario y se acredita a la modelo (70% modelo / 30% plataforma).</p>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn primary" style="flex:1;" onclick="rechargeGold(100)">+ 100 Oro (Demo)</button>
-        <button type="button" class="btn" style="flex:1;" onclick="renderLedger()">Actualizar</button>
+        <button type="button" class="btn ok" style="flex:1;" onclick="buyWeeklyVip()">VIP 7 días (500 Oro)</button>
+        <button type="button" class="btn" style="flex:1;" onclick="claimDailyVipPerks()">Reclamar bono VIP</button>
       </div>
+      <div id="vipStatusBox" class="muted" style="font-size:11.5px;">VIP: Inactivo · Gasto acumulado: 0 Oro · Pase 1 min video: 0 · Llamada azar gratis: 0</div>
+    </div>
+    <div class="box">
+      <div class="row-between">
+        <strong>Retiros (Mín. 1,200 Oro = $12 USD)</strong>
+        <span class="badge ok">1 Oro = $0.01 USD</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="withdrawMethod">Canal de retiro</label>
+          <select id="withdrawMethod" onchange="updateWithdrawEstimate()">
+            <option value="binance">Binance (~1 día)</option>
+            <option value="paypal">PayPal (~1 día)</option>
+            <option value="bank">Transferencia directa (3 a 5 días)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="withdrawGold">Monto (Oro)</label>
+          <input id="withdrawGold" type="number" min="1200" step="100" value="1200" oninput="updateWithdrawEstimate()" />
+        </div>
+      </div>
+      <div>
+        <label class="label" for="withdrawDest">Destino (PayID/Correo/Cuenta)</label>
+        <input id="withdrawDest" type="text" placeholder="Ej: correo@ejemplo.com o ID / cuenta" />
+      </div>
+      <div id="withdrawEstimate" class="muted" style="font-size:11.5px;">Equivalente estimado: $12.00 USD · ~49,200 COP (referencia)</div>
+      <button type="button" class="btn primary" onclick="requestWithdrawal()">Solicitar retiro</button>
+      <div id="withdrawList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
     <div class="box">
       <strong>Historial de movimientos</strong>
@@ -993,6 +1059,110 @@
       ]
     };
 
+
+    const SPEND_RANKS = [
+      { min: 100000, label: "King", icon: "👑", cls: "rank-king" },
+      { min: 30000,  label: "Diamante 2", icon: "💎", cls: "" },
+      { min: 20000,  label: "Diamante 1", icon: "💎", cls: "" },
+      { min: 8000,   label: "Platino 3", icon: "💠", cls: "" },
+      { min: 4000,   label: "Platino 2", icon: "💠", cls: "" },
+      { min: 2000,   label: "Platino 1", icon: "💠", cls: "" },
+      { min: 1000,   label: "Plata 2", icon: "🥈", cls: "" },
+      { min: 500,    label: "Plata 1", icon: "🥈", cls: "" },
+      { min: 300,    label: "Bronce 2", icon: "🥉", cls: "" },
+      { min: 100,    label: "Bronce 1", icon: "🥉", cls: "" }
+    ];
+    let totalSpentGold = 0;
+    let vipExpiresAt = 0;
+    let vipFreeVideoPass = 0;
+    let vipFreeRandomCall = 0;
+    let lastVipClaimDay = "";
+    let countryFilter = "ALL";
+    let withdrawals = [];
+    let isRandomCallMode = true;
+
+    function getRankForSpent(spent) {
+      return SPEND_RANKS.find(r => spent >= r.min) || null;
+    }
+    function renderRankBadge(spent) {
+      const r = getRankForSpent(spent);
+      if (!r) return "";
+      return `<span class="rank-pill ${r.cls}">${r.icon} ${r.label}</span>`;
+    }
+    function isVipActive() {
+      return Date.now() < vipExpiresAt;
+    }
+    function canUseCountryFilter() {
+      return isVipActive() || totalSpentGold >= 2000;
+    }
+    function recordSpend(amount) {
+      totalSpentGold = Math.round((totalSpentGold + Math.max(0, amount)) * 100) / 100;
+      renderVipUI();
+    }
+    function buyWeeklyVip() {
+      if (currentRole === "female") { showToast("VIP aplica para usuarios"); return; }
+      const cost = 500;
+      if (userGold < cost) { showToast("Necesitas 500 Oro para VIP 7 días"); return; }
+      userGold -= cost;
+      const base = Math.max(Date.now(), vipExpiresAt);
+      vipExpiresAt = base + 7 * 24 * 60 * 60 * 1000;
+      vipFreeVideoPass += 1;
+      vipFreeRandomCall += 1;
+      recordSpend(cost);
+      addLedger("Membresía VIP (7 días)", -cost, "VIP Semanal");
+      updateBalanceUI();
+      showToast("VIP de 7 días activado");
+    }
+    function claimDailyVipPerks() {
+      if (!isVipActive()) { showToast("Activa tu VIP de 7 días primero"); return; }
+      const today = new Date().toISOString().slice(0, 10);
+      if (lastVipClaimDay === today) { showToast("Ya reclamaste tu bono diario VIP"); return; }
+      lastVipClaimDay = today;
+      userGold += 25;
+      vipFreeVideoPass += 1;
+      vipFreeRandomCall += 1;
+      addLedger("Bono diario VIP (+25 Oro + pases)", 25, "VIP Diario");
+      updateBalanceUI();
+      showToast("Bono VIP reclamado");
+    }
+    function renderVipUI() {
+      const el = document.getElementById("vipStatusBox");
+      if (!el) return;
+      const daysLeft = isVipActive() ? Math.max(1, Math.ceil((vipExpiresAt - Date.now()) / (24 * 60 * 60 * 1000))) : 0;
+      const rank = getRankForSpent(totalSpentGold);
+      const rankTxt = rank ? `${rank.icon} ${rank.label}` : "Sin rango";
+      el.textContent = `VIP: ${isVipActive() ? daysLeft + "d restantes" : "Inactivo"} · Rango: ${rankTxt} · Gastado: ${formatGold(totalSpentGold)} Oro · Pase 1m: ${vipFreeVideoPass} · Azar gratis: ${vipFreeRandomCall}`;
+    }
+    function updateWithdrawEstimate() {
+      const amt = Math.max(0, parseFloat(document.getElementById("withdrawGold")?.value || "1200") || 0);
+      const usd = (amt * 0.01).toFixed(2);
+      const cop = Math.round(amt * 0.01 * 4100).toLocaleString("es-CO");
+      const el = document.getElementById("withdrawEstimate");
+      if (el) el.textContent = `Equivalente estimado: $${usd} USD · ~${cop} COP (referencia) · Mínimo 1,200 Oro ($12 USD)`;
+    }
+    function requestWithdrawal() {
+      const method = document.getElementById("withdrawMethod").value;
+      const amt = parseFloat(document.getElementById("withdrawGold").value || "0");
+      const dest = (document.getElementById("withdrawDest").value || "").trim();
+      if (amt < 1200) { showToast("Retiro mínimo: 1,200 Oro ($12 USD)"); return; }
+      if (!dest) { showToast("Ingresa el destino del retiro"); return; }
+      const pool = currentRole === "female" ? modelEarnings : userGold;
+      if (pool < amt) { showToast("Saldo insuficiente para retirar"); return; }
+      if (currentRole === "female") modelEarnings = Math.round((modelEarnings - amt) * 100) / 100;
+      else userGold = Math.round((userGold - amt) * 100) / 100;
+      const eta = method === "bank" ? "3 a 5 días hábiles" : "~1 día";
+      withdrawals.unshift({ method, amt, dest, eta, ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      addLedger(`Retiro ${method.toUpperCase()} (${eta})`, -amt, "Retiro");
+      updateBalanceUI();
+      renderWithdrawals();
+      showToast("Solicitud de retiro registrada");
+    }
+    function renderWithdrawals() {
+      const el = document.getElementById("withdrawList");
+      if (!el) return;
+      el.innerHTML = withdrawals.length ? withdrawals.map(w => `<div class="list-item"><div class="row-between"><strong>${w.method.toUpperCase()} · -${formatGold(w.amt)} Oro</strong><span class="badge warn">${w.eta}</span></div><div class="muted">${w.dest} · ${w.ts}</div></div>`).join("") : "";
+    }
+
     const PLATFORM_FEE_RATE = 0.30;
     const GRACE_SECONDS = 12;
 
@@ -1038,7 +1208,7 @@
 
     const MODELS = [
       {
-        id: "mod_valentina", name: "Valentina", age: 23, city: "Cúcuta, Colombia", lang: "ES / EN",
+        id: "mod_valentina", name: "Valentina", age: 23, city: "Cúcuta, Colombia", country: "CO", lang: "ES / EN",
         ethnicity: "Latina", rate: 15, chatMode: "free", chatPrice: 0, status: "En línea", earnings: 240,
         bio: "Me encanta conversar de música, viajes y pasar un buen rato en vivo. ¡Escríbeme sin pena!",
         photos: [
@@ -1048,8 +1218,8 @@
         ]
       },
       {
-        id: "mod_camila", name: "Camila", age: 25, city: "Medellín, Colombia", lang: "ES",
-        ethnicity: "Mestiza", rate: 20, chatMode: "paid", chatPrice: 0.3, status: "En línea", earnings: 410,
+        id: "mod_camila", name: "Camila", age: 25, city: "Medellín, Colombia", country: "CO", lang: "ES",
+        ethnicity: "Mestiza", rate: 20, chatMode: "paid", chatPrice: 0.2, status: "En línea", earnings: 410,
         bio: "Amante del café y las buenas charlas nocturnas. Respondo todos mis mensajes en vivo.",
         photos: [
           { bg: "linear-gradient(155deg,#1d3557,#141824)", emoji: "💎" },
@@ -1057,7 +1227,7 @@
         ]
       },
       {
-        id: "mod_sofia", name: "Sofía", age: 22, city: "Bogotá, Colombia", lang: "ES / PT",
+        id: "mod_sofia", name: "Sofía", age: 22, city: "Bogotá, Colombia", country: "CO", lang: "ES / PT",
         ethnicity: "Blanca", rate: 18, chatMode: "paid", chatPrice: 0.2, status: "En línea", earnings: 180,
         bio: "Siempre sonriendo y lista para una buena llamada. Si te gustan los juegos y el anime, mejor.",
         photos: [
@@ -1259,7 +1429,29 @@
       document.getElementById("catalogCount").textContent = `${list.length} en línea`;
       const chips = isFemale ? [{ id: "all", label: "Todos" }, { id: "online", label: "En línea" }] : [{ id: "all", label: "Todas" }, { id: "free", label: "Chat gratis" }, { id: "paid", label: "Chat de pago" }];
       document.getElementById("catalogChips").innerHTML = chips.map(c => `<button type="button" class="chip ${catalogFilter === c.id ? "active" : ""}" onclick="catalogFilter='${c.id}';renderCatalog();">${c.label}</button>`).join("");
-      const filtered = list.filter(item => isFemale ? (catalogFilter === "online" ? item.status === "En línea" : true) : (catalogFilter === "all" ? true : item.chatMode === catalogFilter));
+      
+      const countries = ["ALL", "CO", "PE", "EC", "VE", "MX", "BR"];
+      const cChips = document.getElementById("countryChips");
+      const unlocked = isFemale || canUseCountryFilter();
+      const banner = document.getElementById("countryLockBanner");
+      if (banner) {
+        banner.style.display = unlocked ? "none" : "flex";
+        const lt = document.getElementById("countryLockText");
+        if (lt) lt.textContent = `Filtro por país bloqueado: requiere VIP (7 días) o 2,000 Oro gastados (llevas ${formatGold(totalSpentGold)}).`;
+      }
+      if (cChips) {
+        cChips.innerHTML = countries.map(code => {
+          const locked = !unlocked && code !== "ALL";
+          const active = countryFilter === code;
+          return `<button type="button" class="chip ${active ? "active" : ""}" onclick="selectCountryFilter('${code}')">${locked ? "🔒 " : ""}${code === "ALL" ? "Todos países" : code}</button>`;
+        }).join("");
+      }
+      const filtered = list.filter(item => {
+        const modeOk = isFemale ? (catalogFilter === "online" ? item.status === "En línea" : true) : (catalogFilter === "all" ? true : item.chatMode === catalogFilter);
+        const countryOk = isFemale || countryFilter === "ALL" || (item.country || "CO") === countryFilter;
+        return modeOk && countryOk;
+      });
+
       document.getElementById("catalogGrid").innerHTML = filtered.map(item => {
         const photo = item.photos[0] || { bg: "linear-gradient(155deg,#2b1d38,#141824)", emoji: "✨" };
         const bgStyle = photo.dataUrl ? `background-image:url('${photo.dataUrl}')` : `background:${photo.bg}`;
@@ -1274,6 +1466,17 @@
             <div class="card-body"><strong>${item.name}, ${item.age}</strong><div class="meta"><span>${item.city.split(",")[0]}</span><span>${!isFemale ? `🪙 ${item.rate}/min` : "Escribir 1º"}</span></div></div>
           </article>`;
       }).join("");
+    }
+
+
+    function selectCountryFilter(code) {
+      if (code !== "ALL" && currentRole !== "female" && !canUseCountryFilter()) {
+        showToast("Requiere VIP de 7 días o 2,000 Oro gastados");
+        goNav("wallet");
+        return;
+      }
+      countryFilter = code;
+      renderCatalog();
     }
 
     function openProfileSheet(id) {
@@ -1306,16 +1509,13 @@
     }
 
     function closeProfileSheet() { document.getElementById("profileSheetBackdrop").classList.remove("open"); }
-    function startCallFromProfile() { closeProfileSheet(); goNav("random"); iniciarCamara().then(() => startBillingMonitor()); showToast(`Conectando con ${selectedProfile?.name || "sala"}...`); }
+    function startCallFromProfile() { isRandomCallMode = false; closeProfileSheet(); goNav("random"); iniciarCamara().then(() => startBillingMonitor()); showToast(`Conectando con ${selectedProfile?.name || "sala"}...`); }
     function giftFromProfile() { closeProfileSheet(); openGiftSheet(); }
     function openDmFromProfile() { if (!selectedProfile) return; closeProfileSheet(); openDmSheet(selectedProfile); }
 
     const PAID_MSG_LIMIT = 10;
     const paidMsgCounts = {};
-
-    function getPaidCount(threadId) {
-      return paidMsgCounts[threadId] || 0;
-    }
+    const turnOpenForBilling = {};
 
     function openDmSheet(target) {
       activeDmTarget = target; if (!dmThreads[target.id]) dmThreads[target.id] = [];
@@ -1339,22 +1539,29 @@
     }
     function sendDirectMessage(e) {
       e.preventDefault(); if (!activeDmTarget) return; const text = document.getElementById("dmInput").value.trim(); if (!text) return;
-      document.getElementById("dmInput").value = ""; dmThreads[activeDmTarget.id].push({ from: "me", text, meta: "Enviado · ahora" }); renderDmThread();
+      document.getElementById("dmInput").value = ""; dmThreads[activeDmTarget.id].push({ from: "me", text, meta: "Enviado · ahora" }); turnOpenForBilling[activeDmTarget.id] = true; renderDmThread();
     }
     function simulateModelReply() {
       if (!activeDmTarget) return; const target = activeDmTarget; let note = "Gratis";
-      const used = getPaidCount(target.id);
-      if (target.chatMode === "paid" && target.chatPrice > 0 && used < PAID_MSG_LIMIT) {
-        const price = target.chatPrice === 0.2 ? 0.2 : 0.3;
+      const used = paidMsgCounts[target.id] || 0;
+      const canChargeTurn = turnOpenForBilling[target.id] === true;
+      if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && canChargeTurn) {
+        const price = 0.2;
         if (userGold < price) { showToast("Saldo insuficiente"); return; }
         userGold = Math.round((userGold - price) * 100) / 100;
         const modelCut = Math.round(price * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-        platformRevenue = Math.round((platformRevenue + (price - modelCut)) * 100) / 100; target.earnings = Math.round(((target.earnings || 0) + modelCut) * 100) / 100;
+        platformRevenue = Math.round((platformRevenue + (price - modelCut)) * 100) / 100;
+        target.earnings = Math.round(((target.earnings || 0) + modelCut) * 100) / 100;
         paidMsgCounts[target.id] = used + 1;
-        addLedger(`Msg ${used + 1}/${PAID_MSG_LIMIT} por ${target.name}`, -price, "Chat de pago"); updateBalanceUI();
-        note = `-${formatGold(price)} Oro (${used + 1}/${PAID_MSG_LIMIT} cobrado)`;
+        turnOpenForBilling[target.id] = false;
+        recordSpend(price);
+        addLedger(`Turno ${used + 1}/${PAID_MSG_LIMIT} por ${target.name}`, -price, "Chat de pago");
+        updateBalanceUI();
+        note = `-${formatGold(price)} Oro (turno ${used + 1}/${PAID_MSG_LIMIT})`;
+      } else if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && !canChargeTurn) {
+        note = "0 Oro (misma respuesta / varios guiones)";
       } else if (target.chatMode === "paid" && used >= PAID_MSG_LIMIT) {
-        note = "Gratis (límite de 10 msg pagos cumplido)";
+        note = "Gratis (10 turnos pagos cumplidos)";
       }
       dmThreads[target.id].push({ from: "them", text: "¡Hola! Qué bueno saber de ti 😊 ¿Hacemos videollamada?", meta: note });
       openDmSheet(target);
@@ -1432,13 +1639,37 @@
         callSeconds += 1;
         if (callSeconds % 5 === 0) { callTotalSamples += 1; if (sampleRemoteBrightness() < 14) callBlackSamples += 1; }
         const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0"), ss = String(callSeconds % 60).padStart(2, "0");
-        if (callSeconds > GRACE_SECONDS && (callSeconds - GRACE_SECONDS) % 60 === 1 && currentRole === "male") {
-          const rate = model.rate || 15;
-          if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
-          userGold -= rate; callChargedGold += rate;
-          const modelCut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
-          platformRevenue += (rate - modelCut); model.earnings = (model.earnings || 0) + modelCut;
-          addLedger(`Minuto con ${model.name}`, -rate, "Llamada/min"); updateBalanceUI();
+        if (currentRole === "male") {
+          if (isRandomCallMode) {
+            if (callSeconds === 15) {
+              if (vipFreeRandomCall > 0) { vipFreeRandomCall -= 1; showToast("Usaste tu llamada aleatoria gratis VIP"); renderVipUI(); }
+              else {
+                const entryFee = 15;
+                if (userGold < entryFee) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+                userGold -= entryFee; callChargedGold += entryFee; recordSpend(entryFee);
+                const cut = Math.round(entryFee * (1 - PLATFORM_FEE_RATE));
+                platformRevenue += (entryFee - cut); model.earnings = (model.earnings || 0) + cut;
+                addLedger(`Entrada azar (15s) con ${model.name}`, -entryFee, "Azar"); updateBalanceUI();
+              }
+            } else if (callSeconds > 15 && (callSeconds - 15) % 60 === 0) {
+              const rate = 20;
+              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+              userGold -= rate; callChargedGold += rate; recordSpend(rate);
+              const cut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
+              platformRevenue += (rate - cut); model.earnings = (model.earnings || 0) + cut;
+              addLedger(`Minuto azar (20/min) con ${model.name}`, -rate, "Azar"); updateBalanceUI();
+            }
+          } else if (callSeconds > GRACE_SECONDS && (callSeconds - GRACE_SECONDS) % 60 === 1) {
+            const rate = model.rate || 15;
+            if (vipFreeVideoPass > 0 && callSeconds <= GRACE_SECONDS + 1) { vipFreeVideoPass -= 1; showToast("Pase 1 min video gratis VIP aplicado"); renderVipUI(); }
+            else {
+              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
+              userGold -= rate; callChargedGold += rate; recordSpend(rate);
+              const modelCut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
+              platformRevenue += (rate - modelCut); model.earnings = (model.earnings || 0) + modelCut;
+              addLedger(`Minuto privado con ${model.name}`, -rate, "Privado"); updateBalanceUI();
+            }
+          }
         }
         billingPill.textContent = `⏱ ${mm}:${ss} · -${callChargedGold} Oro`;
       }, 1000);
@@ -1579,7 +1810,7 @@
         try { await new Promise(r => setTimeout(r, 400)); const fb = await navigator.mediaDevices.getUserMedia({ video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo }, audio: false }); const ft = fb.getVideoTracks()[0]; if (ft) { const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(ft); localStream.getVideoTracks().forEach(t => localStream.removeTrack(t)); localStream.addTrack(ft); videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {}); } setEstado("Se mantuvo la cámara actual."); } catch (_) { setEstado("No se pudo reactivar la cámara."); }
       }
     }
-    async function buscarPareja() {
+    async function buscarPareja() { isRandomCallMode = true;
       if (!localStream) { await iniciarCamara(); if (!localStream) return; }
       limpiarConexion(); roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
       const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef);
@@ -1639,7 +1870,7 @@
       if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
     }
 
-    renderFavBar();
+    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals();
   </script>
 </body>
 </html>
