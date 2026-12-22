@@ -908,11 +908,81 @@
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .switch-row input { width: auto; transform: scale(1.2); }
 
+
+    /* v10: Gender step + Female/Model mode + Pencil profile editor */
+    .gender-step-card {
+      margin: auto; width: 100%; max-width: 400px;
+      background: #ffffff; color: #111827; border-radius: 22px; padding: 24px 20px;
+      display: flex; flex-direction: column; gap: 18px; box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+    }
+    .gender-step-card h2 { margin: 0; text-align: center; font-size: 22px; color: #111827; }
+    .gender-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .gender-pick-btn {
+      background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 18px; padding: 14px 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #111827;
+    }
+    .gender-pick-btn.selected { border-color: #2563eb; background: #eff6ff; }
+    .gender-avatar-circle {
+      width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 46px; background: linear-gradient(145deg,#dbeafe,#ede9fe); border: 2px solid rgba(37,99,235,0.28);
+    }
+    .gender-next-btn {
+      background: #ff3b4e; color: #fff; border: 0; border-radius: 999px; padding: 13px 18px;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .female-earnings-hud {
+      position: absolute; top: 44px; left: 10px; right: 10px; z-index: 4;
+      display: none; flex-direction: column; gap: 8px; pointer-events: auto;
+    }
+    .female-earnings-hud.active { display: flex; }
+    .earnings-card {
+      background: rgba(20,24,36,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px; padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .earnings-col { display: flex; flex-direction: column; gap: 2px; }
+    .earnings-col span { font-size: 11px; color: #cbd5e1; }
+    .earnings-col strong { font-size: 18px; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .earnings-col small { font-size: 10.5px; color: #94a3b8; }
+    .female-quick-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .female-pill-btn {
+      background: rgba(20,24,36,0.84); border: 1px solid rgba(255,255,255,0.18); color: #fff;
+      border-radius: 999px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .pencil-avatar-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto; }
+    .pencil-avatar-circle {
+      width: 92px; height: 92px; border-radius: 50%; background: var(--panel-2);
+      border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 38px; overflow: hidden;
+    }
+    .pencil-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .pencil-fab {
+      position: absolute; right: 0; bottom: 0; width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--panel); background: var(--accent); color: #fff; font-size: 14px; cursor: pointer;
+    }
+    .gallery-strip-plus {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .gallery-plus-tile {
+      width: 78px; height: 104px; border-radius: 12px; border: 1.5px dashed rgba(255,255,255,0.35);
+      background: var(--panel-2); color: var(--text); font-size: 28px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gallery-thumb-tile {
+      width: 78px; height: 104px; border-radius: 12px; position: relative; overflow: hidden;
+      border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0;
+    }
+    .gallery-thumb-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .edit-field-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
+    }
+    .edit-field-card input { width: auto; max-width: 190px; padding: 5px 8px; text-align: right; background: var(--bg); }
+
   </style>
 </head>
 <body>
 
-  <!-- 1. AUTH (Estilo Chato + Mujer gatita sobre cámara + Correo y 5 reglas) -->
+  <!-- 1. AUTH (Pantalla inicial estilo Chato: Google + Email sin elegir género aquí) -->
   <section id="view-auth" class="screen active">
     <div class="auth-mosaic-wrap" aria-hidden="true">
       <div class="auth-mosaic-grid">
@@ -947,24 +1017,16 @@
         <div style="flex:1;">
           <div class="row-between">
             <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
-            <span class="badge ok">Prototipo v9</span>
+            <span class="badge ok">Prototipo v10</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
       </div>
-      <div>
-        <label class="label" for="genderSelect">¿Cómo deseas ingresar?</label>
-        <select id="genderSelect">
-          <option value="male">Hombre (Usuario / Espectador)</option>
-          <option value="female">Mujer (Modelo / Verificación facial)</option>
-          <option value="admin">Administrador (Solo modo pruebas)</option>
-        </select>
-      </div>
-      <button type="button" class="google-auth-btn" onclick="quickGoogleAuth()">
+      <button type="button" class="google-auth-btn" onclick="startAuthFlow('google')">
         <span style="font-size:18px;font-weight:900;color:#2563eb;">G</span>
-        <span>Continuar con Google</span>
+        <span>Google</span>
       </button>
-      <button type="button" class="more-options-btn" onclick="toggleEmailAuthPanel()">More options ▾ (Correo y verificación)</button>
+      <button type="button" class="more-options-btn" onclick="toggleEmailAuthPanel()">More options ▾ (Email)</button>
       <div id="emailAuthPanel" class="email-auth-panel">
         <div class="tabs-auth">
           <button type="button" class="tab-btn active" onclick="setAuthMode('login', this)">Iniciar sesión</button>
@@ -986,7 +1048,7 @@
           <label class="label" for="authPass">Contraseña (mín. 6 caracteres) *</label>
           <input id="authPass" type="password" placeholder="••••••" minlength="6" required />
         </div>
-        <button type="button" class="btn primary" onclick="enterApp()">Continuar con Correo</button>
+        <button type="button" class="btn primary" onclick="startAuthFlow('email')">Continuar con Email</button>
       </div>
       <div class="rules-box">
         <strong>Reglas de convivencia:</strong><br/>
@@ -994,9 +1056,35 @@
       </div>
       <label class="check-row">
         <input id="acceptRules" type="checkbox" checked />
-        <span>Confirmo que soy mayor de 18 años y acepto las 5 reglas y Política de privacidad.</span>
+        <span>He leído y estoy de acuerdo con Términos de servicio y Política de privacidad (+18).</span>
       </label>
       <div id="authError" class="error-text"></div>
+    </div>
+  </section>
+
+  <!-- 1B. SEGUNDA PANTALLA: GENDER (Masculino / Femenino -> Next) -->
+  <section id="view-gender" class="screen">
+    <div class="gender-step-card">
+      <h2>Gender</h2>
+      <div class="gender-pick-grid">
+        <button id="pickMaleBtn" type="button" class="gender-pick-btn selected" onclick="selectGenderStep('male')">
+          <div class="gender-avatar-circle">🧔🏻‍♂️</div>
+          <strong>Masculino</strong>
+        </button>
+        <button id="pickFemaleBtn" type="button" class="gender-pick-btn" onclick="selectGenderStep('female')">
+          <div class="gender-avatar-circle">👩🏼‍💼</div>
+          <strong>Femenino</strong>
+        </button>
+      </div>
+      <div>
+        <label class="label" for="genderAdminToggle" style="color:#4b5563;">Modo pruebas (opcional)</label>
+        <select id="genderAdminToggle" style="background:#f9fafb;color:#111827;border-color:#d1d5db;">
+          <option value="user">Cuenta normal (según género elegido)</option>
+          <option value="admin">Administrador (Solo modo pruebas)</option>
+        </select>
+      </div>
+      <button type="button" class="gender-next-btn" onclick="confirmGenderAndEnter()">Next</button>
+      <button type="button" class="btn" style="background:#e5e7eb;color:#111827;" onclick="logoutToAuth()">Volver</button>
     </div>
   </section>
 
@@ -1023,6 +1111,24 @@
       <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
       <span id="estado" class="stage-status">Listo para iniciar cámara y conexión.</span>
       <div id="billingPill" class="stage-billing-pill">⏱ 00:00 · -0 Oro</div>
+      <div id="femaleEarningsHud" class="female-earnings-hud">
+        <div class="earnings-card">
+          <div class="earnings-col">
+            <span>Ganancias de hoy</span>
+            <strong>🪙 <span id="hudTodayGold">0</span></strong>
+            <small id="hudTodayCop">≈ CO$0.00</small>
+          </div>
+          <div class="earnings-col">
+            <span>Ganancias actuales</span>
+            <strong>🪙 <span id="hudCurrentGold">0</span></strong>
+            <small id="hudCurrentCop">≈ CO$0.00</small>
+          </div>
+        </div>
+        <div class="female-quick-pills">
+          <button type="button" class="female-pill-btn" onclick="openBonusSheet()">📋 Tareas</button>
+          <button type="button" class="female-pill-btn" onclick="toggleBeautyFilter()">✨ Beauty <span id="beautyStateTxt">ON</span></button>
+        </div>
+      </div>
       <button type="button" class="stage-report-btn" onclick="openReportModal()">⚠ Reportar</button>
       <div class="pip">
         <video id="localVideo" class="local-video" autoplay muted playsinline></video>
@@ -1185,7 +1291,7 @@
             <div class="muted" style="color:#f3e8ff;font-size:11.5px;">♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span></div>
           </div>
         </div>
-        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.2);" onclick="goNav('messages')">Editar</button>
+        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.22);" onclick="openProfileEditorSheet()">✏️ Editar</button>
       </div>
       <div class="profile-stats-row">
         <div><strong>0</strong><span>Amigos</span></div>
@@ -1540,6 +1646,34 @@
     </div>
   </div>
 
+
+  <!-- PENCIL PROFILE EDITOR SHEET (Foto +, Verificado, Nombre, Cumpleaños, ID Usuario, Género) -->
+  <div id="profileEditorBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='profileEditorBackdrop') closeSheet('profileEditorBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Editar perfil">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <button type="button" onclick="closeSheet('profileEditorBackdrop')" style="background:none;border:0;color:var(--text);font-size:18px;cursor:pointer;">‹</button>
+        <strong>Editar perfil</strong>
+        <button type="button" class="btn primary" style="padding:5px 11px;font-size:11.5px;" onclick="saveProfileEditor()">Guardar</button>
+      </div>
+      <div class="pencil-avatar-wrap">
+        <div id="editorAvatarCircle" class="pencil-avatar-circle">👩🏼</div>
+        <button type="button" class="pencil-fab" title="Cambiar foto de perfil" onclick="document.getElementById('editorAvatarInput').click()">✎</button>
+        <input id="editorAvatarInput" type="file" accept="image/*" style="display:none;" onchange="handleEditorAvatar(event)" />
+      </div>
+      <div>
+        <div class="row-between" style="margin-bottom:6px;"><strong>Foto</strong><span class="muted">Galería</span></div>
+        <div id="editorGalleryStrip" class="gallery-strip-plus"></div>
+        <input id="editorGalleryInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleEditorGallery(event)" />
+      </div>
+      <div class="edit-field-card"><span>Verificado</span><span class="badge ok">✓</span></div>
+      <div class="edit-field-card"><span>Nombre &gt;</span><input id="editNameInput" type="text" value="Ameleth" /></div>
+      <div class="edit-field-card"><span>Cumpleaños &gt;</span><input id="editBirthdayInput" type="date" value="2000-11-08" /></div>
+      <div class="edit-field-card"><span>ID Usuario</span><span id="editUserIdText" class="muted">162222163</span></div>
+      <div class="edit-field-card"><span>Género</span><span id="editGenderText" class="muted">Femenino</span></div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
@@ -1787,7 +1921,7 @@
       document.getElementById("walletMainBalance").textContent = label;
       document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${formatGold(modelEarnings)} Oro`;
       document.getElementById("adminRevBadge").textContent = `App: ${formatGold(platformRevenue)} Oro`;
-      const hg = document.getElementById("hudGoldNum"); if (hg) hg.textContent = formatGold(val);
+      const hg = document.getElementById("hudGoldNum"); if (hg) hg.textContent = formatGold(val); syncFemaleHud();
       const tg = document.getElementById("tileGoldText"); if (tg) tg.textContent = formatGold(val) + " Oro";
       const lb = document.getElementById("levelBadge"); if (lb) lb.textContent = "Lv " + getCurrentLevel();
       const dn = document.getElementById("profileDisplayName"); if (dn && currentEmail) dn.textContent = currentEmail.split("@")[0];
@@ -2575,7 +2709,145 @@
     function clearAppCache() { translationCache.clear(); showToast("Caché temporal limpiada"); }
     function logoutToAuth() { closeSheet("settingsSheetBackdrop"); limpiarConexion(); document.getElementById("bottomNav").style.display = "none"; document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("view-auth").classList.add("active"); }
 
-    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges();
+
+    let pendingGenderStep = "male";
+    let pendingAuthMethod = "email";
+    let todayEarnedGold = 0;
+    let editorAvatarDataUrl = "";
+    let editorGalleryPhotos = [];
+    const editorUserId = "162222163";
+
+    function selectGenderStep(g) {
+      pendingGenderStep = g;
+      document.getElementById("pickMaleBtn")?.classList.toggle("selected", g === "male");
+      document.getElementById("pickFemaleBtn")?.classList.toggle("selected", g === "female");
+    }
+    function startAuthFlow(method) {
+      pendingAuthMethod = method;
+      const errEl = document.getElementById("authError");
+      if (!document.getElementById("acceptRules").checked) {
+        errEl.textContent = "Acepta Términos de servicio y Política de privacidad (+18).";
+        return;
+      }
+      if (method === "google") {
+        emailVerified = true;
+        verifiedEmailValue = "google.usuario@gmail.com";
+        document.getElementById("authEmail").value = verifiedEmailValue;
+        document.getElementById("authPass").value = "google-auth";
+      } else {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPass").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Ingresa un correo electrónico válido."; return; }
+        if (pass.length < 6) { errEl.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
+        if (!emailVerified || verifiedEmailValue !== email.toLowerCase()) { errEl.textContent = "Verifica tu correo electrónico antes de continuar."; return; }
+      }
+      errEl.textContent = "";
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-gender").classList.add("active");
+    }
+    function confirmGenderAndEnter() {
+      const mode = document.getElementById("genderAdminToggle")?.value || "user";
+      const role = mode === "admin" ? "admin" : pendingGenderStep;
+      const sel = document.getElementById("genderSelect");
+      if (sel) sel.value = role;
+      currentEmail = document.getElementById("authEmail").value.trim() || "usuario@correo.com";
+      currentRole = role;
+
+      document.getElementById("bottomNav").style.display = "grid";
+      const navCatalogBtn = document.getElementById("navCatalogBtn");
+      const navMessagesBtn = document.getElementById("navMessagesBtn");
+      const navLastBtn = document.getElementById("navLastBtn");
+
+      if (currentRole === "admin") {
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Verificaciones"; navMessagesBtn.setAttribute("aria-label", "Verificaciones");
+        navLastBtn.title = "Admin"; navLastBtn.setAttribute("aria-label", "Admin");
+        navLastBtn.dataset.view = "admin"; navLastBtn.onclick = () => goNav("admin");
+        renderAdmin(); goNav("admin");
+      } else if (currentRole === "female") {
+        navCatalogBtn.title = "Explorar"; navCatalogBtn.setAttribute("aria-label", "Explorar");
+        navMessagesBtn.title = "Mensajes"; navMessagesBtn.setAttribute("aria-label", "Mensajes");
+        navLastBtn.title = "Perfil"; navLastBtn.setAttribute("aria-label", "Perfil");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
+        document.getElementById("modelVerifyBox").style.display = "flex";
+        document.getElementById("modelProfileBox").style.display = "flex";
+        document.getElementById("messagesTitle").innerHTML = "<strong>Mensaje y Verificación</strong>";
+        goNav("random"); iniciarCamara(); showWelcomeSplash();
+      } else {
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Mensajes"; navMessagesBtn.setAttribute("aria-label", "Mensajes");
+        navLastBtn.title = "Monedero"; navLastBtn.setAttribute("aria-label", "Monedero");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
+        document.getElementById("modelVerifyBox").style.display = "none";
+        document.getElementById("modelProfileBox").style.display = "none";
+        document.getElementById("verifyStatusBadge").textContent = "Verificado";
+        document.getElementById("verifyStatusBadge").className = "badge ok";
+        goNav("random"); bumpChatActivity(); iniciarCamara(); showWelcomeSplash();
+      }
+      updateBalanceUI(); renderCatalog(); renderInbox(); renderLedger();
+    }
+    function syncFemaleHud() {
+      const hud = document.getElementById("femaleEarningsHud");
+      const isFemale = currentRole === "female";
+      if (hud) hud.classList.toggle("active", isFemale);
+      const tGold = document.getElementById("hudTodayGold");
+      const cGold = document.getElementById("hudCurrentGold");
+      const tCop = document.getElementById("hudTodayCop");
+      const cCop = document.getElementById("hudCurrentCop");
+      if (tGold) tGold.textContent = formatGold(todayEarnedGold);
+      if (cGold) cGold.textContent = formatGold(modelEarnings);
+      if (tCop) tCop.textContent = "≈ CO$" + (todayEarnedGold * 0.01 * 4100).toFixed(2);
+      if (cCop) cCop.textContent = "≈ CO$" + (modelEarnings * 0.01 * 4100).toFixed(2);
+    }
+    function toggleBeautyFilter() {
+      appSettings.beauty = !appSettings.beauty;
+      const st = document.getElementById("beautyStateTxt");
+      if (st) st.textContent = appSettings.beauty ? "ON" : "OFF";
+      videoLocal.style.filter = appSettings.beauty ? "brightness(1.06) contrast(1.04) saturate(1.12)" : "none";
+      showToast(appSettings.beauty ? "Cámara Beauty activada" : "Cámara Beauty desactivada");
+    }
+    function openProfileEditorSheet() {
+      document.getElementById("editNameInput").value = document.getElementById("profileDisplayName")?.textContent || "Ameleth";
+      document.getElementById("editUserIdText").textContent = editorUserId;
+      document.getElementById("editGenderText").textContent = currentRole === "female" ? "Femenino" : (currentRole === "admin" ? "Admin" : "Masculino");
+      renderEditorAvatar();
+      renderEditorGallery();
+      document.getElementById("profileEditorBackdrop")?.classList.add("open");
+    }
+    function renderEditorAvatar() {
+      const box = document.getElementById("editorAvatarCircle");
+      if (!box) return;
+      box.innerHTML = editorAvatarDataUrl ? `<img src="${editorAvatarDataUrl}" alt="Avatar" />` : (currentRole === "female" ? "👩🏼" : "🧔🏻");
+    }
+    function handleEditorAvatar(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { editorAvatarDataUrl = ev.target.result; renderEditorAvatar(); }; r.readAsDataURL(f);
+    }
+    function handleEditorGallery(e) {
+      Array.from(e.target.files || []).forEach(file => {
+        const r = new FileReader(); r.onload = ev => { editorGalleryPhotos.push(ev.target.result); renderEditorGallery(); }; r.readAsDataURL(file);
+      });
+    }
+    function renderEditorGallery() {
+      const strip = document.getElementById("editorGalleryStrip");
+      if (!strip) return;
+      const plus = `<button type="button" class="gallery-plus-tile" onclick="document.getElementById('editorGalleryInput').click()">+</button>`;
+      const items = editorGalleryPhotos.map((src, i) => `<div class="gallery-thumb-tile"><img src="${src}" alt="Foto ${i+1}" /><button type="button" class="photo-del" onclick="editorGalleryPhotos.splice(${i},1);renderEditorGallery();">×</button></div>`).join("");
+      strip.innerHTML = plus + items;
+    }
+    function saveProfileEditor() {
+      const name = document.getElementById("editNameInput").value.trim() || "Ameleth";
+      const dn = document.getElementById("profileDisplayName"); if (dn) dn.textContent = name;
+      const al = document.getElementById("profileAvatarLetter");
+      if (al) {
+        if (editorAvatarDataUrl) al.innerHTML = `<img src="${editorAvatarDataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+        else al.textContent = name[0].toUpperCase();
+      }
+      closeSheet("profileEditorBackdrop");
+      showToast("Perfil actualizado");
+    }
+
+    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
   </script>
 </body>
 </html>
