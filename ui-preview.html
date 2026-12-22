@@ -978,6 +978,82 @@
     }
     .edit-field-card input { width: auto; max-width: 190px; padding: 5px 8px; text-align: right; background: var(--bg); }
 
+
+    /* v11: COP Token Packs, Checkout Modal, 3x2 Profile Grid & DM Toolbar */
+    .cop-pack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .cop-pack-card {
+      background: #f8fafc; color: #0f172a; border-radius: 16px; padding: 14px 10px 0;
+      border: 1px solid #e2e8f0; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; overflow: hidden; text-align: center;
+    }
+    .cop-pack-card .coin-ico { font-size: 30px; }
+    .cop-pack-card strong { font-size: 16px; }
+    .cop-off { color: #ff2e63; font-size: 11.5px; font-weight: 800; }
+    .cop-price-bar {
+      width: 100%; margin-top: 6px; padding: 9px 6px;
+      background: linear-gradient(135deg, #ff3b7f, #ff2e63); color: #fff;
+      font-weight: 800; font-size: 13px; border-radius: 0 0 14px 14px;
+    }
+    .promo-banner-v11 {
+      background: linear-gradient(90deg, #1b1512, #3b2814); border: 1px solid rgba(250,204,21,0.45);
+      border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      color: #fde68a; font-size: 12.5px; font-weight: 700;
+    }
+    .checkout-method-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 11px 12px; cursor: pointer; font-size: 13px;
+    }
+    .checkout-method-row.selected { border-color: #22c55e; background: rgba(34,197,94,0.12); }
+    .pf-stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .pf-stats-3 strong { display: block; font-size: 15px; }
+    .pf-stats-3 span { font-size: 11px; color: var(--muted); }
+    .pf-grid-3x2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pf-grid-tile {
+      height: 104px; border-radius: 10px; background-size: cover; background-position: center;
+      border: 2px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; overflow: hidden;
+    }
+    .pf-grid-tile.active { border-color: var(--accent); }
+    .dm-paywall-banner {
+      background: rgba(255, 59, 127, 0.16); border-left: 3px solid #ff3b7f;
+      color: #fbcfe8; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px;
+    }
+    .dm-toolbar-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 2px;
+    }
+    .dm-tool-btn {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 4px; color: var(--text); font-size: 16px; cursor: pointer;
+    }
+
+
+    /* v12: Auto FX against COP + multi-currency model earnings & withdrawal */
+    .fx-bar-v12 {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fx-row-v12 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fx-select-v12 {
+      width: auto;
+      min-width: 120px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1017,7 +1093,7 @@
         <div style="flex:1;">
           <div class="row-between">
             <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
-            <span class="badge ok">Prototipo v10</span>
+            <span class="badge ok">Prototipo v12</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
@@ -1671,6 +1747,29 @@
       <div class="edit-field-card"><span>Cumpleaños &gt;</span><input id="editBirthdayInput" type="date" value="2000-11-08" /></div>
       <div class="edit-field-card"><span>ID Usuario</span><span id="editUserIdText" class="muted">162222163</span></div>
       <div class="edit-field-card"><span>Género</span><span id="editGenderText" class="muted">Femenino</span></div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: CHECKOUT DE TOKENS (ESTILO CAPTURA COP) -->
+  <div id="checkoutSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='checkoutSheetBackdrop') closeSheet('checkoutSheetBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Checkout">
+      <div class="sheet-handle"></div>
+      <div class="row-between">
+        <button type="button" onclick="closeSheet('checkoutSheetBackdrop')" style="background:none;border:0;color:var(--text);font-size:18px;cursor:pointer;">‹</button>
+        <strong>Checkout</strong>
+        <span class="badge ok">Soporte</span>
+      </div>
+      <div style="text-align:center;">
+        <div class="muted">Obtendrás</div>
+        <div id="checkoutTokensLabel" style="font-size:28px;font-weight:900;color:#fde047;">🪙 160</div>
+      </div>
+      <div id="checkoutMethodsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div class="row-between" style="padding-top:4px;">
+        <span class="muted">Precio</span>
+        <strong id="checkoutFinalPrice" style="font-size:20px;color:#fff;">CO$5,900.00</strong>
+      </div>
+      <button type="button" class="btn ok" style="padding:13px;font-size:15px;font-weight:800;" onclick="confirmCheckoutPurchase()">Paga ahora</button>
     </div>
   </div>
 
@@ -2847,7 +2946,319 @@
       showToast("Perfil actualizado");
     }
 
-    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
+
+    const COP_PACKS = [
+      { tokens: 80,    cop: 3100,   off: "" },
+      { tokens: 160,   cop: 5900,   off: "" },
+      { tokens: 240,   cop: 8700,   off: "" },
+      { tokens: 530,   cop: 16900,  off: "10% OFF" },
+      { tokens: 880,   cop: 28000,  off: "15% OFF" },
+      { tokens: 1800,  cop: 55500,  off: "20% OFF" },
+      { tokens: 4600,  cop: 138400, off: "25% OFF" },
+      { tokens: 10000, cop: 276500, off: "30% OFF" }
+    ];
+    const CHECKOUT_METHODS = [
+      { id: "card",     label: "💳 Card",          tag: "22% OFF · Recommended", mult: 1.0 },
+      { id: "nequi",    label: "💜 Nequi",         tag: "2% OFF", mult: 1.254 },
+      { id: "daviplata",label: "❤️ Daviplata",     tag: "2% OFF", mult: 1.254 },
+      { id: "bank",     label: "🏦 Bank Transfer", tag: "2% OFF", mult: 1.254 },
+      { id: "efecty",   label: "💛 Efecty",        tag: "2% OFF", mult: 1.254 },
+      { id: "gpay",     label: "G Google Pay",     tag: "Estándar", mult: 1.271 }
+    ];
+    let selectedPack = COP_PACKS[1];
+    let selectedCheckoutMethod = CHECKOUT_METHODS[0];
+    let firstRechargeBonusUsed = false;
+
+    function renderCopRechargeGrid() {
+      const box = document.getElementById("userRechargeBox");
+      if (!box) return;
+      const promoTxt = firstRechargeBonusUsed ? "Promo aplicada" : "+300% · 300 → 1,200 Tokens";
+      box.innerHTML = `
+        <div class="row-between"><strong>Obtener Tokens</strong><span class="badge">COP</span></div>
+        <div class="promo-banner-v11"><span>🪙 ${promoTxt}</span><button type="button" class="btn primary" style="padding:5px 10px;font-size:11px;" onclick="claimFirstRechargePromo()">Activar</button></div>
+        <div class="cop-pack-grid">
+          ${COP_PACKS.map((p, i) => `
+            <button type="button" class="cop-pack-card" onclick="openCheckoutModal(${i})">
+              <div class="coin-ico">🪙</div>
+              <strong>${p.tokens.toLocaleString()}</strong>
+              <div class="cop-off">${p.off || "&nbsp;"}</div>
+              <div class="cop-price-bar">CO$${p.cop.toLocaleString()}</div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="muted" style="text-align:center;margin-top:6px;">🎧 Servicio al Cliente · Meta retiro sugerida: 2,500–3,000 pts</div>
+      `;
+    }
+    function claimFirstRechargePromo() {
+      if (firstRechargeBonusUsed) { showToast("Ya usaste el bono inicial"); return; }
+      firstRechargeBonusUsed = true;
+      userGold += 900;
+      addLedger("Bono inicial +300% Tokens", 900, "Promo");
+      updateBalanceUI();
+  
+    const FX_STORAGE_KEY = "cat_fx_cop_cache_v1";
+    const DEFAULT_FX_COP = {
+      COP: 1,
+      USD: 4100,
+      EUR: 4450,
+      BRL: 720,
+      VES: 82,
+      MXN: 215
+    };
+    const FX_META = {
+      COP: { symbol: "CO$", label: "COP (Peso colombiano)" },
+      USD: { symbol: "US$", label: "USD (Dólar EE. UU.)" },
+      EUR: { symbol: "€",   label: "EUR (Euro)" },
+      BRL: { symbol: "R$",  label: "BRL (Real brasileño)" },
+      VES: { symbol: "Bs.", label: "VES (Bolívar)" },
+      MXN: { symbol: "MX$", label: "MXN (Peso mexicano)" }
+    };
+    const FX_SAFETY_SPREAD = 0.05; // 5% margen de seguridad en estimaciones de retiro
+    let fxRatesCop = loadCachedFxCop();
+    let fxLastUpdated = localStorage.getItem(FX_STORAGE_KEY + "_ts") || "Base local";
+    let fxSourceLabel = localStorage.getItem(FX_STORAGE_KEY + "_src") || "Respaldo";
+    let modelDisplayCurrency = localStorage.getItem("cat_model_fx_curr") || "COP";
+
+    function loadCachedFxCop() {
+      try {
+        const raw = localStorage.getItem(FX_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.USD === "number" && parsed.USD > 0) {
+            return { ...DEFAULT_FX_COP, ...parsed };
+          }
+        }
+      } catch (_) {}
+      return { ...DEFAULT_FX_COP };
+    }
+    function saveCachedFxCop(rates, srcLabel) {
+      fxRatesCop = { ...DEFAULT_FX_COP, ...rates };
+      fxLastUpdated = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      fxSourceLabel = srcLabel || "API";
+      try {
+        localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(fxRatesCop));
+        localStorage.setItem(FX_STORAGE_KEY + "_ts", fxLastUpdated);
+        localStorage.setItem(FX_STORAGE_KEY + "_src", fxSourceLabel);
+      } catch (_) {}
+    }
+    async function refreshFxRatesFromCop(silent) {
+      // Intenta endpoint público (si CORS/red falla, mantiene caché o respaldo sin romper)
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch("https://open.er-api.com/v6/latest/COP", { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const r = data?.rates;
+        if (r && r.USD && r.EUR && r.BRL && r.VES && r.MXN) {
+          const computed = {
+            COP: 1,
+            USD: Math.round((1 / r.USD) * 100) / 100,
+            EUR: Math.round((1 / r.EUR) * 100) / 100,
+            BRL: Math.round((1 / r.BRL) * 100) / 100,
+            VES: Math.round((1 / r.VES) * 1000) / 1000,
+            MXN: Math.round((1 / r.MXN) * 100) / 100
+          };
+          saveCachedFxCop(computed, "Auto FX");
+          renderFxCurrencyUI();
+          updateWithdrawEstimate();
+          syncFemaleHud();
+          if (!silent) showToast("Tasas contra COP actualizadas");
+          return;
+        }
+        throw new Error("Tasas incompletas");
+      } catch (_) {
+        // Respaldo seguro: conserva caché si existe, si no DEFAULT_FX_COP
+        if (!fxRatesCop || !fxRatesCop.USD) fxRatesCop = { ...DEFAULT_FX_COP };
+        fxSourceLabel = "Caché/Respaldo";
+        renderFxCurrencyUI();
+        updateWithdrawEstimate();
+        syncFemaleHud();
+        if (!silent) showToast("Sin conexión a FX: usando caché/respaldo");
+      }
+    }
+    function setModelDisplayCurrency(curr) {
+      if (!FX_META[curr]) return;
+      modelDisplayCurrency = curr;
+      try { localStorage.setItem("cat_model_fx_curr", curr); } catch (_) {}
+      renderFxCurrencyUI();
+      updateWithdrawEstimate();
+      syncFemaleHud();
+    }
+    function convertGoldToCopSafe(goldAmt) {
+      // 1 punto/oro base de retiro = $0.01 USD * tasa USD->COP (con redondeo a 100 COP)
+      const usdRate = fxRatesCop.USD || DEFAULT_FX_COP.USD;
+      const rawCop = Number(goldAmt || 0) * 0.01 * usdRate;
+      return Math.round(rawCop / 100) * 100;
+    }
+    function formatGoldInCurrency(goldAmt, curr) {
+      const code = curr || modelDisplayCurrency || "COP";
+      const copVal = convertGoldToCopSafe(goldAmt);
+      if (code === "COP") return "≈ CO$" + copVal.toLocaleString("es-CO");
+      const rateCop = fxRatesCop[code] || DEFAULT_FX_COP[code] || 1;
+      const safeRate = rateCop * (1 + FX_SAFETY_SPREAD);
+      const converted = copVal / safeRate;
+      const meta = FX_META[code] || { symbol: code + " " };
+      const decimals = code === "VES" ? 2 : 2;
+      return "≈ " + meta.symbol + converted.toFixed(decimals) + " " + code;
+    }
+    function ensureModelFxSelector() {
+      const wdBox = document.getElementById("modelWithdrawBox");
+      if (!wdBox || document.getElementById("fxBarV12")) return;
+      const bar = document.createElement("div");
+      bar.id = "fxBarV12";
+      bar.className = "fx-bar-v12";
+      bar.innerHTML = `
+        <div class="fx-row-v12">
+          <strong style="font-size:12.5px;">💱 Moneda de referencia (vs COP)</strong>
+          <button type="button" class="btn" style="padding:5px 9px;font-size:11px;" onclick="refreshFxRatesFromCop(false)">Actualizar FX</button>
+        </div>
+        <div class="fx-row-v12">
+          <select id="modelFxCurrencySelect" class="fx-select-v12" onchange="setModelDisplayCurrency(this.value)">
+            ${Object.keys(FX_META).map(k => `<option value="${k}">${FX_META[k].label}</option>`).join("")}
+          </select>
+          <span id="fxRateInfoText" class="muted" style="font-size:11px;"></span>
+        </div>
+      `;
+      const firstChild = wdBox.firstElementChild;
+      if (firstChild && firstChild.nextSibling) wdBox.insertBefore(bar, firstChild.nextSibling);
+      else wdBox.appendChild(bar);
+      renderFxCurrencyUI();
+    }
+    function renderFxCurrencyUI() {
+      const sel = document.getElementById("modelFxCurrencySelect");
+      if (sel) sel.value = modelDisplayCurrency;
+      const info = document.getElementById("fxRateInfoText");
+      if (info) {
+        const usd = fxRatesCop.USD || DEFAULT_FX_COP.USD;
+        const curRate = fxRatesCop[modelDisplayCurrency] || 1;
+        info.textContent = modelDisplayCurrency === "COP"
+          ? `1 USD ≈ ${usd} COP · ${fxSourceLabel} (${fxLastUpdated})`
+          : `1 ${modelDisplayCurrency} ≈ ${curRate} COP (margen 5%) · ${fxSourceLabel} (${fxLastUpdated})`;
+      }
+    }
+
+    const _origSyncFemaleHud = syncFemaleHud;
+    syncFemaleHud = function() {
+      _origSyncFemaleHud();
+      ensureModelFxSelector();
+      const tCop = document.getElementById("hudTodayCop");
+      const cCop = document.getElementById("hudCurrentCop");
+      if (tCop) tCop.textContent = formatGoldInCurrency(todayEarnedGold, modelDisplayCurrency);
+      if (cCop) cCop.textContent = formatGoldInCurrency(modelEarnings, modelDisplayCurrency);
+    };
+
+    const _origUpdateWithdrawEstimate = updateWithdrawEstimate;
+    updateWithdrawEstimate = function() {
+      _origUpdateWithdrawEstimate();
+      ensureModelFxSelector();
+      const amt = Math.max(0, parseFloat(document.getElementById("withdrawGold")?.value || "1200") || 0);
+      const copVal = convertGoldToCopSafe(amt);
+      const el = document.getElementById("withdrawEstimate");
+      if (el) {
+        const convTxt = modelDisplayCurrency === "COP" ? "" : ` · ${formatGoldInCurrency(amt, modelDisplayCurrency)}`;
+        el.textContent = `Estimado base: CO$${copVal.toLocaleString("es-CO")}${convTxt} · Mínimo 1,200 Oro ($12 USD)`;
+      }
+    };
+
+    renderCopRechargeGrid();
+    ensureModelFxSelector();
+    refreshFxRatesFromCop(true);
+      showToast("+900 Tokens promocionales acreditados");
+    }
+    function openCheckoutModal(idx) {
+      if (currentRole === "female") { showToast("Las modelos acumulan puntos por llamadas y regalos"); return; }
+      selectedPack = COP_PACKS[idx] || COP_PACKS[1];
+      selectedCheckoutMethod = CHECKOUT_METHODS[0];
+      renderCheckoutSheet();
+      document.getElementById("checkoutSheetBackdrop")?.classList.add("open");
+    }
+    function getCheckoutPriceCop() {
+      if (selectedCheckoutMethod.id === "card") return selectedPack.cop;
+      return Math.round((selectedPack.cop * selectedCheckoutMethod.mult) / 100) * 100;
+    }
+    function renderCheckoutSheet() {
+      document.getElementById("checkoutTokensLabel").textContent = "🪙 " + selectedPack.tokens.toLocaleString();
+      const list = document.getElementById("checkoutMethodsList");
+      list.innerHTML = CHECKOUT_METHODS.map(m => {
+        const price = m.id === "card" ? selectedPack.cop : Math.round((selectedPack.cop * m.mult) / 100) * 100;
+        const sel = m.id === selectedCheckoutMethod.id ? "selected" : "";
+        return `<div class="checkout-method-row ${sel}" onclick="pickCheckoutMethod('${m.id}')"><div><strong>${m.label}</strong> <span class="badge" style="margin-left:4px;">${m.tag}</span></div><strong>CO$${price.toLocaleString()}.00</strong></div>`;
+      }).join("");
+      document.getElementById("checkoutFinalPrice").textContent = "CO$" + getCheckoutPriceCop().toLocaleString() + ".00";
+    }
+    function pickCheckoutMethod(id) {
+      selectedCheckoutMethod = CHECKOUT_METHODS.find(m => m.id === id) || CHECKOUT_METHODS[0];
+      renderCheckoutSheet();
+    }
+    function confirmCheckoutPurchase() {
+      const price = getCheckoutPriceCop();
+      userGold += selectedPack.tokens;
+      addLedger(`Recarga ${selectedPack.tokens} Tokens (${selectedCheckoutMethod.label})`, selectedPack.tokens, `CO$${price.toLocaleString()}`);
+      updateBalanceUI();
+      closeSheet("checkoutSheetBackdrop");
+      showToast(`+${selectedPack.tokens} Tokens acreditados`);
+    }
+
+    // Enhance Profile sheet with 3x2 photo grid + stats
+    const _origOpenProfileSheet = openProfileSheet;
+    openProfileSheet = function(id) {
+      _origOpenProfileSheet(id);
+      if (!selectedProfile) return;
+      const strip = document.getElementById("pfThumbStrip");
+      if (strip) {
+        const photos = selectedProfile.photos || [];
+        const padded = [...photos];
+        while (padded.length < 6) padded.push({ bg: "linear-gradient(155deg,#2b1d38,#141824)", emoji: "✨" });
+        strip.className = "pf-grid-3x2";
+        strip.innerHTML = padded.slice(0, 6).map((ph, idx) => {
+          const style = ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`;
+          return `<div class="pf-grid-tile ${idx === 0 ? "active" : ""}" style="${style}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`;
+        }).join("");
+      }
+      const specs = document.getElementById("pfSpecs");
+      if (specs && !specs.dataset.v11Stats) {
+        specs.dataset.v11Stats = "1";
+        const statsDiv = document.createElement("div");
+        statsDiv.className = "pf-stats-3";
+        statsDiv.innerHTML = `<div><strong>21</strong><span>Siguiente</span></div><div><strong>377</strong><span>Fanáticos</span></div><div><strong>31</strong><span>Amigos</span></div>`;
+        specs.parentNode.insertBefore(statsDiv, specs);
+      }
+    };
+
+    // Enhance DM sheet with paywall banner + quick toolbar
+    const _origOpenDmSheet = openDmSheet;
+    openDmSheet = function(target) {
+      _origOpenDmSheet(target);
+      const sheet = document.querySelector("#dmSheetBackdrop .sheet");
+      if (!sheet) return;
+      let banner = sheet.querySelector(".dm-paywall-banner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.className = "dm-paywall-banner";
+        const form = sheet.querySelector("form");
+        sheet.insertBefore(banner, form);
+      }
+      const isPaid = currentRole !== "female" && target.chatMode === "paid";
+      banner.textContent = isPaid ? "🌹 Usa 10 Tokens para chatear con ella (o 0.2/turno)." : "💬 Chat habilitado · Escribe algo dulce...";
+      let toolbar = sheet.querySelector(".dm-toolbar-row");
+      if (!toolbar) {
+        toolbar = document.createElement("div");
+        toolbar.className = "dm-toolbar-row";
+        toolbar.innerHTML = `
+          <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmInput').value += ' 😘'">😊</button>
+          <button type="button" class="dm-tool-btn" onclick="showToast('Adjuntar foto en chat listo')">🖼️</button>
+          <button type="button" class="dm-tool-btn" onclick="closeDmSheet();startCallFromProfile();">📹</button>
+          <button type="button" class="dm-tool-btn" onclick="closeDmSheet();openGiftSheet();">🎁</button>
+        `;
+        const simBtn = document.getElementById("dmSimReplyBtn");
+        sheet.insertBefore(toolbar, simBtn);
+      }
+    };
+
+    renderCopRechargeGrid();
+        renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
   </script>
 </body>
 </html>
