@@ -776,37 +776,181 @@
       cursor: pointer;
     }
     .nav button.active { color: var(--text); background: var(--panel-2); }
+
+    /* Cat & Videochat v9 — Chato-inspired UX + Cat-Girl-Camera Brand */
+    .brand-logo-svg { width: 68px; height: 68px; border-radius: 20px; box-shadow: 0 10px 28px rgba(255,59,127,0.42); flex-shrink: 0; }
+    .auth-mosaic-wrap {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+      background: #090a0f;
+    }
+    .auth-mosaic-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px;
+      opacity: 0.34; transform: scale(1.04);
+    }
+    .auth-mosaic-tile {
+      height: 148px; border-radius: 14px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; font-size: 36px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .auth-mosaic-fade {
+      position: fixed; inset: 0;
+      background: linear-gradient(180deg, rgba(9,10,15,0.45) 0%, rgba(16,10,24,0.82) 52%, rgba(56,12,32,0.96) 100%);
+    }
+    #view-auth.active { position: relative; z-index: 1; padding: 14px; }
+    .auth-box { position: relative; z-index: 2; background: rgba(20,24,36,0.92); backdrop-filter: blur(12px); }
+    .auth-hero-brand { display: flex; align-items: center; gap: 12px; }
+    .google-auth-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #ffffff; color: #111827; border: 0; border-radius: 14px; padding: 12px 14px;
+      font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+    .more-options-btn {
+      background: transparent; border: 0; color: #e5e7eb; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-align: center; padding: 4px;
+    }
+    .email-auth-panel { display: none; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .email-auth-panel.open { display: flex; }
+
+    /* Welcome Splash (2s X) */
+    .welcome-splash {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: radial-gradient(circle at 50% 25%, #3b1536, #090a0f 75%);
+      flex-direction: column; justify-content: space-between; padding: 20px 18px 34px;
+    }
+    .welcome-splash.open { display: flex; }
+    .welcome-top { display: flex; justify-content: flex-end; }
+    .welcome-skip {
+      background: rgba(11,13,18,0.72); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .welcome-center {
+      margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .welcome-card {
+      width: 240px; height: 310px; border-radius: 26px;
+      background: linear-gradient(160deg, rgba(255,59,127,0.28), rgba(124,92,255,0.22)), var(--panel);
+      border: 1px solid rgba(255,255,255,0.18); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .welcome-banner { font-size: 26px; font-weight: 900; letter-spacing: 0.3px; }
+
+    /* Chato-style Random HUD */
+    .hud-pill-btn {
+      background: rgba(11,13,18,0.72); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      position: relative;
+    }
+    .hud-dot {
+      position: absolute; top: -3px; right: -2px; min-width: 15px; height: 15px; border-radius: 999px;
+      background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800; display: inline-flex;
+      align-items: center; justify-content: center; padding: 0 3px;
+    }
+    .chato-start-cta {
+      background: linear-gradient(135deg, #ff2e63, #ff3b7f) !important;
+      border-radius: 999px !important; padding: 12px 18px !important; font-size: 14px !important;
+      box-shadow: 0 10px 24px rgba(255,46,99,0.42);
+    }
+    .floating-promo-stack {
+      position: absolute; right: 12px; bottom: 252px; z-index: 4;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .promo-float-btn {
+      width: 52px; height: 52px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(145deg, rgba(124,92,255,0.88), rgba(255,59,127,0.88));
+      color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.38);
+    }
+    .promo-float-btn span:first-child { font-size: 20px; line-height: 1; }
+
+    /* Profile purple header + Chato tiles */
+    .profile-purple-card {
+      background: linear-gradient(145deg, #6d28d9, #7c3aed 55%, #a21caf);
+      border-radius: 18px; padding: 16px; color: #fff; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 10px 26px rgba(109,40,217,0.32);
+    }
+    .profile-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .profile-stats-row strong { display: block; font-size: 16px; }
+    .profile-stats-row span { font-size: 11.5px; opacity: 0.9; }
+    .chato-quick-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+    .chato-quick-stack { display: flex; flex-direction: column; gap: 8px; }
+    .chato-tile {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      text-align: left; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    }
+    .chato-menu-list { display: flex; flex-direction: column; gap: 6px; }
+    .chato-menu-row {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Bonus 7-day grid & Level table */
+    .checkin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .checkin-day {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px;
+      text-align: center; font-size: 11.5px; cursor: pointer; color: var(--text);
+    }
+    .checkin-day.claimed { border-color: var(--ok); background: rgba(34,197,94,0.16); color: #86efac; }
+    .checkin-day.wide { grid-column: span 2; }
+    .level-bar-card {
+      background: linear-gradient(135deg, #0284c7, #2563eb); border-radius: 16px; padding: 14px; color: #fff;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .level-progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.25); overflow: hidden; }
+    .level-progress > div { height: 100%; background: #fde047; transition: width 0.25s ease; }
+    .level-table { display: flex; flex-direction: column; gap: 5px; }
+    .level-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 8px 10px;
+      border-radius: 10px; background: var(--panel-2); font-size: 12px;
+    }
+    .level-row.current { border: 1px solid #fde047; background: rgba(250,204,21,0.14); }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .switch-row input { width: auto; transform: scale(1.2); }
+
   </style>
 </head>
 <body>
 
-  <!-- 1. AUTH (Correo obligatorio + 5 reglas) -->
+  <!-- 1. AUTH (Estilo Chato + Mujer gatita sobre cámara + Correo y 5 reglas) -->
   <section id="view-auth" class="screen active">
+    <div class="auth-mosaic-wrap" aria-hidden="true">
+      <div class="auth-mosaic-grid">
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#4f1d45,#1a1730);">🌹<span style="font-size:10px;opacity:.75;">En vivo</span></div>
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#2b1d52,#111827);">✨<span style="font-size:10px;opacity:.75;">HD</span></div>
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#5a2232,#141824);">💋<span style="font-size:10px;opacity:.75;">24/7</span></div>
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#1d3557,#141824);">💎<span style="font-size:10px;opacity:.75;">VIP</span></div>
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#3d2352,#121622);">👑<span style="font-size:10px;opacity:.75;">Top</span></div>
+        <div class="auth-mosaic-tile" style="background:linear-gradient(155deg,#4a1e3a,#111827);">🦋<span style="font-size:10px;opacity:.75;">Latina</span></div>
+      </div>
+      <div class="auth-mosaic-fade"></div>
+    </div>
     <div class="auth-box">
-      <div class="row-between">
-        <h2 style="margin:0;">Cat & Videochat</h2>
-        <span class="badge ok">Prototipo v8</span>
-      </div>
-      <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
-      <div class="tabs-auth">
-        <button type="button" class="tab-btn active" onclick="setAuthMode('login', this)">Iniciar sesión</button>
-        <button type="button" class="tab-btn" onclick="setAuthMode('register', this)">Registrarse</button>
-      </div>
-      <div>
-        <label class="label" for="authEmail">Correo electrónico *</label>
-        <div style="display:flex;gap:6px;">
-          <input id="authEmail" type="email" placeholder="tu-correo@ejemplo.com" required autocomplete="email" oninput="onEmailInput()" />
-          <button id="sendCodeBtn" type="button" class="btn" style="white-space:nowrap;padding:8px 10px;font-size:11.5px;" onclick="sendEmailCode()">Verificar</button>
+      <div class="auth-hero-brand">
+        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cat & Videochat">
+  <defs>
+    <linearGradient id="catCamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3b7f"/>
+      <stop offset="100%" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#catCamGrad)"/>
+  <path d="M24 34 L18 14 L38 26 Z" fill="#fff"/>
+  <path d="M72 34 L78 14 L58 26 Z" fill="#fff"/>
+  <path d="M25 31 L22 19 L34 27 Z" fill="#ff3b7f"/>
+  <path d="M71 31 L74 19 L62 27 Z" fill="#ff3b7f"/>
+  <rect x="16" y="32" width="64" height="44" rx="14" fill="#0f121d" stroke="#fff" stroke-width="3"/>
+  <circle cx="48" cy="54" r="13" fill="#1e293b" stroke="#fde047" stroke-width="3"/>
+  <circle cx="48" cy="54" r="5" fill="#ff3b7f"/>
+  <path d="M22 54 H31 M65 54 H74" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+        <div style="flex:1;">
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
+            <span class="badge ok">Prototipo v9</span>
+          </div>
+          <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
-        <div id="emailVerifyRow" style="display:none;margin-top:6px;gap:6px;align-items:center;">
-          <input id="emailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" style="flex:1;padding:8px 10px;" />
-          <button type="button" class="btn ok" style="padding:8px 11px;font-size:11.5px;" onclick="confirmEmailCode()">Confirmar</button>
-        </div>
-        <div id="emailVerifyStatus" class="muted" style="margin-top:4px;font-size:11px;">Debes verificar tu correo real para recibir avisos y recibos de la app.</div>
-      </div>
-      <div>
-        <label class="label" for="authPass">Contraseña (mín. 6 caracteres) *</label>
-        <input id="authPass" type="password" placeholder="••••••" minlength="6" required />
       </div>
       <div>
         <label class="label" for="genderSelect">¿Cómo deseas ingresar?</label>
@@ -816,36 +960,63 @@
           <option value="admin">Administrador (Solo modo pruebas)</option>
         </select>
       </div>
+      <button type="button" class="google-auth-btn" onclick="quickGoogleAuth()">
+        <span style="font-size:18px;font-weight:900;color:#2563eb;">G</span>
+        <span>Continuar con Google</span>
+      </button>
+      <button type="button" class="more-options-btn" onclick="toggleEmailAuthPanel()">More options ▾ (Correo y verificación)</button>
+      <div id="emailAuthPanel" class="email-auth-panel">
+        <div class="tabs-auth">
+          <button type="button" class="tab-btn active" onclick="setAuthMode('login', this)">Iniciar sesión</button>
+          <button type="button" class="tab-btn" onclick="setAuthMode('register', this)">Registrarse</button>
+        </div>
+        <div>
+          <label class="label" for="authEmail">Correo electrónico *</label>
+          <div style="display:flex;gap:6px;">
+            <input id="authEmail" type="email" placeholder="tu-correo@ejemplo.com" required autocomplete="email" oninput="onEmailInput()" />
+            <button id="sendCodeBtn" type="button" class="btn" style="white-space:nowrap;padding:8px 10px;font-size:11.5px;" onclick="sendEmailCode()">Verificar</button>
+          </div>
+          <div id="emailVerifyRow" style="display:none;margin-top:6px;gap:6px;align-items:center;">
+            <input id="emailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" style="flex:1;padding:8px 10px;" />
+            <button type="button" class="btn ok" style="padding:8px 11px;font-size:11.5px;" onclick="confirmEmailCode()">Confirmar</button>
+          </div>
+          <div id="emailVerifyStatus" class="muted" style="margin-top:4px;font-size:11px;">Debes verificar tu correo real para recibir avisos y recibos de la app.</div>
+        </div>
+        <div>
+          <label class="label" for="authPass">Contraseña (mín. 6 caracteres) *</label>
+          <input id="authPass" type="password" placeholder="••••••" minlength="6" required />
+        </div>
+        <button type="button" class="btn primary" onclick="enterApp()">Continuar con Correo</button>
+      </div>
       <div class="rules-box">
         <strong>Reglas de convivencia:</strong><br/>
-        1. Ser mayor de edad (+18).<br/>
-        2. No tapar la cámara ni esconderse.<br/>
-        3. No compartir datos personales.<br/>
-        4. No insultar ni hacer spam.<br/>
-        5. No abusar de los reportes (sujeto a verificación).
+        1. Ser mayor de edad (+18). · 2. No tapar la cámara. · 3. No compartir datos personales. · 4. No insultar ni spam. · 5. No abusar de los reportes.
       </div>
       <label class="check-row">
-        <input id="acceptRules" type="checkbox" />
-        <span>Confirmo que soy mayor de 18 años y acepto las 5 reglas.</span>
+        <input id="acceptRules" type="checkbox" checked />
+        <span>Confirmo que soy mayor de 18 años y acepto las 5 reglas y Política de privacidad.</span>
       </label>
       <div id="authError" class="error-text"></div>
-      <button type="button" class="btn primary" onclick="enterApp()">Continuar</button>
     </div>
   </section>
 
   <!-- 2. ZONA ALEATORIA -->
   <section id="view-random" class="screen">
     <div class="topbar">
-      <span><strong>Zona aleatoria</strong> · En vivo</span>
       <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="hud-pill-btn" onclick="goNav('wallet')">🪙 <span id="hudGoldNum">120</span> <strong style="color:#fde047;">+</strong></button>
         <select id="myLangSelect" class="lang-select" aria-label="Idioma de traducción" onchange="onLangChange()">
           <option value="es">ES</option>
           <option value="en">EN</option>
           <option value="pt">PT</option>
           <option value="fr">FR</option>
         </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="hud-pill-btn" title="Bonificaciones" onclick="openBonusSheet()">📋<span class="hud-dot">!</span></button>
+        <button type="button" class="hud-pill-btn" title="Historial y Boletos" onclick="openPackSheet()">🎫</button>
         <button id="sfxBtn" type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleSfx()">🔊</button>
-        <span id="balanceBadge" class="badge">🪙 120 Oro</span>
+        <span id="balanceBadge" class="badge" style="display:none;">🪙 120 Oro</span>
       </div>
     </div>
     <div id="stage" class="stage" onclick="onStageTap(event)">
@@ -857,6 +1028,10 @@
         <video id="localVideo" class="local-video" autoplay muted playsinline></video>
       </div>
       <div id="fxLayer" class="fx-layer"></div>
+      <div class="floating-promo-stack">
+        <button type="button" class="promo-float-btn" onclick="openBonusSheet()"><span>🎁</span><span>7d</span></button>
+        <button type="button" class="promo-float-btn" style="background:linear-gradient(145deg,#f59e0b,#ea580c);" onclick="goNav('wallet')"><span>60%</span><span>OFF</span></button>
+      </div>
       <button id="globeLauncher" type="button" class="globe-launcher" onclick="buscarPareja()" aria-label="Buscar en zona aleatoria">
         <div class="globe-stage">
           <div class="globe-orbit"></div>
@@ -876,7 +1051,7 @@
         </div>
         <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
         <div class="controls">
-          <button id="btnSiguiente" type="button" class="btn primary" disabled onclick="buscarPareja()">Buscar / Siguiente</button>
+          <button id="btnSiguiente" type="button" class="btn primary chato-start-cta" disabled onclick="buscarPareja()">🎥 Inicio · Gratis</button>
           <button id="btnMicro" type="button" class="btn" onclick="toggleMic()">Mic: ON</button>
           <button id="btnCamara" type="button" class="btn" onclick="switchCamera()">Cámara</button>
           <button type="button" class="btn gift-btn" aria-label="Abrir favoritos de regalos" onclick="toggleFavBar()">🎁</button>
@@ -995,8 +1170,50 @@
   <!-- 5. BILLETERA -->
   <section id="view-wallet" class="screen">
     <div class="topbar">
-      <span><strong>Monedero</strong></span>
-      <span id="walletBadge" class="badge">🪙 120 Oro</span>
+      <span><strong>Perfil y Monedero</strong></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="openSettingsSheet()">⚙️ Ajustes</button>
+        <span id="walletBadge" class="badge">🪙 120 Oro</span>
+      </div>
+    </div>
+    <div class="profile-purple-card">
+      <div class="row-between">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.65);background:rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;" id="profileAvatarLetter">F</div>
+          <div>
+            <strong id="profileDisplayName" style="font-size:16px;">Ferney Castellanos</strong>
+            <div class="muted" style="color:#f3e8ff;font-size:11.5px;">♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span></div>
+          </div>
+        </div>
+        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.2);" onclick="goNav('messages')">Editar</button>
+      </div>
+      <div class="profile-stats-row">
+        <div><strong>0</strong><span>Amigos</span></div>
+        <div><strong>3</strong><span>Siguiente</span></div>
+        <div><strong>12</strong><span>Fanáticos</span></div>
+      </div>
+    </div>
+    <div class="chato-quick-grid">
+      <button type="button" class="chato-tile" style="background:linear-gradient(155deg,#2a1d14,#141824);border-color:rgba(250,204,21,0.35);" onclick="document.getElementById('userRechargeBox')?.scrollIntoView({behavior:'smooth'})">
+        <strong style="color:#fde68a;">🪙 Tokens</strong>
+        <span id="tileGoldText" class="muted">120 Oro</span>
+      </button>
+      <div class="chato-quick-stack">
+        <button type="button" class="chato-tile" style="background:linear-gradient(155deg,#2b1844,#141824);" onclick="goNav('vip')">
+          <strong>👑 VIP</strong>
+          <span class="muted" style="font-size:11px;">Bono gratis</span>
+        </button>
+        <button type="button" class="chato-tile" style="background:linear-gradient(155deg,#3b1629,#141824);" onclick="showToast('Código de invitación: CAT-FERNEY')">
+          <strong>🎉 Invitar</strong>
+          <span class="muted" style="font-size:11px;">Obtener bono</span>
+        </button>
+      </div>
+    </div>
+    <div class="chato-menu-list">
+      <button type="button" class="chato-menu-row" onclick="openBonusSheet()"><span>📋 Bonus diario y tareas</span><span class="badge ok">7 días</span></button>
+      <button type="button" class="chato-menu-row" onclick="openPackSheet()"><span>🎫 Paquete (Boletos y Regalos)</span><span id="packCountBadge" class="badge">3</span></button>
+      <button type="button" class="chato-menu-row" onclick="openLevelsSheet()"><span>💎 Mi nivel (Lv 0 – Lv 10)</span><span id="levelBadge" class="badge">Lv 0</span></button>
+      <button type="button" class="chato-menu-row" onclick="openSettingsSheet()"><span>⚙️ Configuración de la aplicación</span><span class="muted">›</span></button>
     </div>
     <div class="box">
       <div class="row-between">
@@ -1227,6 +1444,101 @@
       </svg>
     </button>
   </nav>
+
+
+  <!-- WELCOME SPLASH (2s X) -->
+  <div id="welcomeSplash" class="welcome-splash">
+    <div class="welcome-top">
+      <button id="welcomeSkipBtn" type="button" class="welcome-skip" onclick="closeWelcomeSplash()">2s ✕</button>
+    </div>
+    <div class="welcome-center">
+      <div class="welcome-card">
+        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cat & Videochat">
+  <defs>
+    <linearGradient id="catCamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3b7f"/>
+      <stop offset="100%" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#catCamGrad)"/>
+  <path d="M24 34 L18 14 L38 26 Z" fill="#fff"/>
+  <path d="M72 34 L78 14 L58 26 Z" fill="#fff"/>
+  <path d="M25 31 L22 19 L34 27 Z" fill="#ff3b7f"/>
+  <path d="M71 31 L74 19 L62 27 Z" fill="#ff3b7f"/>
+  <rect x="16" y="32" width="64" height="44" rx="14" fill="#0f121d" stroke="#fff" stroke-width="3"/>
+  <circle cx="48" cy="54" r="13" fill="#1e293b" stroke="#fde047" stroke-width="3"/>
+  <circle cx="48" cy="54" r="5" fill="#ff3b7f"/>
+  <path d="M22 54 H31 M65 54 H74" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+        <div style="font-size:18px;font-weight:800;">Cat & Videochat</div>
+        <div class="muted">Video en vivo · Traducción auto</div>
+      </div>
+      <div class="welcome-banner">🔥 Welcome 🔥</div>
+    </div>
+    <div style="text-align:center;" class="muted">Toca ✕ para entrar de inmediato</div>
+  </div>
+
+  <!-- SAFE SEARCH MODAL -->
+  <div id="safeSearchBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='safeSearchBackdrop') closeSafeSearchModal()">
+    <div class="sheet" role="dialog" aria-label="Advertencia de Búsqueda segura">
+      <div class="sheet-handle"></div>
+      <div style="text-align:center;font-size:40px;">⚠️</div>
+      <strong style="text-align:center;font-size:17px;">Advertencia de Búsqueda segura</strong>
+      <p class="muted" style="text-align:center;line-height:1.45;">Parte del contenido de esta aplicación está destinado a mayores de 18 años. Continúa solo si te sientes cómodo o activa Búsqueda segura.</p>
+      <button type="button" class="btn primary" onclick="closeSafeSearchModal(false)">Continuar</button>
+      <button type="button" class="btn" onclick="closeSafeSearchModal(true)">Activar Búsqueda segura</button>
+    </div>
+  </div>
+
+  <!-- BONUS & TASKS SHEET -->
+  <div id="bonusSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='bonusSheetBackdrop') closeSheet('bonusSheetBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Bonificaciones">
+      <div class="sheet-handle"></div>
+      <div class="row-between"><strong>🎁 Bonificaciones</strong><button type="button" onclick="closeSheet('bonusSheetBackdrop')" style="background:none;border:0;color:var(--muted);font-size:18px;">✕</button></div>
+      <div class="muted">Recompensas por iniciar sesión (7 días)</div>
+      <div id="checkinGrid" class="checkin-grid"></div>
+      <strong>Tareas</strong>
+      <div id="bonusTasksList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- PACK / INVENTORY SHEET -->
+  <div id="packSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='packSheetBackdrop') closeSheet('packSheetBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Paquete">
+      <div class="sheet-handle"></div>
+      <div class="row-between"><strong>🎫 Paquete</strong><button type="button" onclick="closeSheet('packSheetBackdrop')" style="background:none;border:0;color:var(--muted);font-size:18px;">✕</button></div>
+      <div class="tabs-auth">
+        <button id="tabPackProps" type="button" class="tab-btn active" onclick="switchPackTab('props')">Propiedades</button>
+        <button id="tabPackGifts" type="button" class="tab-btn" onclick="switchPackTab('gifts')">Regalo</button>
+      </div>
+      <div id="packContent"></div>
+    </div>
+  </div>
+
+  <!-- LEVELS SHEET (Lv 0 - Lv 10) -->
+  <div id="levelsSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='levelsSheetBackdrop') closeSheet('levelsSheetBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Niveles">
+      <div class="sheet-handle"></div>
+      <div class="row-between"><strong>💎 Nivel</strong><button type="button" onclick="closeSheet('levelsSheetBackdrop')" style="background:none;border:0;color:var(--muted);font-size:18px;">✕</button></div>
+      <div id="levelBarCard" class="level-bar-card"></div>
+      <div class="muted">Regla de nivel · Basado en recarga/gasto histórico</div>
+      <div id="levelTable" class="level-table"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div id="settingsSheetBackdrop" class="sheet-backdrop" onclick="if(event.target.id==='settingsSheetBackdrop') closeSheet('settingsSheetBackdrop')">
+    <div class="sheet" role="dialog" aria-label="Configuración de la aplicación">
+      <div class="sheet-handle"></div>
+      <div class="row-between"><strong>⚙️ Configuración de la aplicación</strong><button type="button" onclick="closeSheet('settingsSheetBackdrop')" style="background:none;border:0;color:var(--muted);font-size:18px;">✕</button></div>
+      <div class="switch-row"><span>Búsqueda segura</span><input id="cfgSafeSearch" type="checkbox" onchange="saveAppSettings()" /></div>
+      <div class="switch-row"><span>No molestar</span><input id="cfgDnd" type="checkbox" onchange="saveAppSettings()" /></div>
+      <div class="switch-row"><span>Cámara de belleza</span><input id="cfgBeauty" type="checkbox" checked onchange="saveAppSettings()" /></div>
+      <button type="button" class="btn" onclick="clearAppCache()">Borrar caché</button>
+      <button type="button" class="btn danger" onclick="logoutToAuth()">Cerrar sesión</button>
+      <div class="muted" style="text-align:center;">Cat & Videochat · v9.0.0</div>
+    </div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -1475,6 +1787,11 @@
       document.getElementById("walletMainBalance").textContent = label;
       document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${formatGold(modelEarnings)} Oro`;
       document.getElementById("adminRevBadge").textContent = `App: ${formatGold(platformRevenue)} Oro`;
+      const hg = document.getElementById("hudGoldNum"); if (hg) hg.textContent = formatGold(val);
+      const tg = document.getElementById("tileGoldText"); if (tg) tg.textContent = formatGold(val) + " Oro";
+      const lb = document.getElementById("levelBadge"); if (lb) lb.textContent = "Lv " + getCurrentLevel();
+      const dn = document.getElementById("profileDisplayName"); if (dn && currentEmail) dn.textContent = currentEmail.split("@")[0];
+      const al = document.getElementById("profileAvatarLetter"); if (al && currentEmail) al.textContent = currentEmail.trim()[0].toUpperCase();
     }
 
     function formatGold(n) {
@@ -1618,7 +1935,7 @@
         document.getElementById("modelProfileBox").style.display = "none";
         document.getElementById("verifyStatusBadge").textContent = "Verificado";
         document.getElementById("verifyStatusBadge").className = "badge ok";
-        goNav("random"); bumpChatActivity(); iniciarCamara();
+        goNav("random"); bumpChatActivity(); iniciarCamara(); showWelcomeSplash();
       }
       updateBalanceUI(); renderCatalog(); renderInbox(); renderLedger();
     }
@@ -2168,7 +2485,97 @@
       if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
     }
 
-    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals();
+
+    let welcomeTimer = null;
+    let checkinClaimed = [false, false, false, false, false, false, false];
+    let ticketVideo = 1, ticketMatch = 2;
+    let appSettings = { safeSearch: false, dnd: false, beauty: true };
+    const BONUS_DAYS = [
+      { label: "Día 1", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 2", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 3", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 4", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 5", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 6", reward: "+1 Match", type: "match", amt: 1 },
+      { label: "Día 7", reward: "+2 Match", type: "match", amt: 2 }
+    ];
+    const BONUS_TASKS = [
+      { id: "t_verify", title: "Verificación de perfil", reward: "+5 Oro", gold: 5, done: false, action: "messages" },
+      { id: "t_gift", title: "Dar (0/1) regalos", reward: "+10 Oro", gold: 10, done: false, action: "random" },
+      { id: "t_vip", title: "Obtén VIP (7 días)", reward: "+50 Oro", gold: 50, done: false, action: "vip" },
+      { id: "t_rose", title: "Dar (0/10) Rosa", reward: "+50 Oro", gold: 50, done: false, action: "random" }
+    ];
+    const LEVEL_TIERS = [
+      { lv: 0, req: 0 }, { lv: 1, req: 100 }, { lv: 2, req: 1000 }, { lv: 3, req: 3000 },
+      { lv: 4, req: 10000 }, { lv: 5, req: 30000 }, { lv: 6, req: 100000 }, { lv: 7, req: 300000 },
+      { lv: 8, req: 1000000 }, { lv: 9, req: 3000000 }, { lv: 10, req: 10000000 }
+    ];
+
+    function toggleEmailAuthPanel() { document.getElementById("emailAuthPanel")?.classList.toggle("open"); }
+    function quickGoogleAuth() {
+      if (!document.getElementById("acceptRules").checked) {
+        document.getElementById("authError").textContent = "Acepta las 5 reglas y Política de privacidad para continuar.";
+        return;
+      }
+      emailVerified = true; verifiedEmailValue = "google.usuario@gmail.com";
+      document.getElementById("authEmail").value = verifiedEmailValue;
+      document.getElementById("authPass").value = "google-auth";
+      enterApp();
+    }
+    function showWelcomeSplash() {
+      const el = document.getElementById("welcomeSplash"), btn = document.getElementById("welcomeSkipBtn");
+      if (!el || !btn) return;
+      let left = 2; btn.textContent = left + "s ✕"; el.classList.add("open");
+      clearInterval(welcomeTimer);
+      welcomeTimer = setInterval(() => { left -= 1; if (left <= 0) closeWelcomeSplash(); else btn.textContent = left + "s ✕"; }, 1000);
+    }
+    function closeWelcomeSplash() {
+      clearInterval(welcomeTimer); document.getElementById("welcomeSplash")?.classList.remove("open");
+      if (!sessionStorage.getItem("cat_safe_seen")) { sessionStorage.setItem("cat_safe_seen", "1"); document.getElementById("safeSearchBackdrop")?.classList.add("open"); }
+    }
+    function closeSafeSearchModal(enableSafe) {
+      if (typeof enableSafe === "boolean") { appSettings.safeSearch = enableSafe; const cb = document.getElementById("cfgSafeSearch"); if (cb) cb.checked = enableSafe; showToast(enableSafe ? "Búsqueda segura activada" : "Modo adulto habilitado (+18)"); }
+      document.getElementById("safeSearchBackdrop")?.classList.remove("open");
+    }
+    function closeSheet(id) { document.getElementById(id)?.classList.remove("open"); }
+    function openBonusSheet() { renderBonusSheet(); document.getElementById("bonusSheetBackdrop")?.classList.add("open"); }
+    function renderBonusSheet() {
+      const g = document.getElementById("checkinGrid");
+      if (g) g.innerHTML = BONUS_DAYS.map((d, i) => `<button type="button" class="checkin-day ${checkinClaimed[i] ? "claimed" : ""} ${i === 6 ? "wide" : ""}" onclick="claimCheckinDay(${i})"><strong>${d.label}</strong><br/><span>${checkinClaimed[i] ? "✓ " : ""}${d.reward}</span></button>`).join("");
+      const t = document.getElementById("bonusTasksList");
+      if (t) t.innerHTML = BONUS_TASKS.map(x => `<div class="list-item"><div class="row-between"><div><strong>${x.title}</strong><div class="muted">🪙 ${x.reward}</div></div><button type="button" class="btn ${x.done ? "ok" : "primary"}" style="padding:6px 12px;" onclick="completeBonusTask('${x.id}')">${x.done ? "Listo" : "Ir"}</button></div></div>`).join("");
+    }
+    function claimCheckinDay(idx) { if (checkinClaimed[idx]) { showToast("Ya reclamaste este día"); return; } checkinClaimed[idx] = true; ticketMatch += BONUS_DAYS[idx].amt; updatePackBadges(); renderBonusSheet(); showToast(`+${BONUS_DAYS[idx].amt} Boleto Coincidente acreditado`); }
+    function completeBonusTask(id) { const task = BONUS_TASKS.find(x => x.id === id); if (!task || task.done) return; task.done = true; userGold += task.gold; addLedger("Tarea: " + task.title, task.gold, "Bonificación"); updateBalanceUI(); renderBonusSheet(); showToast(`+${task.gold} Oro por tarea`); }
+    function openPackSheet() { switchPackTab("props"); document.getElementById("packSheetBackdrop")?.classList.add("open"); }
+    function switchPackTab(tab) {
+      document.getElementById("tabPackProps")?.classList.toggle("active", tab === "props");
+      document.getElementById("tabPackGifts")?.classList.toggle("active", tab === "gifts");
+      const box = document.getElementById("packContent"); if (!box) return;
+      if (tab === "props") {
+        box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;"><div class="list-item"><div style="font-size:30px;">🎟️</div><strong>x${ticketVideo}</strong><span class="muted">Boleto de video</span><button type="button" class="btn primary" onclick="useVideoTicket()">Usar boleto</button></div><div class="list-item"><div style="font-size:30px;">🎫</div><strong>x${ticketMatch}</strong><span class="muted">Boleto Coincidentes</span><button type="button" class="btn" onclick="closeSheet('packSheetBackdrop');goNav('random');buscarPareja();">Buscar ahora</button></div></div>`;
+      } else {
+        box.innerHTML = `<div class="catalog-grid">${GIFTS.slice(0, 6).map(g => `<button type="button" class="gift-card" onclick="closeSheet('packSheetBackdrop');goNav('random');sendGift('${g.id}')"><span class="ico">${g.icon}</span><span>${g.name}</span><span style="font-size:10px;color:#fde047;">🪙 ${g.cost}</span></button>`).join("")}</div>`;
+      }
+    }
+    function useVideoTicket() { if (ticketVideo <= 0) { showToast("No tienes boletos de video"); return; } ticketVideo -= 1; vipFreeVideoPass += 1; updatePackBadges(); switchPackTab("props"); showToast("Boleto de video activado (+1 min gratis)"); }
+    function updatePackBadges() { const b = document.getElementById("packCountBadge"); if (b) b.textContent = String(ticketVideo + ticketMatch); }
+    function getCurrentLevel() { let cur = LEVEL_TIERS[0]; for (const tier of LEVEL_TIERS) if (totalSpentGold >= tier.req) cur = tier; return cur.lv; }
+    function openLevelsSheet() {
+      const lv = getCurrentLevel(), nextTier = LEVEL_TIERS[Math.min(LEVEL_TIERS.length - 1, lv + 1)];
+      const pct = Math.min(100, Math.round((totalSpentGold / Math.max(1, nextTier.req)) * 100));
+      const bar = document.getElementById("levelBarCard");
+      if (bar) bar.innerHTML = `<div class="row-between"><strong>👑 Lv ${lv}</strong><span>Siguiente: Lv ${nextTier.lv} (${nextTier.req.toLocaleString()} Oro)</span></div><div class="level-progress"><div style="width:${pct}%"></div></div><div class="muted" style="color:#e0f2fe;">Gastado histórico: ${formatGold(totalSpentGold)} Oro</div>`;
+      const tbl = document.getElementById("levelTable");
+      if (tbl) tbl.innerHTML = LEVEL_TIERS.map(t => `<div class="level-row ${t.lv === lv ? "current" : ""}"><strong>💎 Lv ${t.lv}</strong><span>${t.req.toLocaleString()} Oro</span></div>`).join("");
+      document.getElementById("levelsSheetBackdrop")?.classList.add("open");
+    }
+    function openSettingsSheet() { document.getElementById("cfgSafeSearch").checked = !!appSettings.safeSearch; document.getElementById("cfgDnd").checked = !!appSettings.dnd; document.getElementById("cfgBeauty").checked = !!appSettings.beauty; document.getElementById("settingsSheetBackdrop")?.classList.add("open"); }
+    function saveAppSettings() { appSettings.safeSearch = document.getElementById("cfgSafeSearch").checked; appSettings.dnd = document.getElementById("cfgDnd").checked; appSettings.beauty = document.getElementById("cfgBeauty").checked; showToast("Configuración guardada"); }
+    function clearAppCache() { translationCache.clear(); showToast("Caché temporal limpiada"); }
+    function logoutToAuth() { closeSheet("settingsSheetBackdrop"); limpiarConexion(); document.getElementById("bottomNav").style.display = "none"; document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("view-auth").classList.add("active"); }
+
+    renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges();
   </script>
 </body>
 </html>
