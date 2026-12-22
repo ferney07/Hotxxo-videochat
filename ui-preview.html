@@ -1175,7 +1175,7 @@
         <div style="flex:1;">
           <div class="row-between">
             <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
-            <span class="badge ok">Prototipo v15</span>
+            <span class="badge ok">Prototipo v16</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
@@ -3037,6 +3037,239 @@
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById("view-gender").classList.add("active");
     }
+
+    const fwState = {
+      completed: false,
+      step: 1,
+      headLeft: false,
+      headRight: false,
+      headCenter: false,
+      selfieCaptured: false,
+      selfieDataUrl: "",
+      photos: [],
+      stream: null
+    };
+
+    function openFemaleOnboarding() {
+      currentRole = "female";
+      document.getElementById("bottomNav").style.display = "none";
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-female-onboarding").classList.add("active");
+      fwShowStep(fwState.step || 1);
+    }
+
+    function fwShowStep(step) {
+      fwState.step = step;
+      document.getElementById("fwStep1").style.display = step === 1 ? "flex" : "none";
+      document.getElementById("fwStep2").style.display = step === 2 ? "flex" : "none";
+      document.getElementById("fwStep3").style.display = step === 3 ? "flex" : "none";
+
+      const p1 = document.getElementById("fwPill1");
+      const p2 = document.getElementById("fwPill2");
+      const p3 = document.getElementById("fwPill3");
+      p1.className = "wizard-step-pill " + (step > 1 ? "done" : step === 1 ? "active" : "");
+      p2.className = "wizard-step-pill " + (step > 2 ? "done" : step === 2 ? "active" : "");
+      p3.className = "wizard-step-pill " + (step === 3 ? "active" : "");
+
+      const subtitles = {
+        1: "Paso 1 de 3 · Completa tus datos reales",
+        2: "Paso 2 de 3 · Selfie moviendo la cabeza",
+        3: "Paso 3 de 3 · Configura tu perfil y fotos"
+      };
+      document.getElementById("fwSubtitle").textContent = subtitles[step] || subtitles[1];
+    }
+
+    function fwGoStep2() {
+      const name = (document.getElementById("fwName").value || "").trim();
+      const age = parseInt(document.getElementById("fwAge").value, 10);
+      const city = (document.getElementById("fwCity").value || "").trim();
+      const err = document.getElementById("fwErr1");
+      if (!name) { err.textContent = "Escribe tu nombre o alias."; return; }
+      if (!age || age < 18) { err.textContent = "Debes ser mayor de 18 años."; return; }
+      if (!city) { err.textContent = "Indica tu ciudad y país."; return; }
+      err.textContent = "";
+      fwShowStep(2);
+    }
+
+    function fwUpdateHeadChips() {
+      document.getElementById("headLeftChip").classList.toggle("ok", fwState.headLeft);
+      document.getElementById("headRightChip").classList.toggle("ok", fwState.headRight);
+      document.getElementById("headCenterChip").classList.toggle("ok", fwState.headCenter);
+      const ready = fwState.headLeft && fwState.headRight && fwState.headCenter;
+      document.getElementById("fwCaptureBtn").disabled = !ready;
+    }
+
+    async function fwStartCamera() {
+      const v = document.getElementById("fwVideo");
+      const img = document.getElementById("fwPreview");
+      const hint = document.getElementById("fwHint");
+      const err = document.getElementById("fwErr2");
+      err.textContent = "";
+      try {
+        if (fwState.stream) fwState.stream.getTracks().forEach(t => t.stop());
+        fwState.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        v.srcObject = fwState.stream;
+        v.style.display = "block";
+        img.style.display = "none";
+        hint.style.display = "none";
+        await v.play().catch(() => {});
+        showToast("Cámara frontal activa");
+      } catch (e) {
+        err.textContent = "No se pudo abrir la cámara: " + e.message;
+      }
+    }
+
+    function fwSimulateHeadCheck() {
+      const err = document.getElementById("fwErr2");
+      if (!fwState.headLeft) {
+        fwState.headLeft = true;
+        err.textContent = "Izquierda detectada. Ahora gira a la derecha.";
+      } else if (!fwState.headRight) {
+        fwState.headRight = true;
+        err.textContent = "Derecha detectada. Ahora mira al centro.";
+      } else if (!fwState.headCenter) {
+        fwState.headCenter = true;
+        err.textContent = "¡Listo! Movimiento 3D verificado. Toma tu selfie.";
+      }
+      fwUpdateHeadChips();
+    }
+
+    function fwCaptureSelfie() {
+      const err = document.getElementById("fwErr2");
+      if (!(fwState.headLeft && fwState.headRight && fwState.headCenter)) {
+        err.textContent = "Completa los 3 movimientos de cabeza antes de tomar la selfie.";
+        return;
+      }
+      const v = document.getElementById("fwVideo");
+      const img = document.getElementById("fwPreview");
+      let dataUrl = "";
+      if (fwState.stream && v.videoWidth) {
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth;
+        c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        dataUrl = c.toDataURL("image/jpeg", 0.82);
+        fwState.stream.getTracks().forEach(t => t.stop());
+        fwState.stream = null;
+      } else {
+        const c = document.createElement("canvas");
+        c.width = 320;
+        c.height = 400;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, 320, 400);
+        g.addColorStop(0, "#ff3b7f");
+        g.addColorStop(1, "#7c5cff");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 320, 400);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 24px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("Selfie Verificada", 160, 200);
+        dataUrl = c.toDataURL("image/jpeg", 0.82);
+      }
+      fwState.selfieDataUrl = dataUrl;
+      fwState.selfieCaptured = true;
+      img.src = dataUrl;
+      img.style.display = "block";
+      v.style.display = "none";
+      document.getElementById("fwHint").style.display = "none";
+      document.getElementById("fwNext3Btn").disabled = false;
+      err.textContent = "";
+      showToast("Selfie capturada y enviada a verificación");
+    }
+
+    function fwGoStep3() {
+      if (!fwState.selfieCaptured) {
+        document.getElementById("fwErr2").textContent = "Debes tomarte la selfie primero.";
+        return;
+      }
+      if (fwState.photos.length === 0 && fwState.selfieDataUrl) {
+        fwState.photos.push({ dataUrl: fwState.selfieDataUrl, bg: "", emoji: "" });
+        fwRenderPhotos();
+      }
+      fwShowStep(3);
+    }
+
+    function fwHandlePhotos(e) {
+      Array.from(e.target.files || []).slice(0, 6).forEach(file => {
+        const r = new FileReader();
+        r.onload = ev => {
+          fwState.photos.push({ dataUrl: ev.target.result, bg: "", emoji: "" });
+          fwRenderPhotos();
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function fwRenderPhotos() {
+      const grid = document.getElementById("fwPhotoPreview");
+      if (!grid) return;
+      grid.innerHTML = fwState.photos.map((p, i) => `
+        <div class="photo-item">
+          <img src="${p.dataUrl}" alt="Foto ${i + 1}" />
+          <button type="button" class="photo-del" onclick="fwState.photos.splice(${i},1);fwRenderPhotos();">×</button>
+        </div>
+      `).join("");
+    }
+
+    function fwFinishOnboarding() {
+      const bio = (document.getElementById("fwBio").value || "").trim();
+      const err = document.getElementById("fwErr3");
+      if (!bio) { err.textContent = "Escribe tu descripción antes de continuar."; return; }
+      if (!fwState.selfieCaptured) { err.textContent = "La selfie de verificación es obligatoria."; return; }
+
+      const alias = (document.getElementById("fwName").value || "Modelo").trim();
+      const age = parseInt(document.getElementById("fwAge").value, 10) || 22;
+      const city = (document.getElementById("fwCity").value || "Colombia").trim();
+      const lang = (document.getElementById("fwLang").value || "ES").trim();
+      const ethnicity = document.getElementById("fwEthnicity").value;
+      const rate = parseInt(document.getElementById("fwRate").value, 10) || 15;
+      const chatMode = document.getElementById("fwChatMode").value;
+
+      document.getElementById("modAlias").value = alias;
+      document.getElementById("modAge").value = age;
+      document.getElementById("modCity").value = city;
+      document.getElementById("modEthnicity").value = ethnicity;
+      document.getElementById("modRate").value = rate;
+      document.getElementById("modChatMode").value = chatMode;
+      document.getElementById("modBio").value = bio;
+      uploadedModelPhotos = fwState.photos.slice();
+      renderModelPhotos();
+      saveModelProfile();
+
+      verifications.unshift({
+        id: "ver_" + Date.now(),
+        email: currentEmail || "modelo@correo.com",
+        alias,
+        status: "pending",
+        note: "Selfie 3D + perfil completado en onboarding"
+      });
+      document.getElementById("verifyStatusBadge").textContent = "En revisión";
+      document.getElementById("verifyStatusBadge").className = "badge warn";
+
+      editorAvatarDataUrl = fwState.selfieDataUrl || editorAvatarDataUrl;
+      const dn = document.getElementById("profileDisplayName");
+      if (dn) dn.textContent = alias;
+      const al = document.getElementById("profileAvatarLetter");
+      if (al && fwState.selfieDataUrl) {
+        al.innerHTML = `<img src="${fwState.selfieDataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      }
+
+      fwState.completed = true;
+      document.getElementById("fwBadge").textContent = "Verificada";
+      document.getElementById("fwBadge").className = "badge ok";
+
+      document.getElementById("bottomNav").style.display = "grid";
+      document.getElementById("modelVerifyBox").style.display = "flex";
+      document.getElementById("modelProfileBox").style.display = "flex";
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-wallet").classList.add("active");
+      document.querySelectorAll("#bottomNav button").forEach(b => b.classList.toggle("active", b.dataset.view === "wallet"));
+      updateBalanceUI();
+      renderLedger();
+      showToast("Perfil y verificación completados");
+    }
+
     function confirmGenderAndEnter() {
       const mode = document.getElementById("genderAdminToggle")?.value || "user";
       const role = mode === "admin" ? "admin" : pendingGenderStep;
@@ -3064,6 +3297,10 @@
         document.getElementById("modelVerifyBox").style.display = "flex";
         document.getElementById("modelProfileBox").style.display = "flex";
         document.getElementById("messagesTitle").innerHTML = "<strong>Mensaje y Verificación</strong>";
+        if (!fwState.completed) {
+          openFemaleOnboarding();
+          return;
+        }
         goNav("random"); iniciarCamara(); showWelcomeSplash();
       } else {
         navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
