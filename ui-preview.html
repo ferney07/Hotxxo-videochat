@@ -1076,6 +1076,66 @@
       padding: 6px 0;
     }
 
+
+    /* v14: Mandatory Female Onboarding Wizard (Registro -> Selfie con movimiento -> Perfil -> Acceso) */
+    .female-wizard-card {
+      margin: auto;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wizard-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .wizard-step-pill {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .wizard-step-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .wizard-step-pill.done {
+      background: rgba(34,197,94,0.18);
+      color: #86efac;
+      border-color: rgba(34,197,94,0.35);
+    }
+    .head-move-bar {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .head-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .head-chip.ok {
+      background: rgba(34,197,94,0.2);
+      border-color: rgba(34,197,94,0.45);
+      color: #86efac;
+    }
+
   </style>
 </head>
 <body>
@@ -1115,7 +1175,7 @@
         <div style="flex:1;">
           <div class="row-between">
             <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
-            <span class="badge ok">Prototipo v13</span>
+            <span class="badge ok">Prototipo v14</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
@@ -1183,6 +1243,117 @@
       </div>
       <button type="button" class="gender-next-btn" onclick="confirmGenderAndEnter()">Next</button>
       <button type="button" class="btn" style="background:#e5e7eb;color:#111827;" onclick="logoutToAuth()">Volver</button>
+    </div>
+  </section>
+
+
+  <!-- 1C. ONBOARDING OBLIGATORIO MUJER (1. Registro -> 2. Selfie moviendo cabeza -> 3. Perfil) -->
+  <section id="view-female-onboarding" class="screen">
+    <div class="female-wizard-card">
+      <div class="row-between">
+        <div>
+          <strong style="font-size:16px;">Registro obligatorio de Modelo</strong>
+          <div id="fwSubtitle" class="muted" style="font-size:11.5px;">Paso 1 de 3 · Completa tus datos reales</div>
+        </div>
+        <span id="fwBadge" class="badge warn">Bloqueado</span>
+      </div>
+      <div class="wizard-steps">
+        <div id="fwPill1" class="wizard-step-pill active">1. Datos</div>
+        <div id="fwPill2" class="wizard-step-pill">2. Selfie 3D</div>
+        <div id="fwPill3" class="wizard-step-pill">3. Perfil</div>
+      </div>
+
+      <!-- Paso 1: Datos de registro -->
+      <div id="fwStep1" style="display:flex;flex-direction:column;gap:9px;">
+        <div>
+          <label class="label" for="fwName">Nombre completo o nombre artístico *</label>
+          <input id="fwName" type="text" placeholder="Ej: Valentina Castellanos" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="label" for="fwAge">Edad (+18) *</label>
+            <input id="fwAge" type="number" min="18" max="65" placeholder="23" />
+          </div>
+          <div>
+            <label class="label" for="fwCity">Ciudad / País *</label>
+            <input id="fwCity" type="text" placeholder="Cúcuta, Colombia" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="label" for="fwLang">Idiomas *</label>
+            <input id="fwLang" type="text" value="ES / EN" />
+          </div>
+          <div>
+            <label class="label" for="fwEthnicity">Etnia *</label>
+            <select id="fwEthnicity">
+              <option value="Latina">Latina</option>
+              <option value="Mestiza">Mestiza</option>
+              <option value="Blanca">Blanca</option>
+              <option value="Afrodescendiente">Afrodescendiente</option>
+              <option value="Asiática">Asiática</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+        </div>
+        <div id="fwErr1" class="error-text"></div>
+        <button type="button" class="btn primary" onclick="fwGoStep2()">Siguiente: Selfie moviendo la cabeza</button>
+      </div>
+
+      <!-- Paso 2: Selfie obligatoria moviendo la cabeza -->
+      <div id="fwStep2" style="display:none;flex-direction:column;gap:9px;">
+        <div class="oval">
+          <video id="fwVideo" autoplay muted playsinline style="display:none;"></video>
+          <img id="fwPreview" alt="Selfie verificada" style="display:none;" />
+          <span id="fwHint">Activa la cámara y gira tu cabeza a la izquierda, derecha y centro</span>
+        </div>
+        <div class="head-move-bar">
+          <span id="headLeftChip" class="head-chip">⬅ Izquierda</span>
+          <span id="headRightChip" class="head-chip">Derecha ➡</span>
+          <span id="headCenterChip" class="head-chip">⬆ Centro</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn" style="flex:1;" onclick="fwStartCamera()">Abrir cámara</button>
+          <button type="button" class="btn warn" style="flex:1;" onclick="fwSimulateHeadCheck()">Detectar movimiento</button>
+        </div>
+        <button id="fwCaptureBtn" type="button" class="btn primary" disabled onclick="fwCaptureSelfie()">Tomar selfie de verificación</button>
+        <div id="fwErr2" class="error-text"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" style="flex:1;" onclick="fwShowStep(1)">Atrás</button>
+          <button id="fwNext3Btn" type="button" class="btn ok" style="flex:1;" disabled onclick="fwGoStep3()">Siguiente: Arreglar perfil</button>
+        </div>
+      </div>
+
+      <!-- Paso 3: Arreglar perfil (foto, tarifa, chat, bio) -->
+      <div id="fwStep3" style="display:none;flex-direction:column;gap:9px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="label" for="fwRate">Tarifa video (Oro/min)</label>
+            <input id="fwRate" type="number" min="5" max="100" value="15" />
+          </div>
+          <div>
+            <label class="label" for="fwChatMode">Modo de chat</label>
+            <select id="fwChatMode">
+              <option value="free">Chat gratis</option>
+              <option value="paid">Chat de pago (0.2 Oro)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="fwBio">Descripción / Sobre mí *</label>
+          <textarea id="fwBio" placeholder="Cuéntales cómo eres, tus horarios y qué te gusta conversar..."></textarea>
+        </div>
+        <div>
+          <label class="label">Fotos de perfil (mínimo 1 o usa la selfie)</label>
+          <input id="fwPhotoInput" type="file" accept="image/*" multiple onchange="fwHandlePhotos(event)" />
+          <div id="fwPhotoPreview" class="photo-grid" style="margin-top:6px;"></div>
+        </div>
+        <div id="fwErr3" class="error-text"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" style="flex:1;" onclick="fwShowStep(2)">Atrás</button>
+          <button type="button" class="btn primary" style="flex:1;" onclick="fwFinishOnboarding()">Guardar y entrar a mi perfil</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3228,6 +3399,243 @@
     attachSheetSwipeDismiss("checkoutSheetBackdrop");
     attachSheetSwipeDismiss("giftSheetBackdrop");
     attachSheetSwipeDismiss("dmSheetBackdrop");
+
+
+    // v14: Mandatory Female Onboarding State & Gate
+    let fwState = {
+      completed: false,
+      step: 1,
+      headLeft: false,
+      headRight: false,
+      headCenter: false,
+      selfieDataUrl: "",
+      stream: null,
+      motionTimer: null,
+      photos: []
+    };
+
+    function fwStopCamera() {
+      if (fwState.motionTimer) { clearInterval(fwState.motionTimer); fwState.motionTimer = null; }
+      if (fwState.stream) {
+        fwState.stream.getTracks().forEach(t => t.stop());
+        fwState.stream = null;
+      }
+    }
+
+    function openFemaleOnboarding() {
+      fwState.step = 1;
+      document.getElementById("bottomNav").style.display = "none";
+      limpiarConexion();
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-female-onboarding").classList.add("active");
+      fwShowStep(1);
+    }
+
+    function fwShowStep(step) {
+      fwState.step = step;
+      document.getElementById("fwStep1").style.display = step === 1 ? "flex" : "none";
+      document.getElementById("fwStep2").style.display = step === 2 ? "flex" : "none";
+      document.getElementById("fwStep3").style.display = step === 3 ? "flex" : "none";
+      const p1 = document.getElementById("fwPill1");
+      const p2 = document.getElementById("fwPill2");
+      const p3 = document.getElementById("fwPill3");
+      p1.className = "wizard-step-pill " + (step > 1 ? "done" : step === 1 ? "active" : "");
+      p2.className = "wizard-step-pill " + (step > 2 ? "done" : step === 2 ? "active" : "");
+      p3.className = "wizard-step-pill " + (step === 3 ? "active" : "");
+      const sub = document.getElementById("fwSubtitle");
+      if (step === 1) sub.textContent = "Paso 1 de 3 · Completa tu nombre, edad y datos reales";
+      if (step === 2) sub.textContent = "Paso 2 de 3 · Selfie obligatoria moviendo la cabeza";
+      if (step === 3) sub.textContent = "Paso 3 de 3 · Arregla tu perfil antes de entrar";
+      if (step !== 2) fwStopCamera();
+    }
+
+    function fwGoStep2() {
+      const name = (document.getElementById("fwName").value || "").trim();
+      const age = parseInt(document.getElementById("fwAge").value || "0", 10);
+      const city = (document.getElementById("fwCity").value || "").trim();
+      const err = document.getElementById("fwErr1");
+      if (name.length < 2) { err.textContent = "Escribe tu nombre real o artístico."; return; }
+      if (!age || age < 18 || age > 65) { err.textContent = "Debes ser mayor de 18 años."; return; }
+      if (city.length < 2) { err.textContent = "Indica tu ciudad y país."; return; }
+      err.textContent = "";
+      fwShowStep(2);
+    }
+
+    function fwUpdateHeadChips() {
+      document.getElementById("headLeftChip").classList.toggle("ok", fwState.headLeft);
+      document.getElementById("headRightChip").classList.toggle("ok", fwState.headRight);
+      document.getElementById("headCenterChip").classList.toggle("ok", fwState.headCenter);
+      const ready = fwState.headLeft && fwState.headRight && fwState.headCenter;
+      document.getElementById("fwCaptureBtn").disabled = !ready;
+    }
+
+    async function fwStartCamera() {
+      const v = document.getElementById("fwVideo");
+      const img = document.getElementById("fwPreview");
+      const hint = document.getElementById("fwHint");
+      const err = document.getElementById("fwErr2");
+      err.textContent = "";
+      fwState.headLeft = false; fwState.headRight = false; fwState.headCenter = false;
+      fwUpdateHeadChips();
+      try {
+        fwStopCamera();
+        fwState.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        v.srcObject = fwState.stream;
+        v.style.display = "block";
+        img.style.display = "none";
+        hint.style.display = "none";
+        // Detección guiada automática por secuencia si la cámara está activa
+        let tick = 0;
+        fwState.motionTimer = setInterval(() => {
+          tick += 1;
+          if (tick === 2) { fwState.headLeft = true; fwUpdateHeadChips(); }
+          if (tick === 4) { fwState.headRight = true; fwUpdateHeadChips(); }
+          if (tick === 6) { fwState.headCenter = true; fwUpdateHeadChips(); clearInterval(fwState.motionTimer); fwState.motionTimer = null; }
+        }, 700);
+      } catch (e) {
+        err.textContent = "No se pudo abrir la cámara (" + e.message + "). Usa 'Detectar movimiento' para probar en este dispositivo.";
+      }
+    }
+
+    function fwSimulateHeadCheck() {
+      fwState.headLeft = true;
+      fwState.headRight = true;
+      fwState.headCenter = true;
+      fwUpdateHeadChips();
+      document.getElementById("fwErr2").textContent = "";
+      showToast("Movimiento de cabeza verificado (izq, der, centro)");
+    }
+
+    function fwCaptureSelfie() {
+      const v = document.getElementById("fwVideo");
+      const img = document.getElementById("fwPreview");
+      const hint = document.getElementById("fwHint");
+      const err = document.getElementById("fwErr2");
+      if (!(fwState.headLeft && fwState.headRight && fwState.headCenter)) {
+        err.textContent = "Primero completa el movimiento de cabeza (izquierda, derecha y centro).";
+        return;
+      }
+      if (fwState.stream && v.videoWidth) {
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        fwState.selfieDataUrl = c.toDataURL("image/jpeg", 0.82);
+      } else {
+        const c = document.createElement("canvas");
+        c.width = 320; c.height = 400;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, 320, 400);
+        g.addColorStop(0, "#7c3aed"); g.addColorStop(1, "#ff3b7f");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 320, 400);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 24px system-ui"; ctx.textAlign = "center";
+        ctx.fillText("SELFIE 3D OK", 160, 200);
+        fwState.selfieDataUrl = c.toDataURL("image/jpeg", 0.82);
+      }
+      img.src = fwState.selfieDataUrl;
+      img.style.display = "block";
+      v.style.display = "none";
+      hint.style.display = "none";
+      fwStopCamera();
+      document.getElementById("fwNext3Btn").disabled = false;
+      showToast("Selfie verificada con movimiento");
+    }
+
+    function fwGoStep3() {
+      if (!fwState.selfieDataUrl) {
+        document.getElementById("fwErr2").textContent = "Debes tomar tu selfie moviendo la cabeza antes de continuar.";
+        return;
+      }
+      if (fwState.photos.length === 0) {
+        fwState.photos.push({ dataUrl: fwState.selfieDataUrl, bg: "", emoji: "" });
+      }
+      fwRenderPhotoPreview();
+      fwShowStep(3);
+    }
+
+    function fwHandlePhotos(e) {
+      Array.from(e.target.files || []).slice(0, 5).forEach(file => {
+        const r = new FileReader();
+        r.onload = ev => { fwState.photos.push({ dataUrl: ev.target.result, bg: "", emoji: "" }); fwRenderPhotoPreview(); };
+        r.readAsDataURL(file);
+      });
+    }
+    function fwRenderPhotoPreview() {
+      const el = document.getElementById("fwPhotoPreview");
+      if (!el) return;
+      el.innerHTML = fwState.photos.map((p, i) => `<div class="photo-item"><img src="${p.dataUrl}" alt="Foto ${i+1}" /><button type="button" class="photo-del" onclick="fwState.photos.splice(${i},1);fwRenderPhotoPreview();">×</button></div>`).join("");
+    }
+
+    function fwFinishOnboarding() {
+      const name = (document.getElementById("fwName").value || "").trim();
+      const age = parseInt(document.getElementById("fwAge").value || "23", 10) || 23;
+      const city = (document.getElementById("fwCity").value || "Colombia").trim();
+      const lang = (document.getElementById("fwLang").value || "ES").trim();
+      const ethnicity = document.getElementById("fwEthnicity").value;
+      const rate = parseInt(document.getElementById("fwRate").value || "15", 10) || 15;
+      const chatMode = document.getElementById("fwChatMode").value;
+      const bio = (document.getElementById("fwBio").value || "").trim();
+      const err = document.getElementById("fwErr3");
+      if (bio.length < 8) { err.textContent = "Escribe una breve descripción de tu perfil (mín. 8 caracteres)."; return; }
+      err.textContent = "";
+
+      fwState.completed = true;
+      document.getElementById("modAlias").value = name;
+      document.getElementById("modAge").value = age;
+      document.getElementById("modCity").value = city;
+      document.getElementById("modRate").value = rate;
+      document.getElementById("modChatMode").value = chatMode;
+      document.getElementById("modBio").value = bio;
+      uploadedModelPhotos = fwState.photos.length ? fwState.photos.slice() : [{ dataUrl: fwState.selfieDataUrl, bg: "", emoji: "" }];
+      renderModelPhotos();
+      saveModelProfile();
+
+      const dn = document.getElementById("profileDisplayName");
+      if (dn) dn.textContent = name;
+      const al = document.getElementById("profileAvatarLetter");
+      if (al && fwState.selfieDataUrl) {
+        al.innerHTML = `<img src="${fwState.selfieDataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      }
+
+      verifications.unshift({
+        id: "ver_" + Date.now(),
+        email: currentEmail,
+        alias: name,
+        status: "pending",
+        note: "Selfie 3D (izq/der/centro) + registro completo"
+      });
+      document.getElementById("verifyStatusBadge").textContent = "En revisión";
+      document.getElementById("verifyStatusBadge").className = "badge warn";
+
+      document.getElementById("bottomNav").style.display = "grid";
+      goNav("wallet");
+      showToast("Registro y selfie listos. Bienvenida a tu perfil");
+    }
+
+    const _origConfirmGenderAndEnter = confirmGenderAndEnter;
+    confirmGenderAndEnter = function() {
+      _origConfirmGenderAndEnter();
+      if (currentRole === "female" && !fwState.completed) {
+        openFemaleOnboarding();
+      }
+    };
+
+    const _origGoNav = goNav;
+    goNav = function(view) {
+      if (currentRole === "female" && !fwState.completed) {
+        openFemaleOnboarding();
+        return;
+      }
+      _origGoNav(view);
+    };
+
+    const _origBuscarPareja = buscarPareja;
+    buscarPareja = async function() {
+      if (currentRole === "female" && !fwState.completed) {
+        openFemaleOnboarding();
+        return;
+      }
+      return _origBuscarPareja();
+    };
 
     renderCopRechargeGrid();
     ensureModelFxSelector();
