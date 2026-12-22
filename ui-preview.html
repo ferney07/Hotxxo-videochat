@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
   <title>Cat & Videochat — UI</title>
   <style>
     :root {
@@ -86,6 +87,16 @@
       padding: 10px 14px;
       border-radius: 14px;
     }
+    .lang-select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
     .badge {
       font-size: 12px;
       padding: 4px 10px;
@@ -100,11 +111,11 @@
       color: #86efac;
     }
 
-    /* Aleatorio */
+    /* Aleatorio + Video */
     .stage {
       position: relative;
       flex: 1;
-      min-height: 390px;
+      min-height: 440px;
       background: radial-gradient(circle at 50% 25%, #19152b, #06070a 70%);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -113,21 +124,121 @@
       align-items: center;
       justify-content: center;
     }
+    video.remote-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      background: #06070a;
+    }
+    .stage-status {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: var(--text);
+      background: rgba(11,13,18,0.72);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      text-align: center;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .pip {
       position: absolute;
       right: 12px;
-      bottom: 126px;
-      width: 98px;
-      height: 136px;
+      bottom: 186px;
+      width: 92px;
+      height: 126px;
       border-radius: 14px;
       background: var(--panel-2);
       border: 2px solid rgba(255,255,255,0.22);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      z-index: 2;
+      z-index: 3;
+    }
+    video.local-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    video.local-video.rear { transform: none; }
+
+    /* Chat traducido en vivo */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(11,13,18,0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 8px;
+      max-width: calc(100% - 110px);
+    }
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 102px;
+      overflow-y: auto;
+    }
+    .msg-item {
+      font-size: 12px;
+      line-height: 1.3;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(28,34,51,0.88);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .msg-item.me {
+      background: rgba(124,92,255,0.28);
+      align-self: flex-end;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .msg-toggle {
+      background: none;
+      border: 0;
+      color: #fde047;
+      font-size: 10px;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    .chat-send {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
     }
 
     /* Animación de regalos */
@@ -143,7 +254,7 @@
     }
     .toast-msg {
       position: absolute;
-      top: 14px;
+      top: 48px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(20,24,36,0.92);
@@ -155,12 +266,7 @@
       white-space: nowrap;
       z-index: 6;
     }
-    .cheers-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 56px;
-    }
+    .cheers-wrap { display: flex; align-items: center; gap: 6px; font-size: 56px; }
     .glass-l { animation: clinkLeft 1.1s ease-out forwards; }
     .glass-r { animation: clinkRight 1.1s ease-out forwards; }
     @keyframes clinkLeft {
@@ -175,10 +281,7 @@
       65% { transform: translate(6px, 0) rotate(6deg) scale(1); }
       100% { transform: translate(0, -28px) scale(0.95); opacity: 0; }
     }
-    .pop-gift {
-      font-size: 64px;
-      animation: popRise 1.3s ease-out forwards;
-    }
+    .pop-gift { font-size: 64px; animation: popRise 1.3s ease-out forwards; }
     @keyframes popRise {
       0% { transform: translateY(30px) scale(0.5); opacity: 0; }
       35% { transform: translateY(-10px) scale(1.22); opacity: 1; }
@@ -201,7 +304,7 @@
       100% { transform: scale(1.65) rotate(35deg); opacity: 0; }
     }
 
-    /* Favoritos en llamada */
+    /* Dock + Favoritos */
     .dock {
       position: absolute;
       left: 10px;
@@ -253,16 +356,11 @@
       align-items: center;
       justify-content: center;
     }
-    .controls {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      align-items: center;
-    }
+    .controls { display: flex; gap: 6px; justify-content: center; align-items: center; }
     .controls .btn { padding: 10px 10px; font-size: 12px; }
     .controls .btn.primary { flex: 1; }
 
-    /* Cajón deslizable completo */
+    /* Cajón deslizable */
     .sheet-backdrop {
       display: none;
       position: fixed;
@@ -284,18 +382,8 @@
       gap: 12px;
       overflow-y: auto;
     }
-    .sheet-handle {
-      width: 42px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.22);
-      margin: 0 auto;
-    }
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 0 auto; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .gift-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -314,26 +402,9 @@
     .gift-card .ico { font-size: 26px; }
 
     /* Catálogo */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .thumb {
-      height: 140px;
-      background: linear-gradient(160deg, #2b1d38, #141824);
-      display: flex;
-      align-items: flex-end;
-      padding: 8px;
-      font-size: 12px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; }
+    .thumb { height: 140px; background: linear-gradient(160deg, #2b1d38, #141824); display: flex; align-items: flex-end; padding: 8px; font-size: 12px; }
     .card-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
     .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
 
@@ -361,30 +432,8 @@
     }
     .nav button.active { color: var(--text); background: var(--panel-2); }
 
-    /* Modal / Verify */
-    .box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .oval {
-      width: 170px;
-      height: 220px;
-      margin: 0 auto;
-      border-radius: 50%;
-      border: 3px dashed var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .oval { width: 170px; height: 220px; margin: 0 auto; border-radius: 50%; border: 3px dashed var(--accent); display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -395,15 +444,15 @@
       <h2 style="margin:0;">Cat & Videochat</h2>
       <p style="margin:0;color:var(--muted);font-size:13px;">Acceso rápido por correo.</p>
       <div class="tabs-auth">
-        <button class="tab-btn active" onclick="setAuthMode(this)">Iniciar sesión</button>
-        <button class="tab-btn" onclick="setAuthMode(this)">Registrarse</button>
+        <button type="button" class="tab-btn active" onclick="setAuthMode(this)">Iniciar sesión</button>
+        <button type="button" class="tab-btn" onclick="setAuthMode(this)">Registrarse</button>
       </div>
       <input type="email" placeholder="Correo electrónico" />
       <select id="genderSelect">
         <option value="male">Hombre (Espectador)</option>
         <option value="female">Mujer (Solicitar acceso)</option>
       </select>
-      <button class="btn primary" onclick="enterApp()">Continuar</button>
+      <button type="button" class="btn primary" onclick="enterApp()">Continuar</button>
     </div>
   </section>
 
@@ -412,28 +461,44 @@
     <div class="topbar">
       <span><strong>Ruleta 1-a-1</strong> · En vivo</span>
       <div style="display:flex;align-items:center;gap:6px;">
+        <select id="myLangSelect" class="lang-select" aria-label="Idioma de traducción" onchange="onLangChange()">
+          <option value="es">ES</option>
+          <option value="en">EN</option>
+          <option value="pt">PT</option>
+          <option value="fr">FR</option>
+        </select>
         <button id="sfxBtn" type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleSfx()">🔊</button>
         <span id="balanceBadge" class="badge">🪙 120 Oro</span>
       </div>
     </div>
     <div class="stage">
-      <span id="stageStatus" style="color:var(--muted);">Conectando en sala privada...</span>
-      <div class="pip">Tu cámara (PiP)</div>
+      <video id="videoRemoto" class="remote-video" autoplay playsinline></video>
+      <span id="estado" class="stage-status">Listo para iniciar cámara y conexión.</span>
+      <div class="pip">
+        <video id="videoLocal" class="local-video" autoplay muted playsinline></video>
+      </div>
       <div id="fxLayer" class="fx-layer"></div>
 
       <div class="dock">
+        <div class="chat-box">
+          <div id="chatMessages" class="chat-messages"></div>
+          <form class="chat-form" onsubmit="sendChatMessage(event)">
+            <input id="chatInput" class="chat-input" type="text" maxlength="240" placeholder="Escribe (se traduce auto)..." autocomplete="off" />
+            <button type="submit" class="btn primary chat-send">Enviar</button>
+          </form>
+        </div>
         <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
         <div class="controls">
-          <button class="btn primary">Siguiente</button>
-          <button class="btn">Mic: ON</button>
-          <button class="btn">Cámara</button>
+          <button id="btnSiguiente" type="button" class="btn primary" disabled onclick="buscarPareja()">Buscar / Siguiente</button>
+          <button id="btnMicro" type="button" class="btn" onclick="toggleMic()">Mic: ON</button>
+          <button id="btnCamara" type="button" class="btn" onclick="switchCamera()">Cámara</button>
           <button type="button" class="btn gift-btn" aria-label="Abrir favoritos de regalos" onclick="toggleFavBar()">🎁</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CAJÓN DESLIZABLE DE TODOS LOS REGALOS -->
+  <!-- CAJÓN DESLIZABLE -->
   <div id="giftSheetBackdrop" class="sheet-backdrop" onclick="onBackdropClick(event)">
     <div class="sheet" role="dialog" aria-label="Todos los regalos">
       <div class="sheet-handle"></div>
@@ -473,8 +538,8 @@
     <div id="detailBox" class="box" style="display:none;">
       <strong id="detailTitle"></strong>
       <div style="display:flex;gap:8px;">
-        <button class="btn primary" style="flex:1;" onclick="goNav('random')">Llamar</button>
-        <button class="btn" style="flex:1;" onclick="goNav('messages')">Mensaje</button>
+        <button type="button" class="btn primary" style="flex:1;" onclick="goNav('random')">Llamar</button>
+        <button type="button" class="btn" style="flex:1;" onclick="goNav('messages')">Mensaje</button>
       </div>
     </div>
   </section>
@@ -488,7 +553,7 @@
     <div class="box">
       <strong>Verificación en vivo</strong>
       <div class="oval">Cámara frontal + reto de rostro</div>
-      <button class="btn primary">Capturar selfie en vivo</button>
+      <button type="button" class="btn primary">Capturar selfie en vivo</button>
     </div>
   </section>
 
@@ -502,20 +567,480 @@
       <strong>Recargas y propinas</strong>
       <p style="margin:0;color:var(--muted);font-size:13px;">El cobro por minuto y regalos se validarán en servidor.</p>
       <div style="display:flex;gap:8px;">
-        <button class="btn primary" style="flex:1;">+ Recargar Oro</button>
-        <button class="btn" style="flex:1;">Historial</button>
+        <button type="button" class="btn primary" style="flex:1;">+ Recargar Oro</button>
+        <button type="button" class="btn" style="flex:1;">Historial</button>
       </div>
     </div>
   </section>
 
   <nav id="bottomNav" class="nav" style="display:none;">
-    <button class="active" data-view="random" onclick="goNav('random')">Aleatorio</button>
-    <button data-view="catalog" onclick="goNav('catalog')">Catálogo</button>
-    <button data-view="messages" onclick="goNav('messages')">Mensajes</button>
-    <button data-view="wallet" onclick="goNav('wallet')">Billetera</button>
+    <button type="button" class="active" data-view="random" onclick="goNav('random')">Aleatorio</button>
+    <button type="button" data-view="catalog" onclick="goNav('catalog')">Catálogo</button>
+    <button type="button" data-view="messages" onclick="goNav('messages')">Mensajes</button>
+    <button type="button" data-view="wallet" onclick="goNav('wallet')">Billetera</button>
   </nav>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBho-ZhkmyO44A8CF2HygvRFiYvLu3D7Ro",
+      authDomain: "hotxxo--videochat.firebaseapp.com",
+      databaseURL: "https://hotxxo--videochat-default-rtdb.firebaseio.com",
+      projectId: "hotxxo--videochat",
+      storageBucket: "hotxxo--videochat.firebasestorage.app",
+      messagingSenderId: "152822337853",
+      appId: "1:152822337853:web:1ea0b2c9dff223ff6d3554",
+      measurementId: "G-D8Z6ZJNSED"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
+    const videoLocal = document.getElementById("videoLocal");
+    const videoRemoto = document.getElementById("videoRemoto");
+    const estadoEl = document.getElementById("estado");
+    const btnSiguiente = document.getElementById("btnSiguiente");
+    const btnMicro = document.getElementById("btnMicro");
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatInputEl = document.getElementById("chatInput");
+    const myLangSelect = document.getElementById("myLangSelect");
+
+    let localStream = null;
+    let pc = null;
+    let pendingCandidates = [];
+    const myId = "user_" + Math.random().toString(36).substring(2, 9);
+
+    let facingModeActual = "user";
+    let microActivo = true;
+    let activeSalaRef = null;
+    let activeGiftsRef = null;
+    let activeMessagesRef = null;
+    let roomStartTime = 0;
+
+    const translationCache = new Map();
+    const roomMsgStore = new Map();
+    let lastSendTs = 0;
+
+    function setEstado(msg) {
+      estadoEl.textContent = msg;
+    }
+
+    async function agregarCandidatoSeguro(cand) {
+      if (!cand || !pc) return;
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(cand));
+        } catch (e) {
+          console.warn("Error ICE:", e);
+        }
+      } else {
+        pendingCandidates.push(cand);
+      }
+    }
+
+    async function vaciarColaCandidatos() {
+      while (pendingCandidates.length > 0 && pc && pc.remoteDescription) {
+        const cand = pendingCandidates.shift();
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(cand));
+        } catch (e) {
+          console.warn("Error vaciando ICE:", e);
+        }
+      }
+    }
+
+    function limpiarListenersSala() {
+      if (activeSalaRef) {
+        activeSalaRef.child("answer").off();
+        activeSalaRef.child("creatorCandidates").off();
+        activeSalaRef.child("peerCandidates").off();
+      }
+      if (activeGiftsRef) activeGiftsRef.off();
+      if (activeMessagesRef) activeMessagesRef.off();
+    }
+
+    function limpiarConexion() {
+      limpiarListenersSala();
+      pendingCandidates = [];
+      roomMsgStore.clear();
+      chatMessagesEl.innerHTML = "";
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      videoRemoto.srcObject = null;
+    }
+
+    function isEmojiOnly(text) {
+      const cleaned = text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "");
+      return cleaned.length === 0;
+    }
+
+    async function translateAuto(text, sourceLang, targetLang) {
+      const clean = (text || "").trim();
+      if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) {
+        return clean;
+      }
+      const key = `${sourceLang || "auto"}->${targetLang}:${clean}`;
+      if (translationCache.has(key)) return translationCache.get(key);
+
+      // 1. Intenta endpoint propio en Vercel si existe (/api/translate)
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean, sourceLang, targetLang })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.translatedText) {
+            translationCache.set(key, data.translatedText);
+            return data.translatedText;
+          }
+        }
+      } catch (_) {}
+
+      // 2. Fallback rápido para prototipo sin backend
+      try {
+        const pair = `${sourceLang && sourceLang !== targetLang ? sourceLang : "autodetect"}|${targetLang}`;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(pair)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const out = data?.responseData?.translatedText;
+          if (out && !/MYMEMORY WARNING/i.test(out)) {
+            translationCache.set(key, out);
+            return out;
+          }
+        }
+      } catch (_) {}
+
+      return clean;
+    }
+
+    function renderChatMessage(msgKey, payload, displayText, showOriginal) {
+      const isMe = payload.senderId === myId;
+      let item = chatMessagesEl.querySelector(`[data-msg-key="${msgKey}"]`);
+      if (!item) {
+        item = document.createElement("div");
+        item.className = "msg-item" + (isMe ? " me" : "");
+        item.dataset.msgKey = msgKey;
+        chatMessagesEl.appendChild(item);
+      }
+      const langLabel = (payload.lang || "auto").toUpperCase();
+      const wasTranslated = !isMe && displayText !== payload.text;
+      const bodyText = showOriginal ? payload.text : displayText;
+
+      item.innerHTML = "";
+      const textNode = document.createElement("div");
+      textNode.textContent = bodyText;
+      item.appendChild(textNode);
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const tag = document.createElement("span");
+      tag.textContent = isMe ? `Tú · ${langLabel}` : `${langLabel}${wasTranslated ? " · Auto" : ""}`;
+      meta.appendChild(tag);
+
+      if (wasTranslated) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "msg-toggle";
+        btn.textContent = showOriginal ? "Ver traducido" : "Original";
+        btn.onclick = () => {
+          const entry = roomMsgStore.get(msgKey);
+          if (!entry) return;
+          entry.showOriginal = !entry.showOriginal;
+          renderChatMessage(msgKey, entry.payload, entry.translated, entry.showOriginal);
+        };
+        meta.appendChild(btn);
+      }
+      item.appendChild(meta);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const text = chatInputEl.value.trim();
+      if (!text) return;
+      const now = Date.now();
+      if (now - lastSendTs < 600) return;
+      lastSendTs = now;
+
+      const payload = {
+        text,
+        lang: myLangSelect.value || "es",
+        senderId: myId,
+        ts: now
+      };
+      chatInputEl.value = "";
+
+      const localKey = "local_" + now + "_" + Math.random().toString(36).slice(2, 6);
+      roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false });
+      renderChatMessage(localKey, payload, text, false);
+
+      if (activeMessagesRef) {
+        await activeMessagesRef.push(payload);
+      }
+    }
+
+    function escucharMensajesSala(salaRef) {
+      if (activeMessagesRef) activeMessagesRef.off();
+      activeMessagesRef = salaRef.child("messages");
+      activeMessagesRef.on("child_added", async (snap) => {
+        const val = snap.val();
+        if (!val || !val.text || val.senderId === myId) return;
+        if (val.ts && val.ts < roomStartTime - 3000) return;
+
+        const key = snap.key;
+        const targetLang = myLangSelect.value || "es";
+        roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false });
+        renderChatMessage(key, val, val.text, false);
+
+        const translated = await translateAuto(val.text, val.lang, targetLang);
+        const current = roomMsgStore.get(key);
+        if (current) {
+          current.translated = translated;
+          renderChatMessage(key, val, translated, current.showOriginal);
+        }
+      });
+    }
+
+    async function onLangChange() {
+      const targetLang = myLangSelect.value || "es";
+      for (const [key, entry] of roomMsgStore.entries()) {
+        if (entry.payload.senderId === myId) continue;
+        const translated = await translateAuto(entry.payload.text, entry.payload.lang, targetLang);
+        entry.translated = translated;
+        renderChatMessage(key, entry.payload, translated, entry.showOriginal);
+      }
+    }
+
+    function escucharRegalosSala(salaRef) {
+      if (activeGiftsRef) activeGiftsRef.off();
+      activeGiftsRef = salaRef.child("gifts");
+      activeGiftsRef.on("child_added", (snap) => {
+        const val = snap.val();
+        if (!val || !val.giftId || val.senderId === myId) return;
+        if (val.ts && val.ts < roomStartTime - 2000) return;
+        const g = GIFTS.find(x => x.id === val.giftId);
+        if (g) {
+          showToast(`Recibiste ${g.name}`);
+          playGiftFx(g);
+        }
+      });
+    }
+
+    async function iniciarCamara() {
+      setEstado("Solicitando permiso de cámara y micrófono...");
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Este navegador no soporta acceso a cámara en este contexto.");
+        }
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+        }
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingModeActual },
+          audio: true
+        });
+        videoLocal.srcObject = localStream;
+        videoLocal.classList.toggle("rear", facingModeActual !== "user");
+        localStream.getAudioTracks().forEach(t => { t.enabled = microActivo; });
+        await videoLocal.play().catch(() => {});
+        btnSiguiente.disabled = false;
+        setEstado("Cámara activa. Toca Buscar / Siguiente para probar.");
+      } catch (err) {
+        setEstado("Error al acceder a cámara/micrófono: " + (err.name || "") + " - " + err.message);
+      }
+    }
+
+    function toggleMic() {
+      if (!localStream) return;
+      const audioTracks = localStream.getAudioTracks();
+      if (!audioTracks.length) return;
+      microActivo = !microActivo;
+      audioTracks.forEach(track => { track.enabled = microActivo; });
+      btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF";
+    }
+
+    async function switchCamera() {
+      if (!localStream) {
+        await iniciarCamara();
+        return;
+      }
+      const tracksPrevios = localStream.getVideoTracks();
+      const trackAnterior = tracksPrevios[0] || null;
+      const idActual = trackAnterior?.getSettings?.().deviceId || null;
+      const modoRespaldo = facingModeActual;
+
+      try {
+        setEstado("Cambiando lente...");
+        const dispositivos = await navigator.mediaDevices.enumerateDevices();
+        const camarasDisponibles = dispositivos.filter(d => d.kind === "videoinput");
+
+        tracksPrevios.forEach(t => t.stop());
+        await new Promise(r => setTimeout(r, 650));
+
+        let nuevoStream = null;
+        const siguienteModo = facingModeActual === "user" ? "environment" : "user";
+
+        try {
+          nuevoStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: siguienteModo },
+            audio: false
+          });
+          facingModeActual = siguienteModo;
+        } catch (_) {
+          nuevoStream = null;
+        }
+
+        if (!nuevoStream && camarasDisponibles.length > 1) {
+          const candidatas = camarasDisponibles.filter(d => d.deviceId && d.deviceId !== idActual);
+          const principal = candidatas.find(d =>
+            siguienteModo === "environment"
+              ? /back|rear|trasera|0/i.test(d.label)
+              : /front|user|frontal|1/i.test(d.label)
+          );
+          const elegida = principal || candidatas[0] || camarasDisponibles[0];
+          nuevoStream = await navigator.mediaDevices.getUserMedia({
+            video: { deviceId: { exact: elegida.deviceId } },
+            audio: false
+          });
+          facingModeActual = siguienteModo;
+        }
+
+        const nuevoVideoTrack = nuevoStream?.getVideoTracks()?.[0];
+        if (!nuevoVideoTrack) throw new Error("Sin track de video");
+
+        const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null;
+        if (sender) {
+          await sender.replaceTrack(nuevoVideoTrack);
+        }
+
+        tracksPrevios.forEach(t => localStream.removeTrack(t));
+        localStream.addTrack(nuevoVideoTrack);
+        videoLocal.srcObject = localStream;
+        videoLocal.classList.toggle("rear", facingModeActual !== "user");
+        await videoLocal.play().catch(() => {});
+        setEstado(pc ? "¡Conectado en videollamada!" : "Cámara cambiada.");
+      } catch (err) {
+        console.error("Error al cambiar cámara:", err);
+        try {
+          await new Promise(r => setTimeout(r, 400));
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo },
+            audio: false
+          });
+          const fallbackTrack = fallbackStream.getVideoTracks()[0];
+          if (fallbackTrack) {
+            const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null;
+            if (sender) await sender.replaceTrack(fallbackTrack);
+            localStream.getVideoTracks().forEach(t => localStream.removeTrack(t));
+            localStream.addTrack(fallbackTrack);
+            videoLocal.srcObject = localStream;
+            videoLocal.classList.toggle("rear", facingModeActual !== "user");
+            await videoLocal.play().catch(() => {});
+          }
+          setEstado("Este navegador bloqueó el otro lente; se mantuvo la cámara actual.");
+        } catch (_) {
+          setEstado("No se pudo reactivar la cámara.");
+        }
+      }
+    }
+
+    async function buscarPareja() {
+      if (!localStream) {
+        await iniciarCamara();
+        if (!localStream) return;
+      }
+      limpiarConexion();
+      roomStartTime = Date.now();
+      setEstado("Buscando conexión en Firebase...");
+
+      const salaRef = db.ref("sala_prueba");
+      activeSalaRef = salaRef;
+      escucharRegalosSala(salaRef);
+      escucharMensajesSala(salaRef);
+
+      const snap = await salaRef.once("value");
+      const data = snap.val();
+
+      pc = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      pc.onconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.connectionState === "connected") {
+          setEstado("¡Conectado en videollamada!");
+        } else if (pc.connectionState === "failed") {
+          setEstado("La conexión directa falló entre ambas redes. Prueba en la misma Wi-Fi o agrega un servidor TURN.");
+        }
+      };
+
+      pc.ontrack = (event) => {
+        if (event.streams && event.streams[0]) {
+          videoRemoto.srcObject = event.streams[0];
+          videoRemoto.play().catch(() => {});
+          setEstado("¡Conectado en videollamada!");
+        }
+      };
+
+      if (data && data.offer && data.creator !== myId && !data.answer) {
+        pc.onicecandidate = (e) => {
+          if (e.candidate) {
+            salaRef.child("peerCandidates").push(e.candidate.toJSON());
+          }
+        };
+
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        await vaciarColaCandidatos();
+
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId });
+
+        salaRef.child("creatorCandidates").on("child_added", async (childSnap) => {
+          await agregarCandidatoSeguro(childSnap.val());
+        });
+      } else {
+        await salaRef.set({ creator: myId, createdAt: Date.now() });
+
+        pc.onicecandidate = (e) => {
+          if (e.candidate) {
+            salaRef.child("creatorCandidates").push(e.candidate.toJSON());
+          }
+        };
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await salaRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
+
+        salaRef.child("answer").on("value", async (ansSnap) => {
+          const ans = ansSnap.val();
+          if (ans && pc && !pc.currentRemoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(ans));
+            await vaciarColaCandidatos();
+          }
+        });
+
+        salaRef.child("peerCandidates").on("child_added", async (childSnap) => {
+          await agregarCandidatoSeguro(childSnap.val());
+        });
+
+        setEstado("Esperando a otro usuario en la sala de prueba...");
+      }
+    }
+
+    /* Regalos, favoritos y audio */
     const GIFTS = [
       { id: 'rose', name: 'Rosa', icon: '🌹', cost: 10, fx: 'rose', lockedFirst: true },
       { id: 'cheers', name: 'Brindis', icon: '🥂', cost: 35, fx: 'cheers' },
@@ -553,9 +1078,12 @@
     }
 
     function enterApp() {
-      const gender = document.getElementById('genderSelect').value;
-      document.getElementById('bottomNav').style.display = 'grid';
+      const genderEl = document.getElementById('genderSelect');
+      const nav = document.getElementById('bottomNav');
+      const gender = genderEl ? genderEl.value : 'male';
+      if (nav) nav.style.display = 'grid';
       goNav(gender === 'female' ? 'messages' : 'random');
+      if (gender !== 'female') iniciarCamara();
     }
 
     function goNav(view) {
@@ -628,7 +1156,7 @@
       });
     }
 
-        function selectFromSheet(giftId) {
+    function selectFromSheet(giftId) {
       if (giftId !== 'rose') {
         const base = ['rose', ...favIds.filter(id => id !== 'rose')];
         const filtered = base.filter(id => id !== giftId);
@@ -759,12 +1287,14 @@
       gold -= g.cost;
       document.getElementById('balanceBadge').textContent = `🪙 ${gold} Oro`;
       document.getElementById('walletBadge').textContent = `🪙 ${gold} Oro`;
-      document.getElementById('stageStatus').textContent = `Enviaste ${g.name} (${g.cost} Oro)`;
+      setEstado(`Enviaste ${g.name} (${g.cost} Oro)`);
       playGiftFx(g);
+      if (activeGiftsRef) {
+        activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
+      }
     }
 
     renderFavBar();
   </script>
 </body>
 </html>
-
