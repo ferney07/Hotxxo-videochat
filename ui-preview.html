@@ -427,6 +427,9 @@
       flex-direction: column;
       gap: 12px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
     .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 0 auto; }
     .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1054,6 +1057,25 @@
       border-radius: 10px;
     }
 
+
+    /* v13: Scroll & swipe-dismiss fixes for Profile and Checkout sheets */
+    #profileSheetBackdrop .sheet,
+    #checkoutSheetBackdrop .sheet {
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    #profileSheetBackdrop .profile-hero {
+      height: 150px;
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      touch-action: none;
+      cursor: grab;
+      padding: 6px 0;
+    }
+
   </style>
 </head>
 <body>
@@ -1093,7 +1115,7 @@
         <div style="flex:1;">
           <div class="row-between">
             <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
-            <span class="badge ok">Prototipo v12</span>
+            <span class="badge ok">Prototipo v13</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
         </div>
@@ -3161,6 +3183,51 @@
         el.textContent = `Estimado base: CO$${copVal.toLocaleString("es-CO")}${convTxt} · Mínimo 1,200 Oro ($12 USD)`;
       }
     };
+
+
+    function attachSheetSwipeDismiss(backdropId) {
+      const backdrop = document.getElementById(backdropId);
+      if (!backdrop || backdrop.dataset.swipeBound) return;
+      backdrop.dataset.swipeBound = "1";
+      const sheet = backdrop.querySelector(".sheet");
+      const handle = backdrop.querySelector(".sheet-handle");
+      if (!sheet || !handle) return;
+      let startY = 0, currentY = 0, dragging = false;
+      handle.addEventListener("touchstart", (e) => {
+        startY = e.touches[0].clientY;
+        currentY = startY;
+        dragging = true;
+        sheet.style.transition = "none";
+      }, { passive: true });
+      handle.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        currentY = e.touches[0].clientY;
+        const dy = Math.max(0, currentY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        const dy = Math.max(0, currentY - startY);
+        sheet.style.transition = "transform 0.2s ease";
+        if (dy > 90) {
+          sheet.style.transform = "translateY(100%)";
+          setTimeout(() => {
+            backdrop.classList.remove("open");
+            sheet.style.transform = "";
+            sheet.style.transition = "";
+          }, 180);
+        } else {
+          sheet.style.transform = "";
+        }
+      };
+      handle.addEventListener("touchend", endDrag, { passive: true });
+      handle.addEventListener("touchcancel", endDrag, { passive: true });
+    }
+    attachSheetSwipeDismiss("profileSheetBackdrop");
+    attachSheetSwipeDismiss("checkoutSheetBackdrop");
+    attachSheetSwipeDismiss("giftSheetBackdrop");
+    attachSheetSwipeDismiss("dmSheetBackdrop");
 
     renderCopRechargeGrid();
     ensureModelFxSelector();
