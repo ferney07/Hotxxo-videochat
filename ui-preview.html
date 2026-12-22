@@ -679,6 +679,80 @@
       white-space: nowrap;
     }
 
+
+    .nav.icon-only {
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .nav.icon-only button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border-radius: 14px;
+    }
+    .nav svg { width: 22px; height: 22px; display: block; }
+    .globe-launcher {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: rgba(11,13,18,0.68);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 24px;
+      padding: 18px 22px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .globe-launcher:active { transform: scale(0.96); }
+    .globe-launcher.hidden { display: none; }
+    .globe-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .globe-orbit {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(250,204,21,0.72);
+      border-top-color: var(--accent);
+      animation: orbitSpin 5.5s linear infinite;
+    }
+    .globe-orbit::after {
+      content: "➤";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(90deg);
+      font-size: 14px;
+      color: #fde047;
+    }
+    .globe-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #60a5fa, #2563eb 52%, #0f172a 100%);
+      box-shadow: inset -12px -10px 20px rgba(0,0,0,0.55), 0 0 24px rgba(59,130,246,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      animation: globeFloat 3s ease-in-out infinite;
+    }
+    .globe-launcher.searching .globe-orbit { animation-duration: 1.1s; border-color: var(--accent); }
+    .globe-launcher.searching .globe-core { transform: scale(1.06); }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes globeFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .globe-label { font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: 0.2px; }
+
     /* Bottom nav */
     .nav {
       position: fixed;
@@ -711,7 +785,7 @@
     <div class="auth-box">
       <div class="row-between">
         <h2 style="margin:0;">Cat & Videochat</h2>
-        <span class="badge ok">Prototipo v6</span>
+        <span class="badge ok">Prototipo v7</span>
       </div>
       <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
       <div class="tabs-auth">
@@ -783,6 +857,13 @@
         <video id="localVideo" class="local-video" autoplay muted playsinline></video>
       </div>
       <div id="fxLayer" class="fx-layer"></div>
+      <button id="globeLauncher" type="button" class="globe-launcher" onclick="buscarPareja()" aria-label="Buscar en zona aleatoria">
+        <div class="globe-stage">
+          <div class="globe-orbit"></div>
+          <div class="globe-core">🌍</div>
+        </div>
+        <span id="globeLabel" class="globe-label">Toca la Tierra para buscar</span>
+      </button>
 
       <div class="dock">
         <button id="chatReopenBtn" type="button" class="chat-reopen-btn" onclick="setChatHidden(false)">💬 Chat</button>
@@ -814,7 +895,7 @@
     <div id="countryChips" class="chip-row"></div>
     <div id="countryLockBanner" class="vip-lock-banner" style="display:none;">
       <span id="countryLockText">Filtro por país bloqueado: requiere VIP semanal (7 días) o 2,000 Oro gastados.</span>
-      <button type="button" class="btn primary" style="padding:5px 9px;font-size:11px;white-space:nowrap;" onclick="goNav('wallet')">Ver VIP</button>
+      <button type="button" class="btn primary" style="padding:5px 9px;font-size:11px;white-space:nowrap;" onclick="goNav('vip')">Ver VIP</button>
     </div>
     <div id="catalogGrid" class="grid"></div>
   </section>
@@ -914,7 +995,7 @@
   <!-- 5. BILLETERA -->
   <section id="view-wallet" class="screen">
     <div class="topbar">
-      <span><strong>Billetera</strong></span>
+      <span><strong>Monedero</strong></span>
       <span id="walletBadge" class="badge">🪙 120 Oro</span>
     </div>
     <div class="box">
@@ -1118,11 +1199,33 @@
     </div>
   </div>
 
-  <nav id="bottomNav" class="nav" style="display:none;">
-    <button type="button" class="active" data-view="random" onclick="goNav('random')">Zona azar</button>
-    <button type="button" data-view="catalog" id="navCatalogBtn" onclick="goNav('catalog')">Modelos</button>
-    <button type="button" data-view="messages" id="navMessagesBtn" onclick="goNav('messages')">Mensajes</button>
-    <button type="button" data-view="wallet" id="navLastBtn" onclick="goNav('wallet')">Billetera</button>
+  <nav id="bottomNav" class="nav icon-only" style="display:none;" aria-label="Navegación principal">
+    <button type="button" class="active" data-view="random" title="Azar" aria-label="Azar" onclick="goNav('random')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="7.5"/>
+        <path d="M12 4.5a11 11 0 0 0 0 15M12 4.5a11 11 0 0 1 0 15M4.8 12h14.4"/>
+        <path d="M3.5 16.5A10.5 10.5 0 0 0 19.5 19"/>
+        <path d="M17.5 19.8l2.3-.7-.7-2.3"/>
+      </svg>
+    </button>
+    <button type="button" data-view="catalog" id="navCatalogBtn" title="Directorio" aria-label="Directorio" onclick="goNav('catalog')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.6"/>
+        <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/>
+      </svg>
+    </button>
+    <button type="button" data-view="messages" id="navMessagesBtn" title="Mensajes" aria-label="Mensajes" onclick="goNav('messages')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7z"/>
+      </svg>
+    </button>
+    <button type="button" data-view="wallet" id="navLastBtn" title="Monedero" aria-label="Monedero" onclick="goNav('wallet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 7.5A2.5 2.5 0 0 1 7 5h10.5a2 2 0 0 1 2 2v1.5H6a1.5 1.5 0 0 0-1.5 1.5V7.5z"/>
+        <rect x="4" y="8.5" width="16.5" height="10.5" rx="2.5"/>
+        <circle cx="16.5" cy="13.8" r="1.2" fill="currentColor"/>
+      </svg>
+    </button>
   </nav>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1359,7 +1462,7 @@
       const rec = document.getElementById("userRechargeBox");
       const vipC = document.getElementById("userVipCardBox");
       const wd = document.getElementById("modelWithdrawBox");
-      if (rec) rec.style.display = isFemale ? "none" : "flex";
+      if (rec) rec.style.display = isFemale ? "none" : "block";
       if (vipC) vipC.style.display = isFemale ? "none" : "flex";
       if (wd) wd.style.display = isFemale ? "flex" : "none";
     }
@@ -1504,7 +1607,7 @@
         goNav("messages");
       } else {
         navCatalogBtn.textContent = "Modelos"; navMessagesBtn.textContent = "Mensajes";
-        navLastBtn.textContent = "VIP"; navLastBtn.dataset.view = "vip"; navLastBtn.onclick = () => goNav("vip");
+        navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
         document.getElementById("modelVerifyBox").style.display = "none";
         document.getElementById("modelProfileBox").style.display = "none";
         document.getElementById("verifyStatusBadge").textContent = "Verificado";
@@ -1830,7 +1933,8 @@
     async function agregarCandidatoSeguro(cand) { if (!cand || !pc) return; if (pc.remoteDescription?.type) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {} } else pendingCandidates.push(cand); }
     async function vaciarColaCandidatos() { while (pendingCandidates.length && pc?.remoteDescription) { const c = pendingCandidates.shift(); try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} } }
     function limpiarListenersSala() { if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); } if (activeGiftsRef) activeGiftsRef.off(); if (activeMessagesRef) activeMessagesRef.off(); }
-    function limpiarConexion() { stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
+    function setGlobeState(mode) { const g = document.getElementById("globeLauncher"); const l = document.getElementById("globeLabel"); if (!g || !l) return; if (mode === "hidden") { g.classList.add("hidden"); g.classList.remove("searching"); } else if (mode === "searching") { g.classList.remove("hidden"); g.classList.add("searching"); l.textContent = currentRole === "female" ? "Buscando usuario..." : "Buscando modelo..."; } else { g.classList.remove("hidden"); g.classList.remove("searching"); l.textContent = "Toca la Tierra para buscar"; } }
+    function limpiarConexion() { setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
     function isEmojiOnly(text) { return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "").length === 0; }
     async function translateAuto(text, sourceLang, targetLang) {
       const clean = (text || "").trim(); if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) return clean;
@@ -1913,14 +2017,14 @@
         try { await new Promise(r => setTimeout(r, 400)); const fb = await navigator.mediaDevices.getUserMedia({ video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo }, audio: false }); const ft = fb.getVideoTracks()[0]; if (ft) { const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(ft); localStream.getVideoTracks().forEach(t => localStream.removeTrack(t)); localStream.addTrack(ft); videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {}); } setEstado("Se mantuvo la cámara actual."); } catch (_) { setEstado("No se pudo reactivar la cámara."); }
       }
     }
-    async function buscarPareja() { isRandomCallMode = true;
+    async function buscarPareja() { isRandomCallMode = true; setGlobeState("searching");
       if (!localStream) { await iniciarCamara(); if (!localStream) return; }
       limpiarConexion(); roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
       const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef);
       const data = (await salaRef.once("value")).val();
       pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
-      pc.ontrack = e => { if (e.streams?.[0]) { videoRemoto.srcObject = e.streams[0]; videoRemoto.play().catch(() => {}); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } };
+      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
+      pc.ontrack = e => { if (e.streams?.[0]) { videoRemoto.srcObject = e.streams[0]; videoRemoto.play().catch(() => {}); setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } };
       if (data?.offer && data.creator !== myId && !data.answer) {
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await vaciarColaCandidatos();
@@ -1938,13 +2042,17 @@
 
     const GIFTS = [
       { id: "rose", name: "Rosa", icon: "🌹", cost: 10, fx: "rose" },
+      { id: "teddy", name: "Osito", icon: "🧸", cost: 20, fx: "teddy" },
+      { id: "heart", name: "Pasión", icon: "💋", cost: 25, fx: "heart" },
       { id: "cheers", name: "Brindis", icon: "🥂", cost: 35, fx: "cheers" },
+      { id: "fire", name: "Fuego", icon: "🔥", cost: 50, fx: "fire" },
+      { id: "star", name: "Estrella fugaz", icon: "🌠", cost: 75, fx: "star" },
       { id: "champagne", name: "Champaña", icon: "🍾", cost: 90, fx: "champagne" },
+      { id: "diamond", name: "Diamante", icon: "💎", cost: 150, fx: "diamond" },
       { id: "galaxy", name: "Galaxia", icon: "🌌", cost: 220, fx: "galaxy" },
-      { id: "diamond", name: "Diamante", icon: "💎", cost: 150, fx: "pop" },
-      { id: "crown", name: "Corona", icon: "👑", cost: 300, fx: "galaxy" },
-      { id: "heart", name: "Pasión", icon: "💋", cost: 25, fx: "pop" },
-      { id: "fire", name: "Fuego", icon: "🔥", cost: 50, fx: "pop" }
+      { id: "crown", name: "Corona", icon: "👑", cost: 300, fx: "crown" },
+      { id: "rocket", name: "Cohete", icon: "🚀", cost: 500, fx: "rocket" },
+      { id: "throne", name: "Trono real", icon: "🏰", cost: 1000, fx: "throne" }
     ];
     const STORAGE_KEY = "cat_fav_gifts_v1";
     let sfxEnabled = true, audioCtx = null, favIds = loadFavs();
@@ -1960,7 +2068,88 @@
     function closeGiftSheet() { document.getElementById("giftSheetBackdrop").classList.remove("open"); }
     function selectFromSheet(giftId) { if (giftId !== "rose") { const base = ["rose", ...favIds.filter(id => id !== "rose")].filter(id => id !== giftId); base[base.length - 1] = giftId; favIds = base.slice(0, 4); saveFavs(); } closeGiftSheet(); document.getElementById("favBar").classList.add("open"); renderFavBar(); sendGift(giftId); }
     function toggleSfx() { sfxEnabled = !sfxEnabled; document.getElementById("sfxBtn").textContent = sfxEnabled ? "🔊" : "🔇"; }
-    function playGiftSound(fx) { if (!sfxEnabled) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") audioCtx.resume(); const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = fx === "rose" ? "sine" : "triangle"; osc.frequency.setValueAtTime(fx === "cheers" ? 1760 : fx === "galaxy" ? 260 : 560, now); osc.frequency.exponentialRampToValueAtTime(fx === "galaxy" ? 520 : 960, now + 0.25); gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35); osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.36); }
+    function playNoiseBurst(duration, filterType, freqStart, freqEnd, gainPeak, delay = 0) {
+      const len = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = filterType;
+      const t0 = audioCtx.currentTime + delay;
+      filter.frequency.setValueAtTime(freqStart, t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + duration);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      src.connect(filter).connect(g).connect(audioCtx.destination);
+      src.start(t0);
+    }
+    function playTone(freqStart, freqEnd, duration, type = "sine", gainPeak = 0.12, delay = 0) {
+      const t0 = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), t0 + duration);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+    function playGiftSound(fx) {
+      if (!sfxEnabled) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (fx === "cheers") {
+        // Dos copas chocando (tintineo metálico doble)
+        playTone(2680, 2610, 0.28, "sine", 0.11, 0);
+        playTone(4120, 4050, 0.18, "triangle", 0.05, 0.01);
+        playTone(2920, 2850, 0.34, "sine", 0.11, 0.12);
+        playTone(4580, 4490, 0.22, "triangle", 0.05, 0.13);
+      } else if (fx === "teddy") {
+        // Confeti / pop suave + lluvia de papelitos
+        playTone(240, 620, 0.09, "sine", 0.14, 0);
+        playNoiseBurst(0.28, "bandpass", 2800, 1200, 0.12, 0.05);
+        [1200, 1550, 1950, 2300].forEach((f, idx) => playTone(f, f * 1.06, 0.08, "triangle", 0.04, 0.08 + idx * 0.045));
+      } else if (fx === "star") {
+        // Estrella fugaz (silbido ascendente + estela brillante)
+        playTone(520, 2600, 0.45, "sine", 0.09, 0);
+        playNoiseBurst(0.45, "highpass", 1800, 6500, 0.09, 0.04);
+        playTone(1760, 2349, 0.35, "triangle", 0.07, 0.24);
+      } else if (fx === "champagne") {
+        // Corcho + burbujeo de champaña
+        playTone(190, 880, 0.08, "triangle", 0.18, 0);
+        playNoiseBurst(0.55, "highpass", 2200, 5200, 0.11, 0.09);
+      } else if (fx === "diamond") {
+        // Destello cristalino
+        [1480, 2217, 2960, 3950].forEach((f, i) => playTone(f, f * 1.02, 0.25, "sine", 0.07, i * 0.055));
+      } else if (fx === "galaxy") {
+        // Barrido espacial profundo
+        playTone(130, 540, 0.95, "sine", 0.12, 0);
+        playNoiseBurst(0.85, "bandpass", 600, 2400, 0.08, 0.1);
+      } else if (fx === "crown" || fx === "throne") {
+        // Acorde real
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f, 0.55, "triangle", 0.09, i * 0.08));
+      } else if (fx === "rocket") {
+        // Despegue de cohete
+        playNoiseBurst(0.8, "lowpass", 520, 120, 0.22, 0);
+        playTone(110, 820, 0.75, "sawtooth", 0.08, 0.05);
+      } else if (fx === "fire") {
+        playNoiseBurst(0.35, "bandpass", 900, 2200, 0.13, 0);
+        playTone(320, 640, 0.22, "sawtooth", 0.06, 0);
+      } else {
+        // Rosa / corazón
+        playTone(440, 740, 0.22, "sine", 0.1, 0);
+        playTone(660, 990, 0.25, "triangle", 0.06, 0.08);
+      }
+    }
     function playGiftFx(gift) { const layer = document.getElementById("fxLayer"); layer.innerHTML = gift.fx === "cheers" ? `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>` : gift.fx === "galaxy" ? `<div class="galaxy-fx">🌌</div>` : `<div class="pop-gift">${gift.icon}</div>`; playGiftSound(gift.fx); setTimeout(() => { if (layer.firstChild) layer.innerHTML = ""; }, 2150); }
     function sendGift(giftId) {
       const g = GIFTS.find(x => x.id === giftId); if (!g) return;
