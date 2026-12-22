@@ -636,7 +636,7 @@
     <div class="auth-box">
       <div class="row-between">
         <h2 style="margin:0;">Cat & Videochat</h2>
-        <span class="badge ok">Prototipo v3</span>
+        <span class="badge ok">Prototipo v5</span>
       </div>
       <p class="muted" style="margin:0;">Inicia sesión o regístrate con tu correo electrónico obligatorio.</p>
       <div class="tabs-auth">
@@ -645,7 +645,15 @@
       </div>
       <div>
         <label class="label" for="authEmail">Correo electrónico *</label>
-        <input id="authEmail" type="email" placeholder="tu-correo@ejemplo.com" required autocomplete="email" />
+        <div style="display:flex;gap:6px;">
+          <input id="authEmail" type="email" placeholder="tu-correo@ejemplo.com" required autocomplete="email" oninput="onEmailInput()" />
+          <button id="sendCodeBtn" type="button" class="btn" style="white-space:nowrap;padding:8px 10px;font-size:11.5px;" onclick="sendEmailCode()">Verificar</button>
+        </div>
+        <div id="emailVerifyRow" style="display:none;margin-top:6px;gap:6px;align-items:center;">
+          <input id="emailCodeInput" type="text" maxlength="6" placeholder="Código de 6 dígitos" style="flex:1;padding:8px 10px;" />
+          <button type="button" class="btn ok" style="padding:8px 11px;font-size:11.5px;" onclick="confirmEmailCode()">Confirmar</button>
+        </div>
+        <div id="emailVerifyStatus" class="muted" style="margin-top:4px;font-size:11px;">Debes verificar tu correo real para recibir avisos y recibos de la app.</div>
       </div>
       <div>
         <label class="label" for="authPass">Contraseña (mín. 6 caracteres) *</label>
@@ -804,11 +812,10 @@
         <div id="modChatPriceWrap" style="display:none;">
           <label class="label" for="modChatPrice">Tarifa por mensaje respondido (Oro)</label>
           <select id="modChatPrice">
-            <option value="5">5 Oro</option>
-            <option value="10">10 Oro</option>
-            <option value="15">15 Oro</option>
-            <option value="20">20 Oro</option>
+            <option value="0.2">0.2 Oro</option>
+            <option value="0.3" selected>0.3 Oro</option>
           </select>
+          <div class="muted" style="font-size:10.5px;margin-top:3px;">Solo se cobran los primeros 10 mensajes respondidos; luego el chat pasa a ser gratis.</div>
         </div>
       </div>
       <div>
@@ -848,6 +855,10 @@
     <div class="box">
       <strong>Historial de movimientos</strong>
       <div id="ledgerList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+    <div class="box">
+      <strong>Avisos enviados al correo</strong>
+      <div id="emailOutboxList" class="muted">Sin avisos enviados todavía.</div>
     </div>
   </section>
 
@@ -1038,7 +1049,7 @@
       },
       {
         id: "mod_camila", name: "Camila", age: 25, city: "Medellín, Colombia", lang: "ES",
-        ethnicity: "Mestiza", rate: 20, chatMode: "paid", chatPrice: 10, status: "En línea", earnings: 410,
+        ethnicity: "Mestiza", rate: 20, chatMode: "paid", chatPrice: 0.3, status: "En línea", earnings: 410,
         bio: "Amante del café y las buenas charlas nocturnas. Respondo todos mis mensajes en vivo.",
         photos: [
           { bg: "linear-gradient(155deg,#1d3557,#141824)", emoji: "💎" },
@@ -1047,7 +1058,7 @@
       },
       {
         id: "mod_sofia", name: "Sofía", age: 22, city: "Bogotá, Colombia", lang: "ES / PT",
-        ethnicity: "Blanca", rate: 18, chatMode: "paid", chatPrice: 5, status: "En línea", earnings: 180,
+        ethnicity: "Blanca", rate: 18, chatMode: "paid", chatPrice: 0.2, status: "En línea", earnings: 180,
         bio: "Siempre sonriendo y lista para una buena llamada. Si te gustan los juegos y el anime, mejor.",
         photos: [
           { bg: "linear-gradient(155deg,#4a1e3a,#111827)", emoji: "🦋" },
@@ -1082,16 +1093,87 @@
 
     function updateBalanceUI() {
       const val = currentRole === "female" ? modelEarnings : userGold;
-      const label = currentRole === "female" ? `💰 ${val} Oro` : `🪙 ${val} Oro`;
+      const label = currentRole === "female" ? `💰 ${formatGold(val)} Oro` : `🪙 ${formatGold(val)} Oro`;
       document.getElementById("balanceBadge").textContent = label;
       document.getElementById("walletBadge").textContent = label;
       document.getElementById("walletMainBalance").textContent = label;
-      document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${modelEarnings} Oro`;
-      document.getElementById("adminRevBadge").textContent = `App: ${platformRevenue} Oro`;
+      document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${formatGold(modelEarnings)} Oro`;
+      document.getElementById("adminRevBadge").textContent = `App: ${formatGold(platformRevenue)} Oro`;
+    }
+
+    function formatGold(n) {
+      const val = Number(n || 0);
+      return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.00$/, "");
+    }
+
+    let emailVerified = false;
+    let verifiedEmailValue = "";
+    let pendingEmailCode = "";
+    let emailAlertsOutbox = [];
+
+    function onEmailInput() {
+      const cur = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (emailVerified && cur !== verifiedEmailValue) {
+        emailVerified = false;
+        verifiedEmailValue = "";
+        document.getElementById("emailVerifyStatus").textContent = "Cambiaste el correo; vuelve a verificarlo.";
+        document.getElementById("emailVerifyStatus").style.color = "#fcd34d";
+      }
+    }
+
+    function sendEmailCode() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const errEl = document.getElementById("authError");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = "Escribe un correo electrónico válido antes de verificar.";
+        return;
+      }
+      errEl.textContent = "";
+      pendingEmailCode = String(Math.floor(100000 + Math.random() * 900000));
+      const row = document.getElementById("emailVerifyRow");
+      row.style.display = "flex";
+      const status = document.getElementById("emailVerifyStatus");
+      status.style.color = "#fde047";
+      status.textContent = `Código de prueba generado para ${email}: ${pendingEmailCode} (en producción se envía por correo real).`;
+      showToast("Código de verificación enviado");
+    }
+
+    function confirmEmailCode() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const code = document.getElementById("emailCodeInput").value.trim();
+      const errEl = document.getElementById("authError");
+      const status = document.getElementById("emailVerifyStatus");
+      if (!pendingEmailCode) {
+        errEl.textContent = "Primero toca Verificar para generar el código.";
+        return;
+      }
+      if (code !== pendingEmailCode) {
+        errEl.textContent = "El código no coincide. Intenta de nuevo.";
+        return;
+      }
+      emailVerified = true;
+      verifiedEmailValue = email;
+      errEl.textContent = "";
+      status.style.color = "#86efac";
+      status.textContent = `Correo verificado: ${email}`;
+      queueEmailAlert("Verificación de correo", `Tu correo ${email} fue verificado en Cat & Videochat.`);
+      showToast("Correo verificado");
+    }
+
+    function queueEmailAlert(subject, body) {
+      if (!emailVerified || !verifiedEmailValue) return;
+      emailAlertsOutbox.unshift({
+        to: verifiedEmailValue,
+        subject,
+        body,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (emailAlertsOutbox.length > 20) emailAlertsOutbox.pop();
     }
 
     function addLedger(desc, amount, kind) {
-      ledger.unshift({ ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), desc, amount, kind });
+      const rounded = Math.round(Number(amount) * 100) / 100;
+      ledger.unshift({ ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), desc, amount: rounded, kind });
       if (ledger.length > 30) ledger.pop();
       renderLedger();
     }
@@ -1101,10 +1183,16 @@
       if (!ledger.length) { list.innerHTML = `<div class="muted">Sin movimientos todavía. Envía un regalo o inicia una llamada.</div>`; return; }
       list.innerHTML = ledger.map(x => `
         <div class="list-item">
-          <div class="row-between"><strong>${x.desc}</strong><span style="color:${x.amount >= 0 ? '#86efac' : '#fca5a5'};font-weight:700;">${x.amount >= 0 ? '+' : ''}${x.amount} Oro</span></div>
+          <div class="row-between"><strong>${x.desc}</strong><span style="color:${x.amount >= 0 ? '#86efac' : '#fca5a5'};font-weight:700;">${x.amount >= 0 ? '+' : ''}${formatGold(x.amount)} Oro</span></div>
           <div class="muted">${x.ts} · ${x.kind}</div>
         </div>
       `).join("");
+      const mailList = document.getElementById("emailOutboxList");
+      if (mailList) {
+        mailList.innerHTML = emailAlertsOutbox.length
+          ? emailAlertsOutbox.map(m => `<div class="list-item"><strong>${m.subject}</strong><div class="muted">${m.to} · ${m.ts}</div><div>${m.body}</div></div>`).join("")
+          : "Sin avisos enviados todavía.";
+      }
     }
 
     function rechargeGold(amount) {
@@ -1119,6 +1207,7 @@
       const errEl = document.getElementById("authError");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Debes ingresar un correo electrónico válido."; return; }
       if (pass.length < 6) { errEl.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
+      if (!emailVerified || verifiedEmailValue !== email.toLowerCase()) { errEl.textContent = "Debes verificar tu correo electrónico antes de continuar."; return; }
       if (!accepted) { errEl.textContent = "Debes confirmar que eres mayor de 18 años y aceptar las reglas."; return; }
       errEl.textContent = "";
       currentEmail = email;
@@ -1197,7 +1286,7 @@
       document.getElementById("pfBio").textContent = p.bio;
       document.getElementById("pfSpecs").innerHTML = [
         { k: "Ciudad", v: p.city }, { k: "Idiomas", v: p.lang }, { k: "Etnia", v: p.ethnicity || "No especificada" },
-        { k: "Chat", v: currentRole === "female" ? "Puedes escribirle primero" : (p.chatMode === "free" ? "Gratis" : `${p.chatPrice} Oro por msg respondido`) }
+        { k: "Chat", v: currentRole === "female" ? "Puedes escribirle primero" : (p.chatMode === "free" ? "Gratis" : `${formatGold(p.chatPrice)} Oro por msg respondido`) }
       ].map(s => `<div class="spec-box"><span>${s.k}</span>${s.v}</div>`).join("");
       const strip = document.getElementById("pfThumbStrip");
       strip.innerHTML = p.photos.map((ph, idx) => `<div class="thumb-mini ${idx === 0 ? "active" : ""}" style="${ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`).join("");
@@ -1221,11 +1310,24 @@
     function giftFromProfile() { closeProfileSheet(); openGiftSheet(); }
     function openDmFromProfile() { if (!selectedProfile) return; closeProfileSheet(); openDmSheet(selectedProfile); }
 
+    const PAID_MSG_LIMIT = 10;
+    const paidMsgCounts = {};
+
+    function getPaidCount(threadId) {
+      return paidMsgCounts[threadId] || 0;
+    }
+
     function openDmSheet(target) {
       activeDmTarget = target; if (!dmThreads[target.id]) dmThreads[target.id] = [];
       document.getElementById("dmTitle").textContent = target.name;
       const isPaid = currentRole !== "female" && target.chatMode === "paid";
-      document.getElementById("dmPriceNote").textContent = isPaid ? `Chat de pago: se descuentan ${target.chatPrice} Oro solo cuando ${target.name} responde.` : (currentRole === "female" ? "Envía un saludo para llamar su atención." : "Chat gratis.");
+      const used = getPaidCount(target.id);
+      const remaining = Math.max(0, PAID_MSG_LIMIT - used);
+      document.getElementById("dmPriceNote").textContent = isPaid
+        ? (remaining > 0
+            ? `Chat de pago: ${formatGold(target.chatPrice)} Oro por respuesta (${remaining} de ${PAID_MSG_LIMIT} cobrables restantes; luego gratis).`
+            : `Límite de ${PAID_MSG_LIMIT} mensajes pagos alcanzado: este chat ya es gratis.`)
+        : (currentRole === "female" ? "Envía un saludo para llamar su atención." : "Chat gratis.");
       document.getElementById("dmSimReplyBtn").style.display = currentRole === "female" ? "none" : "block";
       renderDmThread(); document.getElementById("dmSheetBackdrop").classList.add("open");
     }
@@ -1241,15 +1343,22 @@
     }
     function simulateModelReply() {
       if (!activeDmTarget) return; const target = activeDmTarget; let note = "Gratis";
-      if (target.chatMode === "paid" && target.chatPrice > 0) {
-        if (userGold < target.chatPrice) { showToast("Saldo insuficiente"); return; }
-        userGold -= target.chatPrice;
-        const modelCut = Math.round(target.chatPrice * (1 - PLATFORM_FEE_RATE));
-        platformRevenue += (target.chatPrice - modelCut); target.earnings = (target.earnings || 0) + modelCut;
-        addLedger(`Msg respondido por ${target.name}`, -target.chatPrice, "Chat de pago"); updateBalanceUI();
-        note = `-${target.chatPrice} Oro (modelo +${modelCut})`;
+      const used = getPaidCount(target.id);
+      if (target.chatMode === "paid" && target.chatPrice > 0 && used < PAID_MSG_LIMIT) {
+        const price = target.chatPrice === 0.2 ? 0.2 : 0.3;
+        if (userGold < price) { showToast("Saldo insuficiente"); return; }
+        userGold = Math.round((userGold - price) * 100) / 100;
+        const modelCut = Math.round(price * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+        platformRevenue = Math.round((platformRevenue + (price - modelCut)) * 100) / 100; target.earnings = Math.round(((target.earnings || 0) + modelCut) * 100) / 100;
+        paidMsgCounts[target.id] = used + 1;
+        addLedger(`Msg ${used + 1}/${PAID_MSG_LIMIT} por ${target.name}`, -price, "Chat de pago"); updateBalanceUI();
+        note = `-${formatGold(price)} Oro (${used + 1}/${PAID_MSG_LIMIT} cobrado)`;
+      } else if (target.chatMode === "paid" && used >= PAID_MSG_LIMIT) {
+        note = "Gratis (límite de 10 msg pagos cumplido)";
       }
-      dmThreads[target.id].push({ from: "them", text: "¡Hola! Qué bueno saber de ti 😊 ¿Hacemos videollamada?", meta: note }); renderDmThread();
+      dmThreads[target.id].push({ from: "them", text: "¡Hola! Qué bueno saber de ti 😊 ¿Hacemos videollamada?", meta: note });
+      openDmSheet(target);
+      renderDmThread();
     }
     function renderInbox() {
       const list = document.getElementById("inboxList"); const entries = Object.keys(dmThreads);
@@ -1297,7 +1406,7 @@
       const rate = parseInt(document.getElementById("modRate").value, 10) || 15;
       const bio = document.getElementById("modBio").value.trim() || "Lista para conversar en vivo.";
       const chatMode = document.getElementById("modChatMode").value;
-      const chatPrice = chatMode === "paid" ? parseInt(document.getElementById("modChatPrice").value, 10) : 0;
+      const chatPrice = chatMode === "paid" ? (parseFloat(document.getElementById("modChatPrice").value) || 0.3) : 0;
       const photos = uploadedModelPhotos.length ? uploadedModelPhotos : [{ bg: "linear-gradient(155deg,#4f1d45,#1a1730)", emoji: "🌹" }];
       const existing = MODELS.find(m => m.id === "mod_me");
       if (existing) Object.assign(existing, { name: alias, age, ethnicity, city, rate, bio, chatMode, chatPrice, photos });
