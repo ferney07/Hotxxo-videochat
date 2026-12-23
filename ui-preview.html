@@ -1329,7 +1329,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
             <label class="label" for="fwRate">Tarifa video (Oro/min)</label>
-            <input id="fwRate" type="number" min="5" max="100" value="15" />
+            <input id="fwRate" type="number" min="25" max="500" value="25" />
           </div>
           <div>
             <label class="label" for="fwChatMode">Modo de chat</label>
@@ -1507,7 +1507,7 @@
         </div>
         <div>
           <label class="label" for="modRate">Tarifa video (Oro/min)</label>
-          <input id="modRate" type="number" min="5" max="100" value="15" />
+          <input id="modRate" type="number" min="25" max="500" value="25" />
         </div>
       </div>
       <div>
@@ -2565,7 +2565,7 @@
       const age = parseInt(document.getElementById("modAge").value, 10) || 22;
       const ethnicity = document.getElementById("modEthnicity").value;
       const city = document.getElementById("modCity").value.trim() || "Colombia";
-      const rate = parseInt(document.getElementById("modRate").value, 10) || 15;
+      const rate = Math.max(25, parseInt(document.getElementById("modRate").value, 10) || 25);
       const bio = document.getElementById("modBio").value.trim() || "Lista para conversar en vivo.";
       const chatMode = document.getElementById("modChatMode").value;
       const chatPrice = chatMode === "paid" ? (parseFloat(document.getElementById("modChatPrice").value) || 0.3) : 0;
@@ -2589,44 +2589,64 @@
     function stopBillingMonitor() { if (callInterval) { clearInterval(callInterval); callInterval = null; } billingPill.style.display = "none"; }
     function startBillingMonitor() {
       stopBillingMonitor(); callSeconds = 0; callChargedGold = 0; callBlackSamples = 0; callTotalSamples = 0;
-      const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0]; billingPill.style.display = "block";
+      let previewCharged = false;
+      const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
+      const baseRate = Math.max(25, Number(model?.rate || 25));
+      billingPill.style.display = "block";
       callInterval = setInterval(() => {
         callSeconds += 1;
         if (callSeconds % 5 === 0) { callTotalSamples += 1; if (sampleRemoteBrightness() < 14) callBlackSamples += 1; }
         const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0"), ss = String(callSeconds % 60).padStart(2, "0");
         if (currentRole === "male") {
-          if (isRandomCallMode) {
-            if (callSeconds === 15) {
-              if (vipFreeRandomCall > 0) { vipFreeRandomCall -= 1; showToast("Usaste tu llamada aleatoria gratis VIP"); renderVipUI(); }
-              else {
-                const entryFee = 15;
-                if (userGold < entryFee) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
-                userGold -= entryFee; callChargedGold += entryFee; recordSpend(entryFee);
-                const cut = Math.round(entryFee * (1 - PLATFORM_FEE_RATE));
-                platformRevenue += (entryFee - cut); model.earnings = (model.earnings || 0) + cut;
-                addLedger(`Entrada azar (15s) con ${model.name}`, -entryFee, "Azar"); updateBalanceUI();
+          if (!previewCharged) {
+            previewCharged = true;
+            if (vipFreeRandomCall > 0) {
+              vipFreeRandomCall -= 1;
+              showToast("Vista previa 15s gratis VIP aplicada");
+              renderVipUI();
+            } else {
+              const previewFee = 3;
+              if (userGold < previewFee) {
+                showToast("Saldo insuficiente para los 3 Oro de vista previa");
+                stopBillingMonitor();
+                limpiarConexion();
+                return;
               }
-            } else if (callSeconds > 15 && (callSeconds - 15) % 60 === 0) {
-              const rate = 20;
-              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
-              userGold -= rate; callChargedGold += rate; recordSpend(rate);
-              const cut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
-              platformRevenue += (rate - cut); model.earnings = (model.earnings || 0) + cut;
-              addLedger(`Minuto azar (20/min) con ${model.name}`, -rate, "Azar"); updateBalanceUI();
+              userGold = Math.round((userGold - previewFee) * 100) / 100;
+              callChargedGold += previewFee;
+              recordSpend(previewFee);
+              const cut = Math.round(previewFee * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+              platformRevenue = Math.round((platformRevenue + (previewFee - cut)) * 100) / 100;
+              if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
+              addLedger(`Vista previa 15s (3 Oro) con ${model?.name || "sala"}`, -previewFee, "Vista previa");
+              updateBalanceUI();
             }
-          } else if (callSeconds > GRACE_SECONDS && (callSeconds - GRACE_SECONDS) % 60 === 1) {
-            const rate = model.rate || 15;
-            if (vipFreeVideoPass > 0 && callSeconds <= GRACE_SECONDS + 1) { vipFreeVideoPass -= 1; showToast("Pase 1 min video gratis VIP aplicado"); renderVipUI(); }
-            else {
-              if (userGold < rate) { showToast("Saldo insuficiente"); stopBillingMonitor(); return; }
-              userGold -= rate; callChargedGold += rate; recordSpend(rate);
-              const modelCut = Math.round(rate * (1 - PLATFORM_FEE_RATE));
-              platformRevenue += (rate - modelCut); model.earnings = (model.earnings || 0) + modelCut;
-              addLedger(`Minuto privado con ${model.name}`, -rate, "Privado"); updateBalanceUI();
+          } else if (callSeconds === 16 || (callSeconds > 16 && (callSeconds - 16) % 60 === 0)) {
+            const minuteRate = isRandomCallMode ? 20 : baseRate;
+            if (vipFreeVideoPass > 0 && callSeconds === 16) {
+              vipFreeVideoPass -= 1;
+              showToast("Pase 1 min video gratis VIP aplicado");
+              renderVipUI();
+            } else {
+              if (userGold < minuteRate) {
+                showToast("Saldo insuficiente para continuar el minuto");
+                stopBillingMonitor();
+                limpiarConexion();
+                return;
+              }
+              userGold = Math.round((userGold - minuteRate) * 100) / 100;
+              callChargedGold += minuteRate;
+              recordSpend(minuteRate);
+              const cut = Math.round(minuteRate * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+              platformRevenue = Math.round((platformRevenue + (minuteRate - cut)) * 100) / 100;
+              if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
+              addLedger(`Minuto video (${minuteRate}/min) con ${model?.name || "sala"}`, -minuteRate, isRandomCallMode ? "Azar" : "Privado");
+              updateBalanceUI();
             }
           }
         }
-        billingPill.textContent = `⏱ ${mm}:${ss} · -${callChargedGold} Oro`;
+        const phaseTxt = callSeconds <= 15 ? "Vista previa 15s" : (isRandomCallMode ? "20/min" : `${baseRate}/min`);
+        billingPill.textContent = `⏱ ${mm}:${ss} · ${phaseTxt} · -${callChargedGold} Oro`;
       }, 1000);
     }
 
@@ -3223,7 +3243,7 @@
       const city = (document.getElementById("fwCity").value || "Colombia").trim();
       const lang = (document.getElementById("fwLang").value || "ES").trim();
       const ethnicity = document.getElementById("fwEthnicity").value;
-      const rate = parseInt(document.getElementById("fwRate").value, 10) || 15;
+      const rate = Math.max(25, parseInt(document.getElementById("fwRate").value, 10) || 25);
       const chatMode = document.getElementById("fwChatMode").value;
 
       document.getElementById("modAlias").value = alias;
