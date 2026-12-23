@@ -1247,15 +1247,19 @@
     .lion-tag {
       position: relative;
       margin-top: 6px;
+      max-width: 92vw;
       background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309);
       color: #090a0f;
       font-weight: 900;
-      font-size: 13px;
-      padding: 4px 14px;
+      font-size: 12px;
+      padding: 4px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.6);
       box-shadow: 0 6px 22px rgba(245,158,11,0.75);
       z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     @keyframes lionRoar {
       0% { transform: scale(0.15) translateY(70px); opacity: 0; }
@@ -2762,6 +2766,7 @@
     function openDmFromProfile() { if (!selectedProfile) return; closeProfileSheet(); openDmSheet(selectedProfile); }
 
     const PAID_MSG_LIMIT = 10;
+    function getPaidCount(id) { return paidMsgCounts[id] || 0; }
     const paidMsgCounts = {};
     const turnOpenForBilling = {};
 
@@ -3487,7 +3492,9 @@
       const g = GIFTS.find(x => x.id === giftId); if (!g) return;
       if (currentRole === "female") { showToast("Solo los usuarios envían regalos"); return; }
       if (userGold < g.cost) { showToast("Saldo insuficiente en Oro"); return; }
-      userGold -= g.cost; const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
+      userGold -= g.cost;
+      recordSpend(g.cost);
+      const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
       const modelCut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE)); platformRevenue += (g.cost - modelCut); model.earnings = (model.earnings || 0) + modelCut;
       addLedger(`Regalo ${g.name} a ${model.name}`, -g.cost, `Modelo +${modelCut}`); updateBalanceUI();
       setEstado(`Enviaste ${g.name} (-${g.cost} Oro)`); playGiftFx(g);
@@ -3575,6 +3582,7 @@
     }
     function getCurrentLevel() { let cur = LEVEL_TIERS[0]; for (const tier of LEVEL_TIERS) if (totalSpentGold >= tier.req) cur = tier; return cur.lv; }
     function openLevelsSheet() {
+      renderVipUI();
       const lv = getCurrentLevel(), nextTier = LEVEL_TIERS[Math.min(LEVEL_TIERS.length - 1, lv + 1)];
       const pct = Math.min(100, Math.round((totalSpentGold / Math.max(1, nextTier.req)) * 100));
       const bar = document.getElementById("levelBarCard");
