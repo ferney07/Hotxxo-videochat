@@ -1566,13 +1566,17 @@
     <div class="profile-purple-card">
       <div class="row-between">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.65);background:rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;" id="profileAvatarLetter">F</div>
+          <div style="width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,0.65);background:rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden;" id="profileAvatarLetter">F</div>
           <div>
             <strong id="profileDisplayName" style="font-size:16px;">Ferney Castellanos</strong>
-            <div class="muted" style="color:#f3e8ff;font-size:11.5px;">♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span></div>
+            <div id="profileMetaLine" class="muted" style="color:#f3e8ff;font-size:11.5px;">♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span></div>
           </div>
         </div>
-        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.22);" onclick="openProfileEditorSheet()">✏️ Editar</button>
+        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.22);" onclick="goNav('messages')">✏️ Perfil</button>
+      </div>
+      <div id="modelRankBanner" style="display:none;background:rgba(0,0,0,0.24);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:8px 10px;font-size:12px;" class="row-between">
+        <span id="modelRankText">🥉 Rango Bronce · Prioridad en listado</span>
+        <span id="modelPriorityText" class="badge ok">Top #3</span>
       </div>
       <div class="profile-stats-row">
         <div><strong>0</strong><span>Amigos</span></div>
@@ -2053,6 +2057,16 @@
     function getRankForSpent(spent) {
       return SPEND_RANKS.find(r => spent >= r.min) || null;
     }
+    const MODEL_RANKS = [
+      { min: 50000, label: "Top Estrella", icon: "👑" },
+      { min: 15000, label: "Diamante", icon: "💎" },
+      { min: 5000,  label: "Oro", icon: "🥇" },
+      { min: 1000,  label: "Plata", icon: "🥈" },
+      { min: 0,     label: "Bronce", icon: "🥉" }
+    ];
+    function getModelRank(earnings) {
+      return MODEL_RANKS.find(r => (earnings || 0) >= r.min) || MODEL_RANKS[MODEL_RANKS.length - 1];
+    }
     function renderRankBadge(spent) {
       const r = getRankForSpent(spent);
       if (!r) return "";
@@ -2269,8 +2283,38 @@
       const tg = document.getElementById("tileGoldText"); if (tg) tg.textContent = formatGold(val) + " Oro";
       const lb = document.getElementById("levelBadge"); if (lb) lb.textContent = "Lv " + getCurrentLevel();
       updatePackBadges();
-      const dn = document.getElementById("profileDisplayName"); if (dn && currentEmail) dn.textContent = currentEmail.split("@")[0];
-      const al = document.getElementById("profileAvatarLetter"); if (al && currentEmail) al.textContent = currentEmail.trim()[0].toUpperCase();
+      const dn = document.getElementById("profileDisplayName");
+      const al = document.getElementById("profileAvatarLetter");
+      const meta = document.getElementById("profileMetaLine");
+      const rankBanner = document.getElementById("modelRankBanner");
+      if (currentRole === "female") {
+        const alias = (document.getElementById("modAlias")?.value || document.getElementById("fwName")?.value || "").trim() || "Modelo";
+        const age = parseInt(document.getElementById("modAge")?.value || document.getElementById("fwAge")?.value || "22", 10) || 22;
+        const city = (document.getElementById("modCity")?.value || document.getElementById("fwCity")?.value || "Colombia").trim();
+        if (dn) dn.textContent = alias;
+        if (al) {
+          if (editorAvatarDataUrl || fwState.selfieDataUrl) {
+            const src = editorAvatarDataUrl || fwState.selfieDataUrl;
+            al.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+          } else {
+            al.textContent = alias[0].toUpperCase();
+          }
+        }
+        if (meta) meta.innerHTML = `♀ ${age} · ${city} · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">${document.getElementById("verifyStatusBadge")?.textContent || "Verificada"}</span>`;
+        const mr = getModelRank(modelEarnings);
+        const sorted = [...MODELS].sort((a, b) => (b.earnings || 0) - (a.earnings || 0));
+        const pos = Math.max(1, sorted.findIndex(m => m.id === "mod_me") + 1);
+        if (rankBanner) rankBanner.style.display = "flex";
+        const rTxt = document.getElementById("modelRankText");
+        const pTxt = document.getElementById("modelPriorityText");
+        if (rTxt) rTxt.textContent = `${mr.icon} Rango ${mr.label} · Clasificación de llamadas`;
+        if (pTxt) pTxt.textContent = `Listado #${pos}`;
+      } else {
+        if (rankBanner) rankBanner.style.display = "none";
+        if (dn && currentEmail) dn.textContent = currentEmail.split("@")[0];
+        if (al && currentEmail) al.textContent = currentEmail.trim()[0].toUpperCase();
+        if (meta) meta.innerHTML = `♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span>`;
+      }
     }
 
     function formatGold(n) {
@@ -2454,6 +2498,9 @@
           return `<button type="button" class="chip ${active ? "active" : ""}" onclick="selectCountryFilter('${code}')">${locked ? "🔒 " : ""}${code === "ALL" ? "Todos países" : code}</button>`;
         }).join("");
       }
+      if (!isFemale) {
+        list.sort((a, b) => (b.earnings || 0) - (a.earnings || 0));
+      }
       const filtered = list.filter(item => {
         const modeOk = isFemale ? (catalogFilter === "online" ? item.status === "En línea" : true) : (catalogFilter === "all" ? true : item.chatMode === catalogFilter);
         const countryOk = isFemale || countryFilter === "ALL" || (item.country || "CO") === countryFilter;
@@ -2628,6 +2675,7 @@
       const existing = MODELS.find(m => m.id === "mod_me");
       if (existing) Object.assign(existing, { name: alias, age, ethnicity, city, rate, bio, chatMode, chatPrice, photos });
       else MODELS.unshift({ id: "mod_me", name: alias, age, ethnicity, city, lang: "ES", rate, chatMode, chatPrice, status: "En línea", earnings: modelEarnings, bio, photos });
+      updateBalanceUI();
       showToast("Perfil guardado y publicado");
     }
 
