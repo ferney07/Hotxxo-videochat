@@ -1147,7 +1147,7 @@
     }
 
 
-    /* v17: TikTok-style Gift FX (Canvas particles, shake, cinematic banner & Lion/Galaxy) */
+    /* v18: TikTok-style Cinematic Gift FX (Canvas 2D Spiral/Shockwaves + SVG Lion & Galaxy) */
     .fx-canvas {
       position: absolute;
       inset: 0;
@@ -1166,44 +1166,55 @@
     }
     .fx-backdrop.active { opacity: 1; }
     .fx-backdrop.lion {
-      background: radial-gradient(circle at 50% 45%, rgba(250,204,21,0.42), rgba(180,83,9,0.28) 45%, rgba(0,0,0,0.72) 100%);
+      background: radial-gradient(circle at 50% 45%, rgba(251,191,36,0.45), rgba(146,64,14,0.45) 48%, rgba(2,2,5,0.92) 100%);
     }
     .fx-backdrop.galaxy {
-      background: radial-gradient(circle at 50% 50%, rgba(124,92,255,0.48), rgba(255,59,127,0.28) 42%, rgba(5,7,18,0.82) 100%);
+      background: radial-gradient(circle at 50% 50%, rgba(168,85,247,0.45), rgba(236,72,153,0.28) 45%, rgba(3,4,15,0.95) 100%);
     }
     .fx-backdrop.rose, .fx-backdrop.spark {
-      background: radial-gradient(circle at 50% 50%, rgba(255,59,127,0.22), transparent 65%);
+      background: radial-gradient(circle at 50% 50%, rgba(255,59,127,0.28), transparent 68%);
+    }
+    .fx-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .fx-flash.active {
+      animation: fxFlashAnim 0.42s ease-out forwards;
+    }
+    @keyframes fxFlashAnim {
+      0% { opacity: 0.78; }
+      100% { opacity: 0; }
     }
     .stage.fx-shake {
-      animation: stageShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+      animation: stageShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
     }
     @keyframes stageShake {
-      10%, 90% { transform: translate3d(-2px, 1px, 0); }
-      20%, 80% { transform: translate3d(3px, -2px, 0); }
-      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
-      40%, 60% { transform: translate3d(4px, -1px, 0); }
+      10%, 90% { transform: translate3d(-3px, 2px, 0); }
+      20%, 80% { transform: translate3d(5px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 4px, 0); }
+      40%, 60% { transform: translate3d(7px, -2px, 0); }
     }
     .fx-banner {
       position: absolute;
-      top: 18%;
+      top: 14%;
       left: 50%;
       transform: translateX(-50%) scale(0.85);
-      background: linear-gradient(90deg, rgba(15,18,30,0.9), rgba(255,59,127,0.88), rgba(15,18,30,0.9));
-      border: 1px solid rgba(255,255,255,0.35);
+      background: linear-gradient(90deg, rgba(10,12,22,0.92), rgba(255,59,127,0.92), rgba(10,12,22,0.92));
+      border: 1px solid rgba(255,255,255,0.45);
       color: #fff;
-      padding: 6px 16px;
+      padding: 7px 18px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
       animation: bannerPop 0.35s ease-out forwards;
-      z-index: 6;
+      z-index: 8;
       white-space: nowrap;
-    }
-    @keyframes bannerPop {
-      0% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.75); }
-      100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
     }
     .lion-fx {
       position: relative;
@@ -1211,57 +1222,86 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      animation: lionRoar 3.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
-      z-index: 5;
+      animation: lionRoar 3.6s cubic-bezier(0.18, 0.88, 0.25, 1) forwards;
+      z-index: 6;
     }
-    .lion-aura {
-      width: 230px;
-      height: 230px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #facc15, #f59e0b, #fff7ed, #ea580c, #facc15);
-      filter: blur(8px);
-      opacity: 0.85;
-      animation: orbitSpin 2.4s linear infinite;
+    .lion-halo {
       position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, rgba(250,204,21,0.9), rgba(255,255,255,0.95), rgba(234,88,12,0.85), transparent);
+      filter: blur(10px);
+      animation: orbitSpin 1.8s linear infinite;
     }
-    .lion-emoji {
+    .lion-svg-wrap {
       position: relative;
-      font-size: 112px;
-      filter: drop-shadow(0 0 28px rgba(250,204,21,0.95));
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 26px rgba(250,204,21,0.95));
       z-index: 2;
     }
     .lion-tag {
       position: relative;
-      margin-top: 8px;
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      color: #0b0d12;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309);
+      color: #090a0f;
       font-weight: 900;
       font-size: 13px;
-      padding: 4px 12px;
+      padding: 4px 14px;
       border-radius: 999px;
-      box-shadow: 0 4px 18px rgba(245,158,11,0.65);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: 0 6px 22px rgba(245,158,11,0.75);
       z-index: 2;
     }
     @keyframes lionRoar {
-      0% { transform: scale(0.2) translateY(50px); opacity: 0; }
-      18% { transform: scale(1.22) translateY(-6px); opacity: 1; }
-      28% { transform: scale(1.06) rotate(-3deg); }
-      38% { transform: scale(1.16) rotate(3deg); }
-      52% { transform: scale(1.08) rotate(0deg); opacity: 1; }
-      82% { transform: scale(1.05); opacity: 1; }
-      100% { transform: scale(1.45) translateY(-20px); opacity: 0; }
+      0% { transform: scale(0.15) translateY(70px); opacity: 0; }
+      16% { transform: scale(1.26) translateY(-10px); opacity: 1; }
+      26% { transform: scale(1.04) rotate(-3deg); }
+      36% { transform: scale(1.19) rotate(3deg); }
+      48% { transform: scale(1.08) rotate(0deg); opacity: 1; }
+      82% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1.55) translateY(-28px); opacity: 0; }
     }
-    .spark-fx {
-      font-size: 62px;
-      filter: drop-shadow(0 0 18px rgba(250,204,21,0.9));
-      animation: sparkPop 1.2s ease-out forwards;
+    .galaxy-fx-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: galaxyCinema 2.7s cubic-bezier(0.16, 0.88, 0.3, 1) forwards;
+      z-index: 6;
     }
-    @keyframes sparkPop {
-      0% { transform: scale(0.3) rotate(-30deg); opacity: 0; }
-      40% { transform: scale(1.25) rotate(12deg); opacity: 1; }
-      100% { transform: scale(1.5) translateY(-45px) rotate(35deg); opacity: 0; }
+    .galaxy-core-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(124,92,255,0.1), rgba(236,72,153,0.85), rgba(56,189,248,0.9), rgba(255,255,255,0.95), rgba(124,92,255,0.1));
+      filter: blur(6px);
+      animation: orbitSpin 2.2s linear infinite;
     }
-
+    .galaxy-label {
+      position: relative;
+      z-index: 2;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 16px rgba(168,85,247,0.95);
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    @keyframes galaxyCinema {
+      0% { transform: scale(0.2) rotate(-35deg); opacity: 0; }
+      25% { transform: scale(1.15) rotate(0deg); opacity: 1; }
+      78% { transform: scale(1.08) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1.75) rotate(40deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -3295,44 +3335,104 @@
     const giftFxQueue = [];
     let isPlayingGiftFx = false;
 
-    function launchGiftParticles(canvas, colors, count = 48) {
+    const LION_SVG = `
+      <svg viewBox="0 0 160 160" width="156" height="156" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="maneGold" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="45%" stop-color="#f59e0b"/>
+            <stop offset="85%" stop-color="#b45309"/>
+            <stop offset="100%" stop-color="#451a03"/>
+          </radialGradient>
+          <linearGradient id="faceGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <circle cx="80" cy="80" r="68" fill="url(#maneGold)" stroke="#fff7ed" stroke-width="2.5" opacity="0.96"/>
+        <path d="M80 8 L92 26 L114 16 L115 38 L138 38 L128 59 L148 72 L130 88 L142 108 L120 114 L123 136 L101 131 L92 152 L80 135 L68 152 L59 131 L37 136 L40 114 L18 108 L30 88 L12 72 L32 59 L22 38 L45 38 L46 16 L68 26 Z" fill="url(#maneGold)"/>
+        <circle cx="80" cy="84" r="40" fill="url(#faceGold)" stroke="#fef9c3" stroke-width="2"/>
+        <circle cx="48" cy="54" r="11" fill="#d97706" stroke="#fef08a" stroke-width="2"/>
+        <circle cx="112" cy="54" r="11" fill="#d97706" stroke="#fef08a" stroke-width="2"/>
+        <ellipse cx="64" cy="76" rx="7" ry="5" fill="#111827"/>
+        <ellipse cx="96" cy="76" rx="7" ry="5" fill="#111827"/>
+        <circle cx="62" cy="74" r="2.3" fill="#fff"/>
+        <circle cx="94" cy="74" r="2.3" fill="#fff"/>
+        <path d="M72 91 L88 91 L80 102 Z" fill="#451a03"/>
+        <path d="M62 106 Q71 116 80 104 Q89 116 98 106" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M64 14 L80 32 L96 14 L90 28 L80 20 L70 28 Z" fill="#fef08a"/>
+      </svg>
+    `;
+
+    function launchCinematicCanvas(canvas, mode) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, rect.width || 360);
-      canvas.height = Math.max(1, rect.height || 520);
-      const particles = Array.from({ length: count }, () => ({
-        x: canvas.width * 0.5,
-        y: canvas.height * 0.5,
-        vx: (Math.random() - 0.5) * 10,
-        vy: (Math.random() - 0.65) * 11,
-        size: 2.5 + Math.random() * 5,
-        life: 1,
-        decay: 0.012 + Math.random() * 0.016,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-      let animId = null;
-      function frame() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of particles) {
-          if (p.life <= 0) continue;
-          alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.14;
-          p.life -= p.decay;
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
+      const w = canvas.width = Math.max(1, rect.width || 360);
+      const h = canvas.height = Math.max(1, rect.height || 520);
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const start = performance.now();
+      const duration = mode === "lion" ? 3400 : mode === "galaxy" ? 2600 : 1400;
+
+      const stars = Array.from({ length: mode === "galaxy" ? 160 : mode === "lion" ? 110 : 45 }, (_, i) => {
+        const angle = (i / 160) * Math.PI * 8 + Math.random() * 0.5;
+        const radius = 12 + Math.random() * Math.max(w, h) * 0.48;
+        return {
+          angle,
+          radius,
+          speed: (mode === "galaxy" ? 0.032 : 0.015) + Math.random() * 0.025,
+          size: 1.2 + Math.random() * (mode === "lion" ? 4.2 : 3.2),
+          color: mode === "lion"
+            ? ["#fef08a", "#facc15", "#f59e0b", "#ffffff"][i % 4]
+            : mode === "galaxy"
+            ? ["#c084fc", "#f472b6", "#38bdf8", "#fde047", "#ffffff"][i % 5]
+            : ["#ff3b7f", "#fde047", "#ffffff"][i % 3]
+        };
+      });
+
+      let rafId = null;
+      function draw(now) {
+        const t = (now - start) / duration;
+        if (t >= 1) { ctx.clearRect(0, 0, w, h); return; }
+        ctx.clearRect(0, 0, w, h);
+
+        // Ondas expansivas de choque
+        for (let r = 0; r < 3; r++) {
+          const prog = ((t * 1.6 + r * 0.33) % 1);
+          const rad = prog * Math.max(w, h) * 0.55;
+          ctx.save();
+          ctx.globalAlpha = (1 - prog) * (mode === "lion" ? 0.55 : 0.38);
+          ctx.strokeStyle = mode === "lion" ? "#facc15" : "#a855f7";
+          ctx.lineWidth = (1 - prog) * 6 + 1;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.globalAlpha = 1;
-        if (alive) animId = requestAnimationFrame(frame);
-        else cancelAnimationFrame(animId);
+
+        // Espiral / partículas con estela
+        for (const s of stars) {
+          s.angle += s.speed;
+          const spiralR = mode === "galaxy"
+            ? (s.radius * (0.35 + 0.65 * Math.sin(t * Math.PI)))
+            : (s.radius * (0.2 + t * 0.9));
+          const x = cx + Math.cos(s.angle) * spiralR;
+          const y = cy + Math.sin(s.angle) * spiralR * (mode === "galaxy" ? 0.62 : 0.95);
+          ctx.save();
+          ctx.globalAlpha = Math.sin(t * Math.PI) * 0.95;
+          ctx.fillStyle = s.color;
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(x, y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        rafId = requestAnimationFrame(draw);
       }
-      animId = requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(draw);
+      setTimeout(() => { if (rafId) cancelAnimationFrame(rafId); }, duration + 60);
     }
 
     function playGiftFx(gift) {
@@ -3357,24 +3457,20 @@
       }
 
       const backdropCls = gift.fx === "lion" ? "lion active" : gift.fx === "galaxy" ? "galaxy active" : (gift.fx === "rose" || gift.fx === "spark") ? "rose active" : "";
+      const flashCls = (gift.fx === "lion" || gift.fx === "galaxy") ? "fx-flash active" : "fx-flash";
       const centerHtml = gift.fx === "cheers"
         ? `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>`
         : gift.fx === "galaxy"
-        ? `<div class="galaxy-fx">🌌</div>`
+        ? `<div class="galaxy-fx-wrap"><div class="galaxy-core-ring"></div><div class="galaxy-label">🌌 GALAXIA ÉPICA</div></div>`
         : gift.fx === "lion"
-        ? `<div class="lion-fx"><div class="lion-aura"></div><div class="lion-emoji">🦁</div><div class="lion-tag">¡LEÓN REAL!</div></div>`
+        ? `<div class="lion-fx"><div class="lion-halo"></div><div class="lion-svg-wrap">${LION_SVG}</div><div class="lion-tag">🦁 ¡RUGIDO DEL LEÓN REAL!</div></div>`
         : gift.fx === "spark"
         ? `<div class="spark-fx">✨</div>`
         : `<div class="pop-gift">${gift.icon}</div>`;
 
-      layer.innerHTML = `<div class="fx-backdrop ${backdropCls}"></div><canvas class="fx-canvas" id="fxCanvas"></canvas><div class="fx-banner">${gift.icon} ${gift.name} · 🪙 ${gift.cost} Oro</div>${centerHtml}`;
+      layer.innerHTML = `<div class="${flashCls}"></div><div class="fx-backdrop ${backdropCls}"></div><canvas class="fx-canvas" id="fxCanvas"></canvas><div class="fx-banner">${gift.icon} ${gift.name} · 🪙 ${gift.cost} Oro</div>${centerHtml}`;
 
-      const colors = gift.fx === "lion"
-        ? ["#facc15", "#f59e0b", "#fef08a", "#ffffff"]
-        : gift.fx === "galaxy"
-        ? ["#7c5cff", "#ff3b7f", "#60a5fa", "#ffffff"]
-        : ["#ff3b7f", "#fde047", "#ffffff"];
-      launchGiftParticles(document.getElementById("fxCanvas"), colors, gift.fx === "lion" ? 90 : gift.fx === "galaxy" ? 70 : 38);
+      launchCinematicCanvas(document.getElementById("fxCanvas"), gift.fx);
 
       if (stage && (gift.fx === "lion" || gift.fx === "galaxy" || gift.fx === "rocket")) {
         stage.classList.remove("fx-shake");
