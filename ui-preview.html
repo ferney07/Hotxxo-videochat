@@ -1146,6 +1146,122 @@
       color: #86efac;
     }
 
+
+    /* v17: TikTok-style Gift FX (Canvas particles, shake, cinematic banner & Lion/Galaxy) */
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .fx-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 3;
+    }
+    .fx-backdrop.active { opacity: 1; }
+    .fx-backdrop.lion {
+      background: radial-gradient(circle at 50% 45%, rgba(250,204,21,0.42), rgba(180,83,9,0.28) 45%, rgba(0,0,0,0.72) 100%);
+    }
+    .fx-backdrop.galaxy {
+      background: radial-gradient(circle at 50% 50%, rgba(124,92,255,0.48), rgba(255,59,127,0.28) 42%, rgba(5,7,18,0.82) 100%);
+    }
+    .fx-backdrop.rose, .fx-backdrop.spark {
+      background: radial-gradient(circle at 50% 50%, rgba(255,59,127,0.22), transparent 65%);
+    }
+    .stage.fx-shake {
+      animation: stageShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes stageShake {
+      10%, 90% { transform: translate3d(-2px, 1px, 0); }
+      20%, 80% { transform: translate3d(3px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+      40%, 60% { transform: translate3d(4px, -1px, 0); }
+    }
+    .fx-banner {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      background: linear-gradient(90deg, rgba(15,18,30,0.9), rgba(255,59,127,0.88), rgba(15,18,30,0.9));
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      animation: bannerPop 0.35s ease-out forwards;
+      z-index: 6;
+      white-space: nowrap;
+    }
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.75); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    .lion-fx {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: lionRoar 3.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+      z-index: 5;
+    }
+    .lion-aura {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #facc15, #f59e0b, #fff7ed, #ea580c, #facc15);
+      filter: blur(8px);
+      opacity: 0.85;
+      animation: orbitSpin 2.4s linear infinite;
+      position: absolute;
+    }
+    .lion-emoji {
+      position: relative;
+      font-size: 112px;
+      filter: drop-shadow(0 0 28px rgba(250,204,21,0.95));
+      z-index: 2;
+    }
+    .lion-tag {
+      position: relative;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0b0d12;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 18px rgba(245,158,11,0.65);
+      z-index: 2;
+    }
+    @keyframes lionRoar {
+      0% { transform: scale(0.2) translateY(50px); opacity: 0; }
+      18% { transform: scale(1.22) translateY(-6px); opacity: 1; }
+      28% { transform: scale(1.06) rotate(-3deg); }
+      38% { transform: scale(1.16) rotate(3deg); }
+      52% { transform: scale(1.08) rotate(0deg); opacity: 1; }
+      82% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1.45) translateY(-20px); opacity: 0; }
+    }
+    .spark-fx {
+      font-size: 62px;
+      filter: drop-shadow(0 0 18px rgba(250,204,21,0.9));
+      animation: sparkPop 1.2s ease-out forwards;
+    }
+    @keyframes sparkPop {
+      0% { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+      40% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1.5) translateY(-45px) rotate(35deg); opacity: 0; }
+    }
+
   </style>
 </head>
 <body>
@@ -3055,18 +3171,20 @@
     }
 
     const GIFTS = [
-      { id: "rose", name: "Rosa", icon: "🌹", cost: 10, fx: "rose" },
-      { id: "teddy", name: "Osito", icon: "🧸", cost: 20, fx: "teddy" },
-      { id: "heart", name: "Pasión", icon: "💋", cost: 25, fx: "heart" },
-      { id: "cheers", name: "Brindis", icon: "🥂", cost: 35, fx: "cheers" },
-      { id: "fire", name: "Fuego", icon: "🔥", cost: 50, fx: "fire" },
-      { id: "star", name: "Estrella fugaz", icon: "🌠", cost: 75, fx: "star" },
-      { id: "champagne", name: "Champaña", icon: "🍾", cost: 90, fx: "champagne" },
-      { id: "diamond", name: "Diamante", icon: "💎", cost: 150, fx: "diamond" },
-      { id: "galaxy", name: "Galaxia", icon: "🌌", cost: 220, fx: "galaxy" },
-      { id: "crown", name: "Corona", icon: "👑", cost: 300, fx: "crown" },
-      { id: "rocket", name: "Cohete", icon: "🚀", cost: 500, fx: "rocket" },
-      { id: "throne", name: "Trono real", icon: "🏰", cost: 1000, fx: "throne" }
+      { id: "spark", name: "Chispa", icon: "✨", cost: 5, duration: 1200, fx: "spark", soundUrl: null },
+      { id: "rose", name: "Rosa", icon: "🌹", cost: 10, duration: 1500, fx: "rose", soundUrl: null },
+      { id: "teddy", name: "Osito", icon: "🧸", cost: 20, duration: 1500, fx: "teddy", soundUrl: null },
+      { id: "heart", name: "Pasión", icon: "💋", cost: 25, duration: 1500, fx: "heart", soundUrl: null },
+      { id: "cheers", name: "Brindis", icon: "🥂", cost: 35, duration: 1600, fx: "cheers", soundUrl: null },
+      { id: "fire", name: "Fuego", icon: "🔥", cost: 50, duration: 1700, fx: "fire", soundUrl: null },
+      { id: "star", name: "Estrella fugaz", icon: "🌠", cost: 75, duration: 1800, fx: "star", soundUrl: null },
+      { id: "champagne", name: "Champaña", icon: "🍾", cost: 90, duration: 1900, fx: "champagne", soundUrl: null },
+      { id: "diamond", name: "Diamante", icon: "💎", cost: 150, duration: 2100, fx: "diamond", soundUrl: null },
+      { id: "galaxy", name: "Galaxia", icon: "🌌", cost: 220, duration: 2600, fx: "galaxy", soundUrl: null },
+      { id: "crown", name: "Corona", icon: "👑", cost: 300, duration: 2400, fx: "crown", soundUrl: null },
+      { id: "rocket", name: "Cohete", icon: "🚀", cost: 500, duration: 2600, fx: "rocket", soundUrl: null },
+      { id: "throne", name: "Trono real", icon: "🏰", cost: 1000, duration: 2800, fx: "throne", soundUrl: null },
+      { id: "lion", name: "León Real", icon: "🦁", cost: 3400, duration: 3600, fx: "lion", soundUrl: null }
     ];
     const STORAGE_KEY = "cat_fav_gifts_v1";
     let sfxEnabled = true, audioCtx = null, favIds = loadFavs();
@@ -3158,13 +3276,117 @@
       } else if (fx === "fire") {
         playNoiseBurst(0.35, "bandpass", 900, 2200, 0.13, 0);
         playTone(320, 640, 0.22, "sawtooth", 0.06, 0);
+      } else if (fx === "spark") {
+        // Regalo 5 Oro: pop agudo + campanita
+        playTone(880, 1480, 0.14, "sine", 0.11, 0);
+        playTone(1760, 2217, 0.18, "triangle", 0.06, 0.07);
+      } else if (fx === "lion") {
+        // Rugido + sub-bass + fanfarria dorada estilo TikTok
+        playTone(95, 42, 0.9, "sawtooth", 0.18, 0);
+        playNoiseBurst(0.75, "lowpass", 680, 180, 0.24, 0.05);
+        playTone(150, 75, 0.65, "sawtooth", 0.12, 0.18);
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f * 1.01, 0.6, "triangle", 0.08, 0.35 + i * 0.07));
       } else {
-        // Rosa / corazón
+        // Rosa (10 Oro) / corazón
         playTone(440, 740, 0.22, "sine", 0.1, 0);
         playTone(660, 990, 0.25, "triangle", 0.06, 0.08);
       }
     }
-    function playGiftFx(gift) { const layer = document.getElementById("fxLayer"); layer.innerHTML = gift.fx === "cheers" ? `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>` : gift.fx === "galaxy" ? `<div class="galaxy-fx">🌌</div>` : `<div class="pop-gift">${gift.icon}</div>`; playGiftSound(gift.fx); setTimeout(() => { if (layer.firstChild) layer.innerHTML = ""; }, 2150); }
+    const giftFxQueue = [];
+    let isPlayingGiftFx = false;
+
+    function launchGiftParticles(canvas, colors, count = 48) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, rect.width || 360);
+      canvas.height = Math.max(1, rect.height || 520);
+      const particles = Array.from({ length: count }, () => ({
+        x: canvas.width * 0.5,
+        y: canvas.height * 0.5,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.65) * 11,
+        size: 2.5 + Math.random() * 5,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.016,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let animId = null;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          if (p.life <= 0) continue;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.life -= p.decay;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (alive) animId = requestAnimationFrame(frame);
+        else cancelAnimationFrame(animId);
+      }
+      animId = requestAnimationFrame(frame);
+    }
+
+    function playGiftFx(gift) {
+      giftFxQueue.push(gift);
+      if (!isPlayingGiftFx) drainGiftFxQueue();
+    }
+
+    async function drainGiftFxQueue() {
+      if (!giftFxQueue.length) { isPlayingGiftFx = false; return; }
+      isPlayingGiftFx = true;
+      const gift = giftFxQueue.shift();
+      const layer = document.getElementById("fxLayer");
+      const stage = document.getElementById("stage");
+      const dur = gift.duration || 2100;
+
+      if (gift.soundUrl && sfxEnabled) {
+        const audio = new Audio(gift.soundUrl);
+        audio.volume = 0.85;
+        audio.play().catch(() => playGiftSound(gift.fx));
+      } else {
+        playGiftSound(gift.fx);
+      }
+
+      const backdropCls = gift.fx === "lion" ? "lion active" : gift.fx === "galaxy" ? "galaxy active" : (gift.fx === "rose" || gift.fx === "spark") ? "rose active" : "";
+      const centerHtml = gift.fx === "cheers"
+        ? `<div class="cheers-wrap"><span class="glass-l">🥂</span><span class="glass-r">🥂</span></div>`
+        : gift.fx === "galaxy"
+        ? `<div class="galaxy-fx">🌌</div>`
+        : gift.fx === "lion"
+        ? `<div class="lion-fx"><div class="lion-aura"></div><div class="lion-emoji">🦁</div><div class="lion-tag">¡LEÓN REAL!</div></div>`
+        : gift.fx === "spark"
+        ? `<div class="spark-fx">✨</div>`
+        : `<div class="pop-gift">${gift.icon}</div>`;
+
+      layer.innerHTML = `<div class="fx-backdrop ${backdropCls}"></div><canvas class="fx-canvas" id="fxCanvas"></canvas><div class="fx-banner">${gift.icon} ${gift.name} · 🪙 ${gift.cost} Oro</div>${centerHtml}`;
+
+      const colors = gift.fx === "lion"
+        ? ["#facc15", "#f59e0b", "#fef08a", "#ffffff"]
+        : gift.fx === "galaxy"
+        ? ["#7c5cff", "#ff3b7f", "#60a5fa", "#ffffff"]
+        : ["#ff3b7f", "#fde047", "#ffffff"];
+      launchGiftParticles(document.getElementById("fxCanvas"), colors, gift.fx === "lion" ? 90 : gift.fx === "galaxy" ? 70 : 38);
+
+      if (stage && (gift.fx === "lion" || gift.fx === "galaxy" || gift.fx === "rocket")) {
+        stage.classList.remove("fx-shake");
+        void stage.offsetWidth;
+        stage.classList.add("fx-shake");
+      }
+
+      await new Promise(r => setTimeout(r, dur));
+      layer.innerHTML = "";
+      if (stage) stage.classList.remove("fx-shake");
+      drainGiftFxQueue();
+    }
     function sendGift(giftId) {
       const g = GIFTS.find(x => x.id === giftId); if (!g) return;
       if (currentRole === "female") { showToast("Solo los usuarios envían regalos"); return; }
