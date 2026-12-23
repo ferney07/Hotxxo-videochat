@@ -1428,12 +1428,16 @@
           <div id="chatMessages" class="chat-messages"></div>
           <form class="chat-form" onsubmit="sendChatMessage(event)">
             <input id="chatInput" class="chat-input" type="text" maxlength="240" placeholder="Escribe (no compartas datos)..." autocomplete="off" />
-            <button type="submit" class="btn primary chat-send">Enviar</button>
+            <button type="submit" class="btn primary chat-send" aria-label="Enviar mensaje" title="Enviar">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M21.8 2.9a1.1 1.1 0 0 0-1.15-.25L2.3 9.75a1.1 1.1 0 0 0 .08 2.08l4.75 1.56 1.8 5.45a1.1 1.1 0 0 0 1.85.44l2.75-2.85 4.82 3.55a1.1 1.1 0 0 0 1.72-.67L22.95 4.02a1.1 1.1 0 0 0-1.15-1.12zM9.4 13.7l8.9-7.4-6.9 9.05-.36 2.9-1.64-4.55z"/>
+              </svg>
+            </button>
           </form>
         </div>
         <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
         <div class="controls">
-          <button id="btnSiguiente" type="button" class="btn primary chato-start-cta" disabled onclick="buscarPareja()">🎥 Iniciar llamada</button>
+          <button id="btnSiguiente" type="button" class="btn primary chato-start-cta" aria-label="Iniciar llamada" disabled onclick="buscarPareja()"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="M17.5 10.2 22 7.5v9l-4.5-2.7v-3.6z"/></svg></button>
           <button id="btnColgar" type="button" class="btn danger" style="display:none;padding:10px 12px;" title="Colgar llamada" onclick="colgarLlamadaManual()">✕ Colgar</button>
           <button id="btnMicro" type="button" class="btn" onclick="toggleMic()">Mic: ON</button>
           <button id="btnCamara" type="button" class="btn" onclick="switchCamera()">Cámara</button>
@@ -1640,6 +1644,22 @@
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn" style="padding:7px 10px;font-size:11.5px;" onclick="goNav('vip')">VIP</button>
           <button type="button" class="vip-cta-btn" onclick="buyWeeklyVip()">¡HAZTE VIP!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="femaleWalletEarningsCard" class="box" style="display:none;">
+      <div class="row-between"><strong>Ganancias de Modelo</strong><span class="badge ok">70% Llamadas y Regalos</span></div>
+      <div class="earnings-card">
+        <div class="earnings-col">
+          <span>Ganado hoy</span>
+          <strong>🪙 <span id="walletTodayGold">0</span></strong>
+          <small id="walletTodayCop">≈ CO$0.00</small>
+        </div>
+        <div class="earnings-col">
+          <span>Saldo acumulable</span>
+          <strong>🪙 <span id="walletCurrentGold">0</span></strong>
+          <small id="walletCurrentCop">≈ CO$0.00</small>
         </div>
       </div>
     </div>
@@ -2218,9 +2238,23 @@
       const rec = document.getElementById("userRechargeBox");
       const vipC = document.getElementById("userVipCardBox");
       const wd = document.getElementById("modelWithdrawBox");
+      const promo = document.getElementById("walletPromoBox");
+      const quickGrid = document.querySelector(".chato-quick-grid");
+      const bonusRow = document.querySelector('[onclick="openBonusSheet()"].chato-menu-row');
+      const packRow = document.querySelector('[onclick="openPackSheet()"].chato-menu-row');
+      const lvRow = document.querySelector('[onclick="openLevelsSheet()"].chato-menu-row');
+      const topBonusBtn = document.querySelector('.topbar [onclick="openBonusSheet()"]');
+      const topPackBtn = document.querySelector('.topbar [onclick="openPackSheet()"]');
       if (rec) rec.style.display = isFemale ? "none" : "block";
       if (vipC) vipC.style.display = isFemale ? "none" : "flex";
       if (wd) wd.style.display = isFemale ? "flex" : "none";
+      if (promo) promo.style.display = isFemale ? "none" : "flex";
+      if (quickGrid) quickGrid.style.display = isFemale ? "none" : "grid";
+      if (bonusRow) bonusRow.style.display = isFemale ? "none" : "flex";
+      if (packRow) packRow.style.display = isFemale ? "none" : "flex";
+      if (lvRow) lvRow.style.display = isFemale ? "none" : "flex";
+      if (topBonusBtn) topBonusBtn.style.display = isFemale ? "none" : "inline-flex";
+      if (topPackBtn) topPackBtn.style.display = isFemale ? "none" : "inline-flex";
     }
     function updateBalanceUI() {
       syncRoleWalletUI();
@@ -2617,12 +2651,13 @@
     function syncStartCallButtonLabel() {
       const btn = document.getElementById("btnSiguiente");
       if (!btn) return;
+      const camIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="M17.5 10.2 22 7.5v9l-4.5-2.7v-3.6z"/></svg>`;
       if (currentRole === "female") {
-        btn.textContent = "🎥 Iniciar";
+        btn.innerHTML = camIcon;
         return;
       }
       const tickets = (vipFreeRandomCall || 0) + (ticketMatch || 0);
-      btn.textContent = tickets > 0 ? `🎥 Iniciar (🎫 ${tickets})` : "🎥 Iniciar llamada";
+      btn.innerHTML = tickets > 0 ? `${camIcon} <span style="font-size:11px;margin-left:4px;">${tickets}</span>` : camIcon;
     }
     function startBillingMonitor() {
       stopBillingMonitor(); callSeconds = 0; callChargedGold = 0; callBlackSamples = 0; callTotalSamples = 0;
@@ -2821,10 +2856,34 @@
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Sin soporte de cámara.");
         if (localStream) localStream.getTracks().forEach(t => t.stop());
-        localStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facingModeActual, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-        });
+        const videoConstraints = [
+          { facingMode: { ideal: facingModeActual }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+          { facingMode: facingModeActual },
+          true
+        ];
+        let gotVideoStream = null;
+        for (const vc of videoConstraints) {
+          try {
+            gotVideoStream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: false });
+            if (gotVideoStream && gotVideoStream.getVideoTracks().length) break;
+          } catch (_) {}
+        }
+        if (!gotVideoStream) throw new Error("Cámara no disponible en este dispositivo (verifica permisos o apps que la bloquean).");
+        let gotAudioTrack = null;
+        const audioConstraints = [
+          { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+          { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          true
+        ];
+        for (const ac of audioConstraints) {
+          try {
+            const aStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: ac });
+            gotAudioTrack = aStream.getAudioTracks()[0] || null;
+            if (gotAudioTrack) break;
+          } catch (_) {}
+        }
+        localStream = gotVideoStream;
+        if (gotAudioTrack) localStream.addTrack(gotAudioTrack);
         videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user");
         microActivo = true;
         localStream.getAudioTracks().forEach(t => { t.enabled = true; });
@@ -3433,8 +3492,8 @@
     }
     function syncFemaleHud() {
       const hud = document.getElementById("femaleEarningsHud");
+      if (hud) hud.classList.remove("active");
       const isFemale = currentRole === "female";
-      if (hud) hud.classList.toggle("active", isFemale);
       const tGold = document.getElementById("hudTodayGold");
       const cGold = document.getElementById("hudCurrentGold");
       const tCop = document.getElementById("hudTodayCop");
@@ -3443,6 +3502,16 @@
       if (cGold) cGold.textContent = formatGold(modelEarnings);
       if (tCop) tCop.textContent = "≈ CO$" + (todayEarnedGold * 0.01 * 4100).toFixed(2);
       if (cCop) cCop.textContent = "≈ CO$" + (modelEarnings * 0.01 * 4100).toFixed(2);
+      const wCard = document.getElementById("femaleWalletEarningsCard");
+      if (wCard) wCard.style.display = isFemale ? "flex" : "none";
+      const wToday = document.getElementById("walletTodayGold");
+      const wCurr = document.getElementById("walletCurrentGold");
+      const wTodayCop = document.getElementById("walletTodayCop");
+      const wCurrCop = document.getElementById("walletCurrentCop");
+      if (wToday) wToday.textContent = formatGold(todayEarnedGold);
+      if (wCurr) wCurr.textContent = formatGold(modelEarnings);
+      if (wTodayCop) wTodayCop.textContent = "≈ CO$" + (todayEarnedGold * 0.01 * 4100).toFixed(2);
+      if (wCurrCop) wCurrCop.textContent = "≈ CO$" + (modelEarnings * 0.01 * 4100).toFixed(2);
     }
     function toggleBeautyFilter() {
       appSettings.beauty = !appSettings.beauty;
