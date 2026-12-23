@@ -1465,91 +1465,15 @@
   <!-- 4. MENSAJES / VERIFICACION / EDITAR PERFIL -->
   <section id="view-messages" class="screen">
     <div class="topbar">
-      <span id="messagesTitle"><strong>Mensajes y Perfil</strong></span>
-      <span id="verifyStatusBadge" class="badge warn">Pendiente</span>
-    </div>
-
-    <div id="modelVerifyBox" class="box" style="display:none;">
-      <div class="row-between">
-        <strong>Verificación facial en vivo</strong>
-        <span class="muted">Requerida para modelos</span>
-      </div>
-      <div class="oval">
-        <video id="verifyVideo" autoplay muted playsinline style="display:none;"></video>
-        <img id="verifyPreview" alt="Selfie de verificación" style="display:none;" />
-        <span id="verifyHint">Toca "Activar cámara frontal" para comprobar tu rostro</span>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn" style="flex:1;" onclick="startVerifyCamera()">Activar cámara frontal</button>
-        <button type="button" class="btn primary" style="flex:1;" onclick="captureVerifySelfie()">Capturar selfie</button>
-      </div>
-      <div id="verifyMessage" class="muted" style="text-align:center;"></div>
-    </div>
-
-    <div id="modelProfileBox" class="box" style="display:none;">
-      <div class="row-between">
-        <strong>Mi perfil de Modelo</strong>
-        <span id="modelEarningsPill" class="badge ok">💰 Ganado: 0 Oro</span>
-      </div>
-      <div>
-        <label class="label" for="modAlias">Alias / Nombre público</label>
-        <input id="modAlias" type="text" placeholder="Ej: Valentina" />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label class="label" for="modAge">Edad</label>
-          <input id="modAge" type="number" min="18" max="65" value="23" />
-        </div>
-        <div>
-          <label class="label" for="modEthnicity">Etnia</label>
-          <select id="modEthnicity">
-            <option value="Latina">Latina</option>
-            <option value="Mestiza">Mestiza</option>
-            <option value="Blanca">Blanca</option>
-            <option value="Afrodescendiente">Afrodescendiente</option>
-            <option value="Asiática">Asiática</option>
-            <option value="Otra">Otra</option>
-          </select>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label class="label" for="modCity">Ciudad / País</label>
-          <input id="modCity" type="text" placeholder="Cúcuta, Colombia" />
-        </div>
-        <div>
-          <label class="label" for="modRate">Tarifa video (Oro/min)</label>
-          <input id="modRate" type="number" min="25" max="500" value="25" />
-        </div>
-      </div>
-      <div>
-        <label class="label" for="modBio">Sobre mí (qué hago, qué me gusta...)</label>
-        <textarea id="modBio" placeholder="Cuéntales a los usuarios sobre ti, tus gustos y cómo te gusta conversar..."></textarea>
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-        <strong>Preferencia de chat</strong>
-        <select id="modChatMode" onchange="toggleChatPriceInput()">
-          <option value="free">💬 Chat gratis (0 Oro por mensaje)</option>
-          <option value="paid">💰 Cobrar por mensaje respondido</option>
-        </select>
-        <div id="modChatPriceWrap" style="display:none;">
-          <label class="label" for="modChatPrice">Tarifa por turno de respuesta (Oro)</label>
-          <select id="modChatPrice">
-            <option value="0.2" selected>0.2 Oro (única tarifa)</option>
-          </select>
-          <div class="muted" style="font-size:10.5px;margin-top:3px;">Se cobra 0.2 Oro una sola vez por turno de respuesta (aunque la modelo divida en varios renglones o guiones), hasta 10 turnos pagos; luego gratis.</div>
-        </div>
-      </div>
-      <div>
-        <label class="label">Catálogo de fotos (sube desde tu celular)</label>
-        <input id="modPhotoInput" type="file" accept="image/*" multiple onchange="handleModelPhotos(event)" />
-        <div id="modPhotoGrid" class="photo-grid" style="margin-top:8px;"></div>
-      </div>
-      <button type="button" class="btn primary" onclick="saveModelProfile()">Guardar cambios de perfil</button>
+      <span id="messagesTitle"><strong>Mensajes</strong></span>
+      <span id="inboxCountBadge" class="badge ok">Inbox</span>
     </div>
 
     <div class="box">
-      <strong>Bandeja de mensajes</strong>
+      <div class="row-between">
+        <strong>Bandeja de mensajes</strong>
+        <span class="muted" style="font-size:11px;">Chats guardados y videollamadas</span>
+      </div>
       <div id="inboxList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </section>
@@ -1572,7 +1496,7 @@
             <div id="profileMetaLine" class="muted" style="color:#f3e8ff;font-size:11.5px;">♂ 29 · 🇨🇴 Colombia · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">Verificado</span></div>
           </div>
         </div>
-        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.22);" onclick="goNav('messages')">✏️ Perfil</button>
+        <button type="button" class="btn" style="padding:6px 10px;font-size:11.5px;background:rgba(255,255,255,0.22);" onclick="openWalletModelVerify()">✏️ Perfil</button>
       </div>
       <div id="modelRankBanner" style="display:none;background:rgba(0,0,0,0.24);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:8px 10px;font-size:12px;" class="row-between">
         <span id="modelRankText">🥉 Rango Bronce · Prioridad en listado</span>
@@ -1703,6 +1627,97 @@
     <div class="box">
       <strong>Avisos enviados al correo</strong>
       <div id="emailOutboxList" class="muted">Sin avisos enviados todavía.</div>
+    </div>
+
+    <div id="walletModelVerifySection" class="box" style="display:none;">
+      <button type="button" class="chato-menu-row" style="width:100%;background:var(--panel-2);padding:12px 14px;" onclick="toggleWalletModelVerifyPanel()">
+        <span>🛡️ Verificación de la modelo y estado</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span id="verifyStatusBadge" class="badge warn">Pendiente</span>
+          <span id="walletVerifyArrow" class="muted">▾</span>
+        </span>
+      </button>
+      <div id="walletModelVerifyPanel" style="display:none;flex-direction:column;gap:12px;margin-top:4px;">
+    <div id="modelVerifyBox" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Verificación facial en vivo</strong>
+        <span class="muted">Requerida para modelos</span>
+      </div>
+      <div class="oval">
+        <video id="verifyVideo" autoplay muted playsinline style="display:none;"></video>
+        <img id="verifyPreview" alt="Selfie de verificación" style="display:none;" />
+        <span id="verifyHint">Toca "Activar cámara frontal" para comprobar tu rostro</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" style="flex:1;" onclick="startVerifyCamera()">Activar cámara frontal</button>
+        <button type="button" class="btn primary" style="flex:1;" onclick="captureVerifySelfie()">Capturar selfie</button>
+      </div>
+      <div id="verifyMessage" class="muted" style="text-align:center;"></div>
+    </div>
+
+    <div id="modelProfileBox" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Mi perfil de Modelo</strong>
+        <span id="modelEarningsPill" class="badge ok">💰 Ganado: 0 Oro</span>
+      </div>
+      <div>
+        <label class="label" for="modAlias">Alias / Nombre público</label>
+        <input id="modAlias" type="text" placeholder="Ej: Valentina" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="modAge">Edad</label>
+          <input id="modAge" type="number" min="18" max="65" value="23" />
+        </div>
+        <div>
+          <label class="label" for="modEthnicity">Etnia</label>
+          <select id="modEthnicity">
+            <option value="Latina">Latina</option>
+            <option value="Mestiza">Mestiza</option>
+            <option value="Blanca">Blanca</option>
+            <option value="Afrodescendiente">Afrodescendiente</option>
+            <option value="Asiática">Asiática</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="label" for="modCity">Ciudad / País</label>
+          <input id="modCity" type="text" placeholder="Cúcuta, Colombia" />
+        </div>
+        <div>
+          <label class="label" for="modRate">Tarifa video (Oro/min)</label>
+          <input id="modRate" type="number" min="25" max="500" value="25" />
+        </div>
+      </div>
+      <div>
+        <label class="label" for="modBio">Sobre mí (qué hago, qué me gusta...)</label>
+        <textarea id="modBio" placeholder="Cuéntales a los usuarios sobre ti, tus gustos y cómo te gusta conversar..."></textarea>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <strong>Preferencia de chat</strong>
+        <select id="modChatMode" onchange="toggleChatPriceInput()">
+          <option value="free">💬 Chat gratis (0 Oro por mensaje)</option>
+          <option value="paid">💰 Cobrar por mensaje respondido</option>
+        </select>
+        <div id="modChatPriceWrap" style="display:none;">
+          <label class="label" for="modChatPrice">Tarifa por turno de respuesta (Oro)</label>
+          <select id="modChatPrice">
+            <option value="0.2" selected>0.2 Oro (única tarifa)</option>
+          </select>
+          <div class="muted" style="font-size:10.5px;margin-top:3px;">Se cobra 0.2 Oro una sola vez por turno de respuesta (aunque la modelo divida en varios renglones o guiones), hasta 10 turnos pagos; luego gratis.</div>
+        </div>
+      </div>
+      <div>
+        <label class="label">Catálogo de fotos (sube desde tu celular)</label>
+        <input id="modPhotoInput" type="file" accept="image/*" multiple onchange="handleModelPhotos(event)" />
+        <div id="modPhotoGrid" class="photo-grid" style="margin-top:8px;"></div>
+      </div>
+      <button type="button" class="btn primary" onclick="saveModelProfile()">Guardar cambios de perfil</button>
+    </div>
+
+      </div>
     </div>
   </section>
 
@@ -2247,6 +2262,24 @@
       el.classList.add("active");
     }
 
+    function toggleWalletModelVerifyPanel() {
+      const panel = document.getElementById("walletModelVerifyPanel");
+      const arrow = document.getElementById("walletVerifyArrow");
+      if (!panel) return;
+      const isOpen = panel.style.display === "flex";
+      panel.style.display = isOpen ? "none" : "flex";
+      if (arrow) arrow.textContent = isOpen ? "▾" : "▴";
+    }
+    function openWalletModelVerify() {
+      goNav("wallet");
+      const sec = document.getElementById("walletModelVerifySection");
+      const panel = document.getElementById("walletModelVerifyPanel");
+      const arrow = document.getElementById("walletVerifyArrow");
+      if (sec) sec.style.display = "flex";
+      if (panel) panel.style.display = "flex";
+      if (arrow) arrow.textContent = "▴";
+      setTimeout(() => sec?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    }
     function syncRoleWalletUI() {
       const isFemale = currentRole === "female";
       const rec = document.getElementById("userRechargeBox");
@@ -2262,6 +2295,8 @@
       if (rec) rec.style.display = isFemale ? "none" : "block";
       if (vipC) vipC.style.display = isFemale ? "none" : "flex";
       if (wd) wd.style.display = isFemale ? "flex" : "none";
+      const wmv = document.getElementById("walletModelVerifySection");
+      if (wmv) wmv.style.display = isFemale ? "flex" : "none";
       if (promo) promo.style.display = isFemale ? "none" : "flex";
       if (quickGrid) quickGrid.style.display = isFemale ? "none" : "grid";
       if (bonusRow) bonusRow.style.display = isFemale ? "none" : "flex";
@@ -2300,7 +2335,7 @@
             al.textContent = alias[0].toUpperCase();
           }
         }
-        if (meta) meta.innerHTML = `♀ ${age} · ${city} · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="goNav('messages')">${document.getElementById("verifyStatusBadge")?.textContent || "Verificada"}</span>`;
+        if (meta) meta.innerHTML = `♀ ${age} · ${city} · <span style="background:rgba(255,255,255,0.22);padding:1px 7px;border-radius:999px;" onclick="openWalletModelVerify()">${document.getElementById("verifyStatusBadge")?.textContent || "Verificada"}</span>`;
         const mr = getModelRank(modelEarnings);
         const sorted = [...MODELS].sort((a, b) => (b.earnings || 0) - (a.earnings || 0));
         const pos = Math.max(1, sorted.findIndex(m => m.id === "mod_me") + 1);
@@ -2447,7 +2482,7 @@
         navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
         document.getElementById("modelVerifyBox").style.display = "flex";
         document.getElementById("modelProfileBox").style.display = "flex";
-        document.getElementById("messagesTitle").innerHTML = "<strong>Verificación y Perfil</strong>";
+        document.getElementById("messagesTitle").innerHTML = "<strong>Mensajes</strong>";
         goNav("messages");
       } else {
         navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
@@ -2626,6 +2661,8 @@
     }
     function renderInbox() {
       const list = document.getElementById("inboxList"); const entries = Object.keys(dmThreads);
+      const badge = document.getElementById("inboxCountBadge");
+      if (badge) badge.textContent = entries.length ? `${entries.length} chat${entries.length === 1 ? "" : "s"}` : "Inbox";
       if (!entries.length) { list.innerHTML = `<div class="muted">No hay conversaciones abiertas.</div>`; return; }
       const source = currentRole === "female" ? ACTIVE_USERS : MODELS;
       list.innerHTML = entries.map(id => { const p = source.find(x => x.id === id) || { id, name: id }; const last = dmThreads[id][dmThreads[id].length - 1]; return `<div class="list-item" style="cursor:pointer;" onclick="openDmById('${id}')"><div class="row-between"><strong>${p.name}</strong><span class="muted">${dmThreads[id].length} msg</span></div><div class="muted">${last ? last.text : ""}</div></div>`; }).join("");
@@ -2859,6 +2896,10 @@
       const payload = { text, lang: myLangSelect.value || "es", senderId: myId, ts: now }; chatInputEl.value = "";
       const localKey = "local_" + now + "_" + Math.random().toString(36).slice(2, 6);
       roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false }); renderChatMessage(localKey, payload, text, false);
+      if (activeCallProfileId) {
+        if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
+        dmThreads[activeCallProfileId].push({ from: "me", text, meta: `Videollamada · ${payload.lang.toUpperCase()}` });
+      }
       if (activeMessagesRef) await activeMessagesRef.push(payload);
     }
     function escucharMensajesSala(salaRef) {
@@ -2869,6 +2910,11 @@
         roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false }); renderChatMessage(key, val, val.text, false);
         const translated = await translateAuto(val.text, val.lang, targetLang);
         const current = roomMsgStore.get(key); if (current) { current.translated = translated; renderChatMessage(key, val, translated, current.showOriginal); }
+        if (activeCallProfileId) {
+          if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
+          const displayTxt = translated && translated !== val.text ? `${translated} (${val.text})` : val.text;
+          dmThreads[activeCallProfileId].push({ from: "them", text: displayTxt, meta: `Videollamada · ${(val.lang || "auto").toUpperCase()}` });
+        }
       });
     }
     async function onLangChange() {
@@ -3519,7 +3565,7 @@
         navLastBtn.dataset.view = "wallet"; navLastBtn.onclick = () => goNav("wallet");
         document.getElementById("modelVerifyBox").style.display = "flex";
         document.getElementById("modelProfileBox").style.display = "flex";
-        document.getElementById("messagesTitle").innerHTML = "<strong>Mensaje y Verificación</strong>";
+        document.getElementById("messagesTitle").innerHTML = "<strong>Mensajes</strong>";
         if (!fwState.completed) {
           openFemaleOnboarding();
           return;
