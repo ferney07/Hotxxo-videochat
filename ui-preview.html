@@ -222,7 +222,17 @@
       justify-content: center;
       font-size: 11px;
       color: var(--muted);
-      z-index: 3;
+      z-index: 6;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s ease;
+    }
+    .pip.dragging {
+      cursor: grabbing;
+      border-color: #fde047;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      transition: none;
     }
     video.local-video {
       width: 100%;
@@ -1403,10 +1413,7 @@
         <video id="localVideo" class="local-video" autoplay muted playsinline></video>
       </div>
       <div id="fxLayer" class="fx-layer"></div>
-      <div class="floating-promo-stack">
-        <button type="button" class="promo-float-btn" onclick="openBonusSheet()"><span>🎁</span><span>7d</span></button>
-        <button type="button" class="promo-float-btn" style="background:linear-gradient(145deg,#f59e0b,#ea580c);" onclick="goNav('wallet')"><span>60%</span><span>OFF</span></button>
-      </div>
+
       <button id="globeLauncher" type="button" class="globe-launcher" onclick="buscarPareja()" aria-label="Buscar en zona aleatoria">
         <div class="globe-stage">
           <div class="globe-orbit"></div>
@@ -1426,7 +1433,8 @@
         </div>
         <div id="favBar" class="fav-bar" aria-label="Favoritos de regalos"></div>
         <div class="controls">
-          <button id="btnSiguiente" type="button" class="btn primary chato-start-cta" disabled onclick="buscarPareja()">🎥 Inicio · Gratis</button>
+          <button id="btnSiguiente" type="button" class="btn primary chato-start-cta" disabled onclick="buscarPareja()">🎥 Iniciar llamada</button>
+          <button id="btnColgar" type="button" class="btn danger" style="display:none;padding:10px 12px;" title="Colgar llamada" onclick="colgarLlamadaManual()">✕ Colgar</button>
           <button id="btnMicro" type="button" class="btn" onclick="toggleMic()">Mic: ON</button>
           <button id="btnCamara" type="button" class="btn" onclick="switchCamera()">Cámara</button>
           <button type="button" class="btn gift-btn" aria-label="Abrir favoritos de regalos" onclick="toggleFavBar()">🎁</button>
@@ -1600,6 +1608,14 @@
       </div>
     </div>
 
+        <div id="walletPromoBox" class="box" style="background:linear-gradient(135deg,rgba(255,59,127,0.14),rgba(245,158,11,0.14));border-color:rgba(250,204,21,0.35);">
+      <div class="row-between"><strong>Promos y Bonos</strong><span class="badge ok">Movido de Azar</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn" style="background:linear-gradient(135deg,#7c5cff,#ff3b7f);padding:11px;" onclick="openBonusSheet()">🎁 Bono 7 días</button>
+        <button type="button" class="btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b0d12;font-weight:800;padding:11px;" onclick="document.getElementById('userRechargeBox')?.scrollIntoView({behavior:'smooth'})">🔥 60% OFF Tokens</button>
+      </div>
+    </div>
+
     <div id="userRechargeBox" class="box">
       <strong>Paquetes de Recarga (Oro)</strong>
       <div class="recharge-grid">
@@ -1741,10 +1757,10 @@
         <span>Sobre mí</span>
         <div id="pfBio" style="font-size:12.5px;line-height:1.35;"></div>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div id="pfActionsRow" style="display:flex;gap:8px;">
         <button id="pfCallBtn" type="button" class="btn primary" style="flex:1;" onclick="startCallFromProfile()">Llamar ahora</button>
         <button type="button" class="btn" style="flex:1;" onclick="openDmFromProfile()">Escribir</button>
-        <button type="button" class="btn gift-btn" onclick="giftFromProfile()">🎁</button>
+        <button id="pfGiftBtn" type="button" class="btn gift-btn" onclick="giftFromProfile()">🎁</button>
       </div>
     </div>
   </div>
@@ -1761,7 +1777,9 @@
         <button type="button" onclick="closeDmSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div id="dmThread" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+      <input id="dmPhotoInput" type="file" accept="image/*" style="display:none;" onchange="handleDmPhotoUpload(event)" />
       <form style="display:flex;gap:6px;" onsubmit="sendDirectMessage(event)">
+        <button type="button" class="btn" style="padding:8px 10px;" title="Enviar foto" onclick="document.getElementById('dmPhotoInput').click()">📷</button>
         <input id="dmInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" />
         <button type="submit" class="btn primary">Enviar</button>
       </form>
@@ -2115,7 +2133,7 @@
     let localStream = null, verifyStream = null, pc = null, pendingCandidates = [];
     const myId = "user_" + Math.random().toString(36).substring(2, 9);
     let facingModeActual = "user", microActivo = true;
-    let activeSalaRef = null, activeGiftsRef = null, activeMessagesRef = null, roomStartTime = 0;
+    let activeSalaRef = null, activeGiftsRef = null, activeMessagesRef = null, activeEarningsRef = null, roomStartTime = 0;
 
     let currentRole = "male";
     let currentEmail = "";
@@ -2450,6 +2468,8 @@
       strip.innerHTML = p.photos.map((ph, idx) => `<div class="thumb-mini ${idx === 0 ? "active" : ""}" style="${ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`).join("");
       setHeroPhoto(0, strip.firstElementChild);
       document.getElementById("pfCallBtn").textContent = currentRole === "female" ? "Invitar a llamada" : "Llamar ahora";
+      const pfGiftBtn = document.getElementById("pfGiftBtn");
+      if (pfGiftBtn) pfGiftBtn.style.display = currentRole === "female" ? "none" : "inline-flex";
       document.getElementById("profileSheetBackdrop").classList.add("open");
     }
 
@@ -2489,7 +2509,7 @@
     function closeDmSheet() { document.getElementById("dmSheetBackdrop").classList.remove("open"); renderInbox(); }
     function renderDmThread() {
       if (!activeDmTarget) return; const msgs = dmThreads[activeDmTarget.id] || []; const el = document.getElementById("dmThread");
-      el.innerHTML = msgs.length ? msgs.map(m => `<div class="msg-item ${m.from === "me" ? "me" : ""}" style="max-width:85%;"><div>${m.text}</div><div class="msg-meta">${m.meta || ""}</div></div>`).join("") : `<div class="muted" style="text-align:center;padding:12px 0;">Aún no hay mensajes. ¡Escribe el primero!</div>`;
+      el.innerHTML = msgs.length ? msgs.map(m => `<div class="msg-item ${m.from === "me" ? "me" : ""}" style="max-width:85%;">${m.imgData ? `<img src="${m.imgData}" alt="Foto enviada" style="max-width:190px;border-radius:10px;display:block;margin-bottom:4px;" />` : ""}<div>${m.text || ""}</div><div class="msg-meta">${m.meta || ""}</div></div>`).join("") : `<div class="muted" style="text-align:center;padding:12px 0;">Aún no hay mensajes. ¡Escribe el primero!</div>`;
       el.scrollTop = el.scrollHeight;
     }
     function sendDirectMessage(e) {
@@ -2587,65 +2607,77 @@
       } catch (_) { return 0; }
     }
     function stopBillingMonitor() { if (callInterval) { clearInterval(callInterval); callInterval = null; } billingPill.style.display = "none"; }
+    function hangupCallAuto(reasonMsg) {
+      showToast(reasonMsg || "Llamada finalizada por saldo insuficiente");
+      setEstado(reasonMsg || "Llamada finalizada por saldo insuficiente.");
+      stopBillingMonitor();
+      limpiarConexion();
+    }
+    function syncStartCallButtonLabel() {
+      const btn = document.getElementById("btnSiguiente");
+      if (!btn) return;
+      const tickets = (vipFreeRandomCall || 0) + (ticketMatch || 0);
+      btn.textContent = tickets > 0 ? `🎥 Iniciar (🎫 ${tickets})` : "🎥 Iniciar llamada";
+    }
     function startBillingMonitor() {
       stopBillingMonitor(); callSeconds = 0; callChargedGold = 0; callBlackSamples = 0; callTotalSamples = 0;
-      let previewCharged = false;
+      let trialConsumed = false;
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
       const baseRate = Math.max(25, Number(model?.rate || 25));
-      billingPill.style.display = "block";
+      const minuteRate = isRandomCallMode ? 20 : baseRate;
+      billingPill.style.display = "block"; setColgarVisible(true);
       callInterval = setInterval(() => {
         callSeconds += 1;
         if (callSeconds % 5 === 0) { callTotalSamples += 1; if (sampleRemoteBrightness() < 14) callBlackSamples += 1; }
         const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0"), ss = String(callSeconds % 60).padStart(2, "0");
         if (currentRole === "male") {
-          if (!previewCharged) {
-            previewCharged = true;
-            if (vipFreeRandomCall > 0) {
-              vipFreeRandomCall -= 1;
-              showToast("Vista previa 15s gratis VIP aplicada");
-              renderVipUI();
-            } else {
-              const previewFee = 3;
-              if (userGold < previewFee) {
-                showToast("Saldo insuficiente para los 3 Oro de vista previa");
-                stopBillingMonitor();
-                limpiarConexion();
-                return;
+          if (callSeconds <= 15) {
+            if (!trialConsumed) {
+              trialConsumed = true;
+              if (vipFreeRandomCall > 0) {
+                vipFreeRandomCall -= 1;
+                showToast("Prueba gratis 15s (VIP) activa");
+                renderVipUI();
+                syncStartCallButtonLabel();
+              } else if (ticketMatch > 0) {
+                ticketMatch -= 1;
+                showToast("Prueba gratis 15s (Boleto) activa");
+                updatePackBadges();
+                syncStartCallButtonLabel();
+              } else {
+                const previewFee = 3;
+                if (userGold < previewFee) {
+                  hangupCallAuto("Saldo insuficiente para los 3 Oro iniciales");
+                  return;
+                }
+                userGold = Math.round((userGold - previewFee) * 100) / 100;
+                callChargedGold += previewFee;
+                recordSpend(previewFee);
+                const cut = Math.round(previewFee * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+                platformRevenue = Math.round((platformRevenue + (previewFee - cut)) * 100) / 100;
+                if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
+                addLedger(`Ingreso sala (3 Oro) con ${model?.name || "sala"}`, -previewFee, "Entrada");
+                if (activeEarningsRef) activeEarningsRef.push({ senderId: myId, cut, label: "Ingreso sala (3 Oro)", ts: Date.now() });
+                updateBalanceUI();
               }
-              userGold = Math.round((userGold - previewFee) * 100) / 100;
-              callChargedGold += previewFee;
-              recordSpend(previewFee);
-              const cut = Math.round(previewFee * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-              platformRevenue = Math.round((platformRevenue + (previewFee - cut)) * 100) / 100;
-              if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
-              addLedger(`Vista previa 15s (3 Oro) con ${model?.name || "sala"}`, -previewFee, "Vista previa");
-              updateBalanceUI();
             }
           } else if (callSeconds === 16 || (callSeconds > 16 && (callSeconds - 16) % 60 === 0)) {
-            const minuteRate = isRandomCallMode ? 20 : baseRate;
-            if (vipFreeVideoPass > 0 && callSeconds === 16) {
-              vipFreeVideoPass -= 1;
-              showToast("Pase 1 min video gratis VIP aplicado");
-              renderVipUI();
-            } else {
-              if (userGold < minuteRate) {
-                showToast("Saldo insuficiente para continuar el minuto");
-                stopBillingMonitor();
-                limpiarConexion();
-                return;
-              }
-              userGold = Math.round((userGold - minuteRate) * 100) / 100;
-              callChargedGold += minuteRate;
-              recordSpend(minuteRate);
-              const cut = Math.round(minuteRate * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-              platformRevenue = Math.round((platformRevenue + (minuteRate - cut)) * 100) / 100;
-              if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
-              addLedger(`Minuto video (${minuteRate}/min) con ${model?.name || "sala"}`, -minuteRate, isRandomCallMode ? "Azar" : "Privado");
-              updateBalanceUI();
+            if (userGold < minuteRate) {
+              hangupCallAuto(`Saldo insuficiente (${minuteRate} Oro/min). Llamada colgada.`);
+              return;
             }
+            userGold = Math.round((userGold - minuteRate) * 100) / 100;
+            callChargedGold += minuteRate;
+            recordSpend(minuteRate);
+            const cut = Math.round(minuteRate * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+            platformRevenue = Math.round((platformRevenue + (minuteRate - cut)) * 100) / 100;
+            if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
+            addLedger(`Minuto video (${minuteRate}/min) con ${model?.name || "sala"}`, -minuteRate, isRandomCallMode ? "Azar" : "Privado");
+            if (activeEarningsRef) activeEarningsRef.push({ senderId: myId, cut, label: `Minuto video (${minuteRate}/min)`, ts: Date.now() });
+            updateBalanceUI();
           }
         }
-        const phaseTxt = callSeconds <= 15 ? "Vista previa 15s" : (isRandomCallMode ? "20/min" : `${baseRate}/min`);
+        const phaseTxt = callSeconds <= 15 ? "Prueba 15s" : (isRandomCallMode ? "20/min" : `${baseRate}/min`);
         billingPill.textContent = `⏱ ${mm}:${ss} · ${phaseTxt} · -${callChargedGold} Oro`;
       }, 1000);
     }
@@ -2701,9 +2733,19 @@
 
     async function agregarCandidatoSeguro(cand) { if (!cand || !pc) return; if (pc.remoteDescription?.type) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {} } else pendingCandidates.push(cand); }
     async function vaciarColaCandidatos() { while (pendingCandidates.length && pc?.remoteDescription) { const c = pendingCandidates.shift(); try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} } }
-    function limpiarListenersSala() { if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); } if (activeGiftsRef) activeGiftsRef.off(); if (activeMessagesRef) activeMessagesRef.off(); }
+    function limpiarListenersSala() { if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); } if (activeGiftsRef) activeGiftsRef.off(); if (activeMessagesRef) activeMessagesRef.off(); if (activeEarningsRef) activeEarningsRef.off(); }
     function setGlobeState(mode) { const g = document.getElementById("globeLauncher"); const l = document.getElementById("globeLabel"); if (!g || !l) return; if (mode === "hidden") { g.classList.add("hidden"); g.classList.remove("searching"); } else if (mode === "searching") { g.classList.remove("hidden"); g.classList.add("searching"); l.textContent = currentRole === "female" ? "Buscando usuario..." : "Buscando modelo..."; } else { g.classList.remove("hidden"); g.classList.remove("searching"); l.textContent = "Toca la Tierra para buscar"; } }
-    function limpiarConexion() { setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
+    function colgarLlamadaManual() {
+      stopBillingMonitor();
+      limpiarConexion();
+      setEstado("Llamada finalizada.");
+      showToast("Llamada colgada");
+    }
+    function setColgarVisible(show) {
+      const b = document.getElementById("btnColgar");
+      if (b) b.style.display = show ? "inline-flex" : "none";
+    }
+    function limpiarConexion() { setColgarVisible(false); setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
     function isEmojiOnly(text) { return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "").length === 0; }
     async function translateAuto(text, sourceLang, targetLang) {
       const clean = (text || "").trim(); if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) return clean;
@@ -2748,7 +2790,23 @@
       activeGiftsRef.on("child_added", snap => {
         const val = snap.val(); if (!val?.giftId || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
         const g = GIFTS.find(x => x.id === val.giftId);
-        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE)); modelEarnings += cut; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (70%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (70%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+      });
+    }
+    function escucharGananciasSala(salaRef) {
+      if (activeEarningsRef) activeEarningsRef.off();
+      activeEarningsRef = salaRef.child("earnings");
+      activeEarningsRef.on("child_added", snap => {
+        const val = snap.val();
+        if (!val || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
+        if (currentRole === "female" && Number(val.cut) > 0) {
+          const cut = Math.round(Number(val.cut) * 100) / 100;
+          modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
+          todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
+          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (70%)");
+          updateBalanceUI();
+          showToast(`+${cut} Oro por llamada`);
+        }
       });
     }
     async function iniciarCamara() {
@@ -2756,10 +2814,27 @@
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Sin soporte de cámara.");
         if (localStream) localStream.getTracks().forEach(t => t.stop());
-        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingModeActual, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: true });
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingModeActual, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+        });
         videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user");
-        localStream.getAudioTracks().forEach(t => { t.enabled = microActivo; }); await videoLocal.play().catch(() => {});
-        btnSiguiente.disabled = false; setEstado("Cámara activa. Toca Buscar / Siguiente.");
+        microActivo = true;
+        localStream.getAudioTracks().forEach(t => { t.enabled = true; });
+        btnMicro.textContent = "Mic: ON";
+        const vTrack = localStream.getVideoTracks()[0];
+        if (vTrack) {
+          vTrack.onended = () => {
+            if (pc && pc.connectionState !== "closed") {
+              setEstado("Cámara interrumpida, reconectando...");
+              switchCamera().catch(() => {});
+            }
+          };
+        }
+        await videoLocal.play().catch(() => {});
+        btnSiguiente.disabled = false;
+        syncStartCallButtonLabel();
+        setEstado("Cámara y micrófono activos.");
       } catch (err) { setEstado("Error cámara/mic: " + (err.name || "") + " - " + err.message); }
     }
     function toggleMic() { if (!localStream) return; const a = localStream.getAudioTracks(); if (!a.length) return; microActivo = !microActivo; a.forEach(t => { t.enabled = microActivo; }); btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF"; }
@@ -2789,11 +2864,21 @@
     async function buscarPareja() { isRandomCallMode = true; setGlobeState("searching");
       if (!localStream) { await iniciarCamara(); if (!localStream) return; }
       try { limpiarConexion(); } catch (_) {} roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
-      const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef);
+      const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef); escucharGananciasSala(salaRef);
       const data = (await salaRef.once("value")).val();
       pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
       pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
-      pc.ontrack = e => { if (e.streams?.[0]) { videoRemoto.srcObject = e.streams[0]; videoRemoto.play().catch(() => {}); setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } };
+      pc.ontrack = e => {
+        if (e.streams?.[0]) {
+          videoRemoto.srcObject = e.streams[0];
+          videoRemoto.muted = false;
+          videoRemoto.playsInline = true;
+          videoRemoto.play().catch(() => {});
+          setGlobeState("hidden");
+          setEstado("¡Conectado en videollamada!");
+          startBillingMonitor();
+        }
+      };
       if (data?.offer && data.creator !== myId && !data.answer) {
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await vaciarColaCandidatos();
@@ -3005,7 +3090,7 @@
       }
     }
     function useVideoTicket() { if (ticketVideo <= 0) { showToast("No tienes boletos de video"); return; } ticketVideo -= 1; vipFreeVideoPass += 1; updatePackBadges(); switchPackTab("props"); showToast("Boleto de video activado (+1 min gratis)"); }
-    function updatePackBadges() { const b = document.getElementById("packCountBadge"); if (b) b.textContent = String(ticketVideo + ticketMatch); }
+    function updatePackBadges() { const b = document.getElementById("packCountBadge"); if (b) b.textContent = String(ticketVideo + ticketMatch); syncStartCallButtonLabel(); }
     function getCurrentLevel() { let cur = LEVEL_TIERS[0]; for (const tier of LEVEL_TIERS) if (totalSpentGold >= tier.req) cur = tier; return cur.lv; }
     function openLevelsSheet() {
       const lv = getCurrentLevel(), nextTier = LEVEL_TIERS[Math.min(LEVEL_TIERS.length - 1, lv + 1)];
@@ -3526,16 +3611,100 @@
       if (!toolbar) {
         toolbar = document.createElement("div");
         toolbar.className = "dm-toolbar-row";
+        const extraBtn = currentRole === "female"
+          ? `<button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">📷</button>`
+          : `<button type="button" class="dm-tool-btn" onclick="closeDmSheet();openGiftSheet();">🎁</button>`;
         toolbar.innerHTML = `
           <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmInput').value += ' 😘'">😊</button>
-          <button type="button" class="dm-tool-btn" onclick="showToast('Adjuntar foto en chat listo')">🖼️</button>
+          <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">🖼️</button>
           <button type="button" class="dm-tool-btn" onclick="closeDmSheet();startCallFromProfile();">📹</button>
-          <button type="button" class="dm-tool-btn" onclick="closeDmSheet();openGiftSheet();">🎁</button>
+          ${extraBtn}
         `;
         const simBtn = document.getElementById("dmSimReplyBtn");
         sheet.insertBefore(toolbar, simBtn);
       }
     };
+
+
+    (function initDraggablePip() {
+      const pip = document.querySelector(".pip");
+      const stage = document.getElementById("stage");
+      if (!pip || !stage) return;
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function setPos(left, top) {
+        const pad = 10;
+        const maxLeft = Math.max(pad, stage.clientWidth - pip.offsetWidth - pad);
+        const maxTop = Math.max(pad, stage.clientHeight - pip.offsetHeight - pad);
+        const clampedLeft = Math.min(maxLeft, Math.max(pad, left));
+        const clampedTop = Math.min(maxTop, Math.max(pad, top));
+        pip.style.left = clampedLeft + "px";
+        pip.style.top = clampedTop + "px";
+        pip.style.right = "auto";
+        pip.style.bottom = "auto";
+      }
+
+      pip.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        pip.classList.add("dragging");
+        pip.setPointerCapture(e.pointerId);
+        const rect = pip.getBoundingClientRect();
+        const sRect = stage.getBoundingClientRect();
+        origLeft = rect.left - sRect.left;
+        origTop = rect.top - sRect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        setPos(origLeft, origTop);
+        e.stopPropagation();
+      });
+
+      pip.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        setPos(origLeft + (e.clientX - startX), origTop + (e.clientY - startY));
+        e.stopPropagation();
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        pip.classList.remove("dragging");
+        const rect = pip.getBoundingClientRect();
+        const sRect = stage.getBoundingClientRect();
+        const curLeft = rect.left - sRect.left;
+        const curTop = rect.top - sRect.top;
+        const pad = 10;
+        const snapLeft = (curLeft + pip.offsetWidth / 2) < stage.clientWidth / 2 ? pad : (stage.clientWidth - pip.offsetWidth - pad);
+        const midTop = stage.clientHeight * 0.45;
+        const snapTop = curTop < midTop ? 44 : Math.max(44, stage.clientHeight - pip.offsetHeight - 118);
+        setPos(snapLeft, snapTop);
+        if (e && pip.hasPointerCapture?.(e.pointerId)) {
+          try { pip.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+      pip.addEventListener("pointerup", endDrag);
+      pip.addEventListener("pointercancel", endDrag);
+    })();
+
+
+    function handleDmPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !activeDmTarget) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (!dmThreads[activeDmTarget.id]) dmThreads[activeDmTarget.id] = [];
+        dmThreads[activeDmTarget.id].push({
+          from: "me",
+          text: "📷 Foto",
+          imgData: ev.target.result,
+          meta: "Enviada · ahora"
+        });
+        turnOpenForBilling[activeDmTarget.id] = true;
+        renderDmThread();
+        showToast("Foto enviada al chat");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
 
     renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
   </script>
