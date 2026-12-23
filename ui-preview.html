@@ -2234,6 +2234,7 @@
       const hg = document.getElementById("hudGoldNum"); if (hg) hg.textContent = formatGold(val); syncFemaleHud();
       const tg = document.getElementById("tileGoldText"); if (tg) tg.textContent = formatGold(val) + " Oro";
       const lb = document.getElementById("levelBadge"); if (lb) lb.textContent = "Lv " + getCurrentLevel();
+      updatePackBadges();
       const dn = document.getElementById("profileDisplayName"); if (dn && currentEmail) dn.textContent = currentEmail.split("@")[0];
       const al = document.getElementById("profileAvatarLetter"); if (al && currentEmail) al.textContent = currentEmail.trim()[0].toUpperCase();
     }
@@ -2616,6 +2617,10 @@
     function syncStartCallButtonLabel() {
       const btn = document.getElementById("btnSiguiente");
       if (!btn) return;
+      if (currentRole === "female") {
+        btn.textContent = "🎥 Iniciar";
+        return;
+      }
       const tickets = (vipFreeRandomCall || 0) + (ticketMatch || 0);
       btn.textContent = tickets > 0 ? `🎥 Iniciar (🎫 ${tickets})` : "🎥 Iniciar llamada";
     }
@@ -2634,7 +2639,9 @@
           if (callSeconds <= 15) {
             if (!trialConsumed) {
               trialConsumed = true;
-              if (vipFreeRandomCall > 0) {
+              if (currentRole === "female") {
+                // Modelo: acceso libre y sin descuento de tickets ni saldo
+              } else if (vipFreeRandomCall > 0) {
                 vipFreeRandomCall -= 1;
                 showToast("Prueba gratis 15s (VIP) activa");
                 renderVipUI();
@@ -3090,7 +3097,11 @@
       }
     }
     function useVideoTicket() { if (ticketVideo <= 0) { showToast("No tienes boletos de video"); return; } ticketVideo -= 1; vipFreeVideoPass += 1; updatePackBadges(); switchPackTab("props"); showToast("Boleto de video activado (+1 min gratis)"); }
-    function updatePackBadges() { const b = document.getElementById("packCountBadge"); if (b) b.textContent = String(ticketVideo + ticketMatch); syncStartCallButtonLabel(); }
+    function updatePackBadges() {
+      const b = document.getElementById("packCountBadge");
+      if (b) b.textContent = currentRole === "female" ? "∞" : String(ticketVideo + ticketMatch);
+      syncStartCallButtonLabel();
+    }
     function getCurrentLevel() { let cur = LEVEL_TIERS[0]; for (const tier of LEVEL_TIERS) if (totalSpentGold >= tier.req) cur = tier; return cur.lv; }
     function openLevelsSheet() {
       const lv = getCurrentLevel(), nextTier = LEVEL_TIERS[Math.min(LEVEL_TIERS.length - 1, lv + 1)];
