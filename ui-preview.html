@@ -3134,43 +3134,110 @@
         }
       });
     }
+    async function syncMediaTracksToPeer(stream) {
+      if (!pc || !stream) return;
+      const vTrack = stream.getVideoTracks()[0] || null;
+      const aTrack = stream.getAudioTracks()[0] || null;
+
+      const senders = pc.getSenders();
+      const vSender = senders.find(s => s.track?.kind === "video") || senders.find(s => !s.track && s.dtmf === undefined);
+      const aSender = senders.find(s => s.track?.kind === "audio");
+
+      if (vTrack) {
+        if (vSender) await vSender.replaceTrack(vTrack);
+        else pc.addTrack(vTrack, stream);
+      }
+      if (aTrack) {
+        if (aSender) await aSender.replaceTrack(aTrack);
+        else pc.addTrack(aTrack, stream);
+      }
+    }
+
+    async function ensureAudioTrackAlive() {
+      if (!localStream) return null;
+      let aTrack = localStream.getAudioTracks()[0] || null;
+      if (!aTrack || aTrack.readyState === "ended") {
+        const audioAttempts = [
+          { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+          true
+        ];
+        for (const ac of audioAttempts) {
+          try {
+            const aStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: ac });
+            const fresh = aStream.getAudioTracks()[0];
+            if (fresh) {
+              localStream.getAudioTracks().forEach(t => { try { t.stop(); localStream.removeTrack(t); } catch (_) {} });
+              localStream.addTrack(fresh);
+              aTrack = fresh;
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+      if (aTrack) {
+        aTrack.enabled = microActivo;
+        aTrack.onended = () => {
+          if (pc && pc.connectionState !== "closed") {
+            ensureAudioTrackAlive().then(() => syncMediaTracksToPeer(localStream)).catch(() => {});
+          }
+        };
+      }
+      return aTrack;
+    }
+
     async function iniciarCamara() {
       setEstado("Solicitando permiso de cámara y micrófono...");
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Sin soporte de cámara.");
         if (localStream) localStream.getTracks().forEach(t => t.stop());
-        const videoConstraints = [
-          { facingMode: { ideal: facingModeActual }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
-          { facingMode: facingModeActual },
-          true
+
+        const combinedAttempts = [
+          {
+            video: { facingMode: { ideal: facingModeActual }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          },
+          {
+            video: { facingMode: facingModeActual },
+            audio: true
+          }
         ];
-        let gotVideoStream = null;
-        for (const vc of videoConstraints) {
+
+        let stream = null;
+        for (const c of combinedAttempts) {
           try {
-            gotVideoStream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: false });
-            if (gotVideoStream && gotVideoStream.getVideoTracks().length) break;
+            stream = await navigator.mediaDevices.getUserMedia(c);
+            if (stream && stream.getVideoTracks().length) break;
           } catch (_) {}
         }
-        if (!gotVideoStream) throw new Error("Cámara no disponible en este dispositivo (verifica permisos o apps que la bloquean).");
-        let gotAudioTrack = null;
-        const audioConstraints = [
-          { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
-          { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-          true
-        ];
-        for (const ac of audioConstraints) {
-          try {
-            const aStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: ac });
-            gotAudioTrack = aStream.getAudioTracks()[0] || null;
-            if (gotAudioTrack) break;
-          } catch (_) {}
+
+        if (!stream) {
+          const videoConstraints = [
+            { facingMode: { ideal: facingModeActual }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+            { facingMode: facingModeActual },
+            true
+          ];
+          for (const vc of videoConstraints) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: false });
+              if (stream && stream.getVideoTracks().length) break;
+            } catch (_) {}
+          }
         }
-        localStream = gotVideoStream;
-        if (gotAudioTrack) localStream.addTrack(gotAudioTrack);
-        videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user");
+        if (!stream) throw new Error("Cámara no disponible en este dispositivo (verifica permisos o apps que la bloquean).");
+
+        localStream = stream;
+        await ensureAudioTrackAlive();
+
+        videoLocal.srcObject = localStream;
+        videoLocal.muted = true;
+        videoLocal.playsInline = true;
+        videoLocal.classList.toggle("rear", facingModeActual !== "user");
+
         microActivo = true;
         localStream.getAudioTracks().forEach(t => { t.enabled = true; });
         btnMicro.textContent = "Mic: ON";
+
         const vTrack = localStream.getVideoTracks()[0];
         if (vTrack) {
           vTrack.onended = () => {
@@ -3186,7 +3253,15 @@
         setEstado("Cámara y micrófono activos.");
       } catch (err) { setEstado("Error cámara/mic: " + (err.name || "") + " - " + err.message); }
     }
-    function toggleMic() { if (!localStream) return; const a = localStream.getAudioTracks(); if (!a.length) return; microActivo = !microActivo; a.forEach(t => { t.enabled = microActivo; }); btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF"; }
+    async function toggleMic() {
+      if (!localStream) return;
+      microActivo = !microActivo;
+      const aTrack = await ensureAudioTrackAlive();
+      if (aTrack) aTrack.enabled = microActivo;
+      localStream.getAudioTracks().forEach(t => { t.enabled = microActivo; });
+      await syncMediaTracksToPeer(localStream);
+      btnMicro.textContent = microActivo ? "Mic: ON" : "Mic: OFF";
+    }
     async function switchCamera() {
       if (!localStream) return iniciarCamara();
       const tracksPrevios = localStream.getVideoTracks(), trackAnterior = tracksPrevios[0] || null, idActual = trackAnterior?.getSettings?.().deviceId || null, modoRespaldo = facingModeActual;
@@ -3216,7 +3291,31 @@
       const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef); escucharGananciasSala(salaRef);
       const data = (await salaRef.once("value")).val();
       pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); if (!callInterval) startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
+      pc.onconnectionstatechange = async () => {
+        if (!pc) return;
+        if (pc.connectionState === "connected") {
+          setGlobeState("hidden");
+          setEstado("¡Conectado en videollamada!");
+          if (localStream) {
+            await ensureAudioTrackAlive();
+            await syncMediaTracksToPeer(localStream);
+            const vt = localStream.getVideoTracks()[0];
+            if (vt && (vt.readyState === "ended" || !videoLocal.videoWidth)) {
+              setTimeout(() => {
+                if (pc && pc.connectionState === "connected") {
+                  switchCamera().then(() => {
+                    if (facingModeActual !== "user") switchCamera().catch(() => {});
+                  }).catch(() => {});
+                }
+              }, 350);
+            }
+          }
+          if (!callInterval) startBillingMonitor();
+        } else if (pc.connectionState === "failed") {
+          setEstado("Conexión directa falló.");
+          stopBillingMonitor();
+        }
+      };
       pc.ontrack = e => {
         if (e.streams?.[0]) {
           videoRemoto.srcObject = e.streams[0];
