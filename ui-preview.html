@@ -3061,7 +3061,7 @@
       const b = document.getElementById("btnColgar");
       if (b) b.style.display = show ? "inline-flex" : "none";
     }
-    function limpiarConexion() { setColgarVisible(false); setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.getSenders().forEach(s => { try { s.track?.stop?.(); } catch (_) {} }); pc.close(); pc = null; } videoRemoto.srcObject = null; }
+    function limpiarConexion() { setColgarVisible(false); setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.onconnectionstatechange = null; pc.ontrack = null; pc.onicecandidate = null; pc.close(); pc = null; } videoRemoto.srcObject = null; }
     function isEmojiOnly(text) { return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "").length === 0; }
     async function translateAuto(text, sourceLang, targetLang) {
       const clean = (text || "").trim(); if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) return clean;
@@ -3286,11 +3286,17 @@
       }
     }
     async function buscarPareja() { isRandomCallMode = true; setGlobeState("searching");
-      if (!localStream) { await iniciarCamara(); if (!localStream) return; }
-      try { limpiarConexion(); } catch (_) {} roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
+      try { limpiarConexion(); } catch (_) {}
+      const needCam = !localStream || localStream.getVideoTracks().every(t => t.readyState === "ended");
+      if (needCam) { await iniciarCamara(); if (!localStream) return; }
+      await ensureAudioTrackAlive();
+      roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
       const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef); escucharGananciasSala(salaRef);
       const data = (await salaRef.once("value")).val();
-      pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      pc = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(track => {
+        if (track.readyState !== "ended") pc.addTrack(track, localStream);
+      });
       pc.onconnectionstatechange = async () => {
         if (!pc) return;
         if (pc.connectionState === "connected") {
@@ -3327,18 +3333,22 @@
           startBillingMonitor();
         }
       };
-      if (data?.offer && data.creator !== myId && !data.answer) {
+      const myRole = currentRole === "female" ? "female" : "male";
+      const expectedCreatorRole = myRole === "female" ? "male" : "female";
+      const canJoinExisting = data?.offer && data.creator !== myId && !data.answer && data.creatorRole === expectedCreatorRole;
+      if (canJoinExisting) {
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await vaciarColaCandidatos();
-        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId });
+        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+        await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId, peerRole: myRole });
         salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
       } else {
-        await salaRef.set({ creator: myId, createdAt: Date.now() });
+        await salaRef.set({ creator: myId, creatorRole: myRole, createdAt: Date.now() });
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("creatorCandidates").push(e.candidate.toJSON()); };
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await salaRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
         salaRef.child("answer").on("value", async s => { const ans = s.val(); if (ans && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(ans)); await vaciarColaCandidatos(); } });
         salaRef.child("peerCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
-        setEstado("Esperando a otro usuario en la Zona aleatoria...");
+        setEstado(myRole === "female" ? "Esperando a un usuario..." : "Esperando a una modelo...");
       }
     }
 
