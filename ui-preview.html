@@ -3049,9 +3049,21 @@
 
     async function agregarCandidatoSeguro(cand) { if (!cand || !pc) return; if (pc.remoteDescription?.type) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {} } else pendingCandidates.push(cand); }
     async function vaciarColaCandidatos() { while (pendingCandidates.length && pc?.remoteDescription) { const c = pendingCandidates.shift(); try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} } }
-    function limpiarListenersSala() { if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); } if (activeGiftsRef) activeGiftsRef.off(); if (activeMessagesRef) activeMessagesRef.off(); if (activeEarningsRef) activeEarningsRef.off(); }
+    let activeQueueRef = null, activeRoomRef = null, activeRoomId = null;
+    function limpiarListenersSala() {
+      if (activeQueueRef) { activeQueueRef.off(); activeQueueRef.remove().catch(() => {}); activeQueueRef = null; }
+      if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); }
+      if (activeGiftsRef) activeGiftsRef.off();
+      if (activeMessagesRef) activeMessagesRef.off();
+      if (activeEarningsRef) activeEarningsRef.off();
+      if (activeRoomRef) { activeRoomRef.child("endedAt").off(); activeRoomRef = null; }
+      activeRoomId = null;
+    }
     function setGlobeState(mode) { const g = document.getElementById("globeLauncher"); const l = document.getElementById("globeLabel"); if (!g || !l) return; if (mode === "hidden") { g.classList.add("hidden"); g.classList.remove("searching"); } else if (mode === "searching") { g.classList.remove("hidden"); g.classList.add("searching"); l.textContent = currentRole === "female" ? "Buscando usuario..." : "Buscando modelo..."; } else { g.classList.remove("hidden"); g.classList.remove("searching"); l.textContent = "Toca la Tierra para buscar"; } }
     function colgarLlamadaManual() {
+      if (activeRoomRef) {
+        activeRoomRef.update({ endedAt: Date.now(), endedBy: myId }).catch(() => {});
+      }
       stopBillingMonitor();
       limpiarConexion();
       setEstado("Llamada finalizada.");
@@ -3285,14 +3297,22 @@
         try { await new Promise(r => setTimeout(r, 400)); const fb = await navigator.mediaDevices.getUserMedia({ video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo }, audio: false }); const ft = fb.getVideoTracks()[0]; if (ft) { const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(ft); localStream.getVideoTracks().forEach(t => localStream.removeTrack(t)); localStream.addTrack(ft); videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {}); } setEstado("Se mantuvo la cámara actual."); } catch (_) { setEstado("No se pudo reactivar la cámara."); }
       }
     }
-    async function buscarPareja() { isRandomCallMode = true; setGlobeState("searching");
-      try { limpiarConexion(); } catch (_) {}
-      const needCam = !localStream || localStream.getVideoTracks().every(t => t.readyState === "ended");
-      if (needCam) { await iniciarCamara(); if (!localStream) return; }
-      await ensureAudioTrackAlive();
-      roomStartTime = Date.now(); setEstado("Buscando conexión en Firebase...");
-      const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef); escucharGananciasSala(salaRef);
-      const data = (await salaRef.once("value")).val();
+    async function attachRoomPeerConnection(salaRef, isCreator, myRole) {
+      activeSalaRef = salaRef;
+      activeRoomRef = salaRef;
+      activeRoomId = salaRef.key;
+      escucharRegalosSala(salaRef);
+      escucharMensajesSala(salaRef);
+      escucharGananciasSala(salaRef);
+      salaRef.child("endedAt").on("value", s => {
+        if (s.val()) {
+          showToast("La otra persona salió de la sala");
+          stopBillingMonitor();
+          limpiarConexion();
+          setEstado("Llamada finalizada.");
+        }
+      });
+
       pc = new RTCPeerConnection(rtcConfig);
       localStream.getTracks().forEach(track => {
         if (track.readyState !== "ended") pc.addTrack(track, localStream);
@@ -3333,23 +3353,118 @@
           startBillingMonitor();
         }
       };
-      const myRole = currentRole === "female" ? "female" : "male";
-      const expectedCreatorRole = myRole === "female" ? "male" : "female";
-      const canJoinExisting = data?.offer && data.creator !== myId && !data.answer && data.creatorRole === expectedCreatorRole;
-      if (canJoinExisting) {
-        pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
-        await pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await vaciarColaCandidatos();
-        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-        await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId, peerRole: myRole });
-        salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
-      } else {
-        await salaRef.set({ creator: myId, creatorRole: myRole, createdAt: Date.now() });
+
+      if (isCreator) {
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("creatorCandidates").push(e.candidate.toJSON()); };
-        const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await salaRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
-        salaRef.child("answer").on("value", async s => { const ans = s.val(); if (ans && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(ans)); await vaciarColaCandidatos(); } });
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await salaRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
+        salaRef.child("answer").on("value", async s => {
+          const ans = s.val();
+          if (ans && pc && !pc.currentRemoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(ans));
+            await vaciarColaCandidatos();
+          }
+        });
         salaRef.child("peerCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
-        setEstado(myRole === "female" ? "Esperando a un usuario..." : "Esperando a una modelo...");
+      } else {
+        const data = (await salaRef.once("value")).val();
+        pc.onicecandidate = e => { if (e.candidate) salaRef.child("peerCandidates").push(e.candidate.toJSON()); };
+        if (data?.offer) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          await vaciarColaCandidatos();
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId, peerRole: myRole });
+        } else {
+          salaRef.child("offer").on("value", async s => {
+            const off = s.val();
+            if (off && pc && !pc.currentRemoteDescription) {
+              await pc.setRemoteDescription(new RTCSessionDescription(off));
+              await vaciarColaCandidatos();
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              await salaRef.update({ answer: { type: answer.type, sdp: answer.sdp }, peer: myId, peerRole: myRole });
+            }
+          });
+        }
+        salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
       }
+      salaRef.onDisconnect().update({ endedAt: Date.now(), endedBy: myId });
+    }
+
+    async function buscarPareja() {
+      isRandomCallMode = true;
+      setGlobeState("searching");
+      try { limpiarConexion(); } catch (_) {}
+      const needCam = !localStream || localStream.getVideoTracks().every(t => t.readyState === "ended");
+      if (needCam) { await iniciarCamara(); if (!localStream) return; }
+      await ensureAudioTrackAlive();
+      roomStartTime = Date.now();
+
+      const myRole = currentRole === "female" ? "female" : "male";
+      const oppRole = myRole === "female" ? "male" : "female";
+      const oppQueueRef = db.ref("queue/" + oppRole);
+      const myQueueRef = db.ref("queue/" + myRole + "/" + myId);
+
+      setEstado(myRole === "female" ? "Buscando un usuario en la cola..." : "Buscando una modelo en la cola...");
+
+      // 1) Intentar emparejar de forma atómica con alguien de la cola opuesta
+      const oppSnap = await oppQueueRef.once("value");
+      let matchedRoomId = null;
+      if (oppSnap.exists()) {
+        const candidates = [];
+        oppSnap.forEach(ch => {
+          const val = ch.val();
+          if (ch.key !== myId && val?.status === "waiting" && (!val.roomId)) {
+            candidates.push({ id: ch.key, createdAt: val.createdAt || 0 });
+          }
+        });
+        candidates.sort((a, b) => a.createdAt - b.createdAt);
+
+        for (const cand of candidates) {
+          const candRef = oppQueueRef.child(cand.id);
+          const roomRef = db.ref("rooms").push();
+          const newRoomId = roomRef.key;
+          const tx = await candRef.transaction(cur => {
+            if (!cur || cur.status !== "waiting" || cur.roomId) return undefined;
+            return { ...cur, status: "matched", matchedWith: myId, roomId: newRoomId, matchedAt: Date.now() };
+          });
+          if (tx.committed && tx.snapshot.val()?.roomId === newRoomId) {
+            await roomRef.set({
+              creator: myId,
+              creatorRole: myRole,
+              peer: cand.id,
+              peerRole: oppRole,
+              createdAt: Date.now()
+            });
+            matchedRoomId = newRoomId;
+            await attachRoomPeerConnection(roomRef, true, myRole);
+            setEstado(myRole === "female" ? "Usuario encontrado, conectando..." : "Modelo encontrada, conectando...");
+            break;
+          }
+        }
+      }
+
+      if (matchedRoomId) return;
+
+      // 2) No había nadie libre: entrar a nuestra propia cola y esperar asignación de roomId
+      activeQueueRef = myQueueRef;
+      myQueueRef.onDisconnect().remove();
+      await myQueueRef.set({ userId: myId, role: myRole, status: "waiting", createdAt: Date.now() });
+      setEstado(myRole === "female" ? "En cola: esperando a un usuario..." : "En cola: esperando a una modelo...");
+
+      myQueueRef.on("value", async snap => {
+        const val = snap.val();
+        if (val?.status === "matched" && val.roomId) {
+          myQueueRef.off();
+          activeQueueRef = null;
+          await myQueueRef.remove().catch(() => {});
+          const roomRef = db.ref("rooms/" + val.roomId);
+          setEstado("Pareja encontrada, conectando...");
+          await attachRoomPeerConnection(roomRef, false, myRole);
+        }
+      });
     }
 
     const GIFTS = [
