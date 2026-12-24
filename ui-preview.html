@@ -4,8 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>Cat & Videochat — UI</title>
-  <style>
+  <title>Miua — UI</title>
+    <meta name="theme-color" content="#ff3b7f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Miua" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNhdENhbUdyYWRJY29uIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmM2I3ZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3YzVjZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgcng9IjI0IiBmaWxsPSJ1cmwoI2NhdENhbUdyYWRJY29uKSIvPgogIDxwYXRoIGQ9Ik0yNCAzNCBMMTggMTQgTDM4IDI2IFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNzIgMzQgTDc4IDE0IEw1OCAyNiBaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTI1IDMxIEwyMiAxOSBMMzQgMjcgWiIgZmlsbD0iI2ZmM2I3ZiIvPgogIDxwYXRoIGQ9Ik03MSAzMSBMNzQgMTkgTDYyIDI3IFoiIGZpbGw9IiNmZjNiN2YiLz4KICA8cmVjdCB4PSIxNiIgeT0iMzIiIHdpZHRoPSI2NCIgaGVpZ2h0PSI0NCIgcng9IjE0IiBmaWxsPSIjMGYxMjFkIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNTQiIHI9IjEzIiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiNmZGUwNDciIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNTQiIHI9IjUiIGZpbGw9IiNmZjNiN2YiLz4KICA8cGF0aCBkPSJNMjIgNTQgSDMxIE02NSA1NCBINzQiIHN0cm9rZT0iI2Y5YThkNCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNhdENhbUdyYWRJY29uIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmM2I3ZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3YzVjZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgcng9IjI0IiBmaWxsPSJ1cmwoI2NhdENhbUdyYWRJY29uKSIvPgogIDxwYXRoIGQ9Ik0yNCAzNCBMMTggMTQgTDM4IDI2IFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNzIgMzQgTDc4IDE0IEw1OCAyNiBaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTI1IDMxIEwyMiAxOSBMMzQgMjcgWiIgZmlsbD0iI2ZmM2I3ZiIvPgogIDxwYXRoIGQ9Ik03MSAzMSBMNzQgMTkgTDYyIDI3IFoiIGZpbGw9IiNmZjNiN2YiLz4KICA8cmVjdCB4PSIxNiIgeT0iMzIiIHdpZHRoPSI2NCIgaGVpZ2h0PSI0NCIgcng9IjE0IiBmaWxsPSIjMGYxMjFkIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNTQiIHI9IjEzIiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiNmZGUwNDciIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNTQiIHI9IjUiIGZpbGw9IiNmZjNiN2YiLz4KICA8cGF0aCBkPSJNMjIgNTQgSDMxIE02NSA1NCBINzQiIHN0cm9rZT0iI2Y5YThkNCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIk1pdWEiLCAic2hvcnRfbmFtZSI6ICJNaXVhIiwgImRlc2NyaXB0aW9uIjogIk1pdWEg4oCUIFZpZGVvIGVuIHZpdm8geSB0cmFkdWNjacOzbiBhdXRvbcOhdGljYSIsICJzdGFydF91cmwiOiAiLi9taXVhLmh0bWwiLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiIzBiMGQxMiIsICJ0aGVtZV9jb2xvciI6ICIjZmYzYjdmIiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjRiV3h1Y3owaWFIUjBjRG92TDNkM2R5NTNNeTV2Y21jdk1qQXdNQzl6ZG1jaUlIWnBaWGRDYjNnOUlqQWdNQ0E1TmlBNU5pSStDaUFnUEdSbFpuTStDaUFnSUNBOGJHbHVaV0Z5UjNKaFpHbGxiblFnYVdROUltTmhkRU5oYlVkeVlXUkpZMjl1SWlCNE1UMGlNQ1VpSUhreFBTSXdKU0lnZURJOUlqRXdNQ1VpSUhreVBTSXhNREFsSWo0S0lDQWdJQ0FnUEhOMGIzQWdiMlptYzJWMFBTSXdKU0lnYzNSdmNDMWpiMnh2Y2owaUkyWm1NMkkzWmlJdlBnb2dJQ0FnSUNBOGMzUnZjQ0J2Wm1aelpYUTlJakV3TUNVaUlITjBiM0F0WTI5c2IzSTlJaU0zWXpWalptWWlMejRLSUNBZ0lEd3ZiR2x1WldGeVIzSmhaR2xsYm5RK0NpQWdQQzlrWldaelBnb2dJRHh5WldOMElIZHBaSFJvUFNJNU5pSWdhR1ZwWjJoMFBTSTVOaUlnY25nOUlqSTBJaUJtYVd4c1BTSjFjbXdvSTJOaGRFTmhiVWR5WVdSSlkyOXVLU0l2UGdvZ0lEeHdZWFJvSUdROUlrMHlOQ0F6TkNCTU1UZ2dNVFFnVERNNElESTJJRm9pSUdacGJHdzlJaU5tWm1ZaUx6NEtJQ0E4Y0dGMGFDQmtQU0pOTnpJZ016UWdURGM0SURFMElFdzFPQ0F5TmlCYUlpQm1hV3hzUFNJalptWm1JaTgrQ2lBZ1BIQmhkR2dnWkQwaVRUSTFJRE14SUV3eU1pQXhPU0JNTXpRZ01qY2dXaUlnWm1sc2JEMGlJMlptTTJJM1ppSXZQZ29nSUR4d1lYUm9JR1E5SWswM01TQXpNU0JNTnpRZ01Ua2dURFl5SURJM0lGb2lJR1pwYkd3OUlpTm1aak5pTjJZaUx6NEtJQ0E4Y21WamRDQjRQU0l4TmlJZ2VUMGlNeklpSUhkcFpIUm9QU0kyTkNJZ2FHVnBaMmgwUFNJME5DSWdjbmc5SWpFMElpQm1hV3hzUFNJak1HWXhNakZrSWlCemRISnZhMlU5SWlObVptWWlJSE4wY205clpTMTNhV1IwYUQwaU15SXZQZ29nSUR4amFYSmpiR1VnWTNnOUlqUTRJaUJqZVQwaU5UUWlJSEk5SWpFeklpQm1hV3hzUFNJak1XVXlPVE5pSWlCemRISnZhMlU5SWlObVpHVXdORGNpSUhOMGNtOXJaUzEzYVdSMGFEMGlNeUl2UGdvZ0lEeGphWEpqYkdVZ1kzZzlJalE0SWlCamVUMGlOVFFpSUhJOUlqVWlJR1pwYkd3OUlpTm1aak5pTjJZaUx6NEtJQ0E4Y0dGMGFDQmtQU0pOTWpJZ05UUWdTRE14SUUwMk5TQTFOQ0JJTnpRaUlITjBjbTlyWlQwaUkyWTVZVGhrTkNJZ2MzUnliMnRsTFhkcFpIUm9QU0l5TGpVaUlITjBjbTlyWlMxc2FXNWxZMkZ3UFNKeWIzVnVaQ0l2UGdvOEwzTjJaejQ9IiwgInNpemVzIjogIjk2eDk2IDE5MngxOTIgNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLCAicHVycG9zZSI6ICJhbnkgbWFza2FibGUifV19" />
+<style>
     :root {
       --bg: #0b0d12;
       --panel: #141824;
@@ -790,7 +797,7 @@
     }
     .nav button.active { color: var(--text); background: var(--panel-2); }
 
-    /* Cat & Videochat v9 — Chato-inspired UX + Cat-Girl-Camera Brand */
+    /* Miua v9 — Chato-inspired UX + Cat-Girl-Camera Brand */
     .brand-logo-svg { width: 68px; height: 68px; border-radius: 20px; box-shadow: 0 10px 28px rgba(255,59,127,0.42); flex-shrink: 0; }
     .auth-mosaic-wrap {
       position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
@@ -1325,7 +1332,7 @@
     </div>
     <div class="auth-box">
       <div class="auth-hero-brand">
-        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cat & Videochat">
+        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Miua">
   <defs>
     <linearGradient id="catCamGradAuth" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff3b7f"/>
@@ -1344,7 +1351,7 @@
 </svg>
         <div style="flex:1;">
           <div class="row-between">
-            <h2 style="margin:0;font-size:19px;">Cat & Videochat</h2>
+            <h2 style="margin:0;font-size:19px;">Miua</h2>
             <span class="badge ok">Prototipo v16</span>
           </div>
           <p class="muted" style="margin:2px 0 0;">Mujer gatita en cámara · Video & Chat</p>
@@ -2045,7 +2052,7 @@
     </div>
     <div class="welcome-center">
       <div class="welcome-card">
-        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cat & Videochat">
+        <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Miua">
   <defs>
     <linearGradient id="catCamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff3b7f"/>
@@ -2062,7 +2069,7 @@
   <circle cx="48" cy="54" r="5" fill="#ff3b7f"/>
   <path d="M22 54 H31 M65 54 H74" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
-        <div style="font-size:18px;font-weight:800;">Cat & Videochat</div>
+        <div style="font-size:18px;font-weight:800;">Miua</div>
         <div class="muted">Video en vivo · Traducción auto</div>
       </div>
       <div class="welcome-banner">🔥 Welcome 🔥</div>
@@ -2128,7 +2135,7 @@
       <div class="switch-row"><span>Cámara de belleza</span><input id="cfgBeauty" type="checkbox" checked onchange="saveAppSettings()" /></div>
       <button type="button" class="btn" onclick="clearAppCache()">Borrar caché</button>
       <button type="button" class="btn danger" onclick="logoutToAuth()">Cerrar sesión</button>
-      <div class="muted" style="text-align:center;">Cat & Videochat · v9.0.0</div>
+      <div class="muted" style="text-align:center;">Miua · v9.0.0</div>
     </div>
   </div>
 
@@ -2574,7 +2581,7 @@
       errEl.textContent = "";
       status.style.color = "#86efac";
       status.textContent = `Correo verificado: ${email}`;
-      queueEmailAlert("Verificación de correo", `Tu correo ${email} fue verificado en Cat & Videochat.`);
+      queueEmailAlert("Verificación de correo", `Tu correo ${email} fue verificado en Miua.`);
       showToast("Correo verificado");
     }
 
