@@ -1327,12 +1327,12 @@
       <div class="auth-hero-brand">
         <svg class="brand-logo-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cat & Videochat">
   <defs>
-    <linearGradient id="catCamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="catCamGradAuth" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff3b7f"/>
       <stop offset="100%" stop-color="#7c5cff"/>
     </linearGradient>
   </defs>
-  <rect width="96" height="96" rx="24" fill="url(#catCamGrad)"/>
+  <rect width="96" height="96" rx="24" fill="url(#catCamGradAuth)"/>
   <path d="M24 34 L18 14 L38 26 Z" fill="#fff"/>
   <path d="M72 34 L78 14 L58 26 Z" fill="#fff"/>
   <path d="M25 31 L22 19 L34 27 Z" fill="#ff3b7f"/>
@@ -2325,6 +2325,13 @@
     }
 
     const PLATFORM_FEE_RATE = 0.30;
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    function calculateSplit7030(gross) {
+      const g = Math.max(0, round2(gross));
+      const creatorCut = round2(g * (1 - PLATFORM_FEE_RATE));
+      const platformCut = round2(g - creatorCut);
+      return { gross: g, creatorCut, platformCut };
+    }
     const GRACE_SECONDS = 12;
 
     const videoLocal = document.getElementById("localVideo");
@@ -2622,7 +2629,7 @@
       if (!accepted) { errEl.textContent = "Debes confirmar que eres mayor de 18 años y aceptar las reglas."; return; }
       errEl.textContent = "";
       currentEmail = email;
-      currentRole = document.getElementById("genderSelect").value;
+      const _gs = document.getElementById("genderSelect"); const _gat = document.getElementById("genderAdminToggle"); currentRole = _gs ? _gs.value : (_gat && _gat.value === "admin" ? "admin" : (typeof pendingGenderStep !== "undefined" && pendingGenderStep ? pendingGenderStep : (currentRole || "male")));
 
       document.getElementById("bottomNav").style.display = "grid";
       const navCatalogBtn = document.getElementById("navCatalogBtn");
@@ -3495,7 +3502,7 @@
       userGold -= g.cost;
       recordSpend(g.cost);
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
-      const modelCut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE)); platformRevenue += (g.cost - modelCut); model.earnings = (model.earnings || 0) + modelCut;
+      const _split = calculateSplit7030(g.cost); const modelCut = _split.creatorCut; platformRevenue = round2(platformRevenue + _split.platformCut); model.earnings = round2((model.earnings || 0) + modelCut);
       addLedger(`Regalo ${g.name} a ${model.name}`, -g.cost, `Modelo +${modelCut}`); updateBalanceUI();
       setEstado(`Enviaste ${g.name} (-${g.cost} Oro)`); playGiftFx(g);
       if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
