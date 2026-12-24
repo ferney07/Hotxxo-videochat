@@ -1696,7 +1696,7 @@
           <div class="muted">Tu saldo actual</div>
           <strong id="walletMainBalance" style="font-size:22px;">🪙 120 Oro</strong>
         </div>
-        <span class="badge ok">70% Modelo · 30% App</span>
+        <span class="badge ok">60% Modelo · 40% App</span>
       </div>
     </div>
 
@@ -1737,7 +1737,7 @@
     </div>
 
     <div id="femaleWalletEarningsCard" class="box" style="display:none;">
-      <div class="row-between"><strong>Ganancias de Modelo</strong><span class="badge ok">70% Llamadas y Regalos</span></div>
+      <div class="row-between"><strong>Ganancias de Modelo</strong><span class="badge ok">60% Llamadas y Regalos</span></div>
       <div class="earnings-card">
         <div class="earnings-col">
           <span>Ganado hoy</span>
@@ -1848,7 +1848,7 @@
         </div>
         <div>
           <label class="label" for="modRate">Tarifa video (Oro/min)</label>
-          <input id="modRate" type="number" min="25" max="500" value="25" />
+          <input id="modRate" type="number" min="15" max="500" value="25" />
         </div>
       </div>
       <div>
@@ -1929,7 +1929,7 @@
       <div class="row-between">
         <div>
           <strong style="font-size:14px;">Todos los regalos</strong>
-          <div class="muted" style="font-size:11px;">El 70% se acredita a la modelo y el 30% a la plataforma</div>
+          <div class="muted" style="font-size:11px;">El 60% se acredita a la modelo y el 40% a la plataforma</div>
         </div>
         <button type="button" onclick="closeGiftSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
       </div>
@@ -2324,9 +2324,9 @@
       el.innerHTML = withdrawals.length ? withdrawals.map(w => `<div class="list-item"><div class="row-between"><strong>${w.method.toUpperCase()} · -${formatGold(w.amt)} Oro</strong><span class="badge warn">${w.eta}</span></div><div class="muted">${w.dest} · ${w.ts}</div></div>`).join("") : "";
     }
 
-    const PLATFORM_FEE_RATE = 0.30;
+    const PLATFORM_FEE_RATE = 0.40;
     const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
-    function calculateSplit7030(gross) {
+    function calculateSplit6040(gross) {
       const g = Math.max(0, round2(gross));
       const creatorCut = round2(g * (1 - PLATFORM_FEE_RATE));
       const platformCut = round2(g - creatorCut);
@@ -2872,7 +2872,7 @@
       const age = parseInt(document.getElementById("modAge").value, 10) || 22;
       const ethnicity = document.getElementById("modEthnicity").value;
       const city = document.getElementById("modCity").value.trim() || "Colombia";
-      const rate = Math.max(25, parseInt(document.getElementById("modRate").value, 10) || 25);
+      const rate = Math.max(1, parseInt(document.getElementById("modRate").value, 10) || 20);
       const bio = document.getElementById("modBio").value.trim() || "Lista para conversar en vivo.";
       const chatMode = document.getElementById("modChatMode").value;
       const chatPrice = chatMode === "paid" ? (parseFloat(document.getElementById("modChatPrice").value) || 0.3) : 0;
@@ -2913,23 +2913,55 @@
       btn.innerHTML = tickets > 0 ? `${camIcon} <span style="font-size:11px;margin-left:4px;">${tickets}</span>` : camIcon;
     }
     function startBillingMonitor() {
-      stopBillingMonitor(); callSeconds = 0; callChargedGold = 0; callBlackSamples = 0; callTotalSamples = 0;
+      stopBillingMonitor();
+      callSeconds = 0;
+      callChargedGold = 0;
+      callBlackSamples = 0;
+      callTotalSamples = 0;
       let trialConsumed = false;
+
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
-      const baseRate = Math.max(25, Number(model?.rate || 25));
-      const minuteRate = isRandomCallMode ? 20 : baseRate;
-      billingPill.style.display = "block"; setColgarVisible(true);
+      const directRate = Math.max(1, Number(model?.rate || 25));
+      const minuteRate = isRandomCallMode ? 20 : directRate;
+
+      billingPill.style.display = "block";
+      setColgarVisible(true);
+
+      const chargeBlock = (amount, label, kind) => {
+        if (userGold < amount) {
+          hangupCallAuto(`Saldo insuficiente (${amount} Oro). Llamada colgada.`);
+          return false;
+        }
+        userGold = round2(userGold - amount);
+        callChargedGold = round2(callChargedGold + amount);
+        recordSpend(amount);
+        const { creatorCut, platformCut } = calculateSplit6040(amount);
+        platformRevenue = round2(platformRevenue + platformCut);
+        if (model) model.earnings = round2((model.earnings || 0) + creatorCut);
+        addLedger(label, -amount, kind);
+        if (activeEarningsRef) {
+          activeEarningsRef.push({ senderId: myId, cut: creatorCut, label, ts: Date.now() });
+        }
+        updateBalanceUI();
+        return true;
+      };
+
       callInterval = setInterval(() => {
         callSeconds += 1;
-        if (callSeconds % 5 === 0) { callTotalSamples += 1; if (sampleRemoteBrightness() < 14) callBlackSamples += 1; }
-        const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0"), ss = String(callSeconds % 60).padStart(2, "0");
+        if (callSeconds % 5 === 0) {
+          callTotalSamples += 1;
+          if (sampleRemoteBrightness() < 14) callBlackSamples += 1;
+        }
+
+        const mm = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+        const ss = String(callSeconds % 60).padStart(2, "0");
+
         if (currentRole === "male") {
-          if (callSeconds <= 15) {
-            if (!trialConsumed) {
+          if (isRandomCallMode) {
+            // Llamada aleatoria: 15s prueba (3 Oro o boleto/VIP), 00:16 primer bloque de 20, luego cada XX:01
+            if (callSeconds <= 15 && !trialConsumed) {
               trialConsumed = true;
-              if (currentRole === "female") {
-                // Modelo: acceso libre y sin descuento de tickets ni saldo
-              } else if (vipFreeRandomCall > 0) {
+              if (vipFreeRandomCall > 0) {
                 vipFreeRandomCall -= 1;
                 showToast("Prueba gratis 15s (VIP) activa");
                 renderVipUI();
@@ -2939,41 +2971,30 @@
                 showToast("Prueba gratis 15s (Boleto) activa");
                 updatePackBadges();
                 syncStartCallButtonLabel();
-              } else {
-                const previewFee = 3;
-                if (userGold < previewFee) {
-                  hangupCallAuto("Saldo insuficiente para los 3 Oro iniciales");
-                  return;
-                }
-                userGold = Math.round((userGold - previewFee) * 100) / 100;
-                callChargedGold += previewFee;
-                recordSpend(previewFee);
-                const cut = Math.round(previewFee * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-                platformRevenue = Math.round((platformRevenue + (previewFee - cut)) * 100) / 100;
-                if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
-                addLedger(`Ingreso sala (3 Oro) con ${model?.name || "sala"}`, -previewFee, "Entrada");
-                if (activeEarningsRef) activeEarningsRef.push({ senderId: myId, cut, label: "Ingreso sala (3 Oro)", ts: Date.now() });
-                updateBalanceUI();
+              } else if (!chargeBlock(3, `Ingreso sala (3 Oro) con ${model?.name || "sala"}`, "Entrada")) {
+                return;
+              }
+            } else if (callSeconds === 16 || (callSeconds > 60 && callSeconds % 60 === 1)) {
+              const blockNum = callSeconds === 16 ? 1 : Math.floor(callSeconds / 60) + 1;
+              if (!chargeBlock(minuteRate, `Bloque ${blockNum} azar (20/min) con ${model?.name || "sala"}`, "Azar")) {
+                return;
               }
             }
-          } else if (callSeconds === 16 || (callSeconds > 16 && (callSeconds - 16) % 60 === 0)) {
-            if (userGold < minuteRate) {
-              hangupCallAuto(`Saldo insuficiente (${minuteRate} Oro/min). Llamada colgada.`);
-              return;
+          } else {
+            // Llamada directa: tarifa de la modelo (20/25/30...), bloque completo en 00:01 y cada XX:01
+            if (callSeconds === 1 || (callSeconds > 60 && callSeconds % 60 === 1)) {
+              const blockNum = Math.floor((callSeconds - 1) / 60) + 1;
+              if (!chargeBlock(minuteRate, `Minuto ${blockNum} directo (${minuteRate}/min) con ${model?.name || "modelo"}`, "Privado")) {
+                return;
+              }
             }
-            userGold = Math.round((userGold - minuteRate) * 100) / 100;
-            callChargedGold += minuteRate;
-            recordSpend(minuteRate);
-            const cut = Math.round(minuteRate * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-            platformRevenue = Math.round((platformRevenue + (minuteRate - cut)) * 100) / 100;
-            if (model) model.earnings = Math.round(((model.earnings || 0) + cut) * 100) / 100;
-            addLedger(`Minuto video (${minuteRate}/min) con ${model?.name || "sala"}`, -minuteRate, isRandomCallMode ? "Azar" : "Privado");
-            if (activeEarningsRef) activeEarningsRef.push({ senderId: myId, cut, label: `Minuto video (${minuteRate}/min)`, ts: Date.now() });
-            updateBalanceUI();
           }
         }
-        const phaseTxt = callSeconds <= 15 ? "Prueba 15s" : (isRandomCallMode ? "20/min" : `${baseRate}/min`);
-        billingPill.textContent = `⏱ ${mm}:${ss} · ${phaseTxt} · -${callChargedGold} Oro`;
+
+        const phaseTxt = isRandomCallMode
+          ? (callSeconds <= 15 ? "Prueba 15s" : "Azar 20/min")
+          : `Directa ${minuteRate}/min`;
+        billingPill.textContent = `⏱ ${mm}:${ss} · ${phaseTxt} · -${formatGold(callChargedGold)} Oro`;
       }, 1000);
     }
 
@@ -3094,7 +3115,7 @@
       activeGiftsRef.on("child_added", snap => {
         const val = snap.val(); if (!val?.giftId || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
         const g = GIFTS.find(x => x.id === val.giftId);
-        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (70%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (60%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
       });
     }
     function escucharGananciasSala(salaRef) {
@@ -3107,7 +3128,7 @@
           const cut = Math.round(Number(val.cut) * 100) / 100;
           modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
           todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
-          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (70%)");
+          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (60%)");
           updateBalanceUI();
           showToast(`+${cut} Oro por llamada`);
         }
@@ -3195,7 +3216,7 @@
       const salaRef = db.ref("sala_prueba"); activeSalaRef = salaRef; escucharRegalosSala(salaRef); escucharMensajesSala(salaRef); escucharGananciasSala(salaRef);
       const data = (await salaRef.once("value")).val();
       pc = new RTCPeerConnection(rtcConfig); localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
+      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { setGlobeState("hidden"); setEstado("¡Conectado en videollamada!"); if (!callInterval) startBillingMonitor(); } else if (pc.connectionState === "failed") { setEstado("Conexión directa falló."); stopBillingMonitor(); } };
       pc.ontrack = e => {
         if (e.streams?.[0]) {
           videoRemoto.srcObject = e.streams[0];
@@ -3502,7 +3523,7 @@
       userGold -= g.cost;
       recordSpend(g.cost);
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
-      const _split = calculateSplit7030(g.cost); const modelCut = _split.creatorCut; platformRevenue = round2(platformRevenue + _split.platformCut); model.earnings = round2((model.earnings || 0) + modelCut);
+      const _split = calculateSplit6040(g.cost); const modelCut = _split.creatorCut; platformRevenue = round2(platformRevenue + _split.platformCut); model.earnings = round2((model.earnings || 0) + modelCut);
       addLedger(`Regalo ${g.name} a ${model.name}`, -g.cost, `Modelo +${modelCut}`); updateBalanceUI();
       setEstado(`Enviaste ${g.name} (-${g.cost} Oro)`); playGiftFx(g);
       if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
