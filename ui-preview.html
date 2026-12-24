@@ -3049,8 +3049,12 @@
 
     async function agregarCandidatoSeguro(cand) { if (!cand || !pc) return; if (pc.remoteDescription?.type) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {} } else pendingCandidates.push(cand); }
     async function vaciarColaCandidatos() { while (pendingCandidates.length && pc?.remoteDescription) { const c = pendingCandidates.shift(); try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} } }
-    let activeQueueRef = null, activeRoomRef = null, activeRoomId = null;
+    let activeQueueRef = null, activeOppQueueRef = null, activeRoomRef = null, activeRoomId = null;
+    let queueRetryTimer = null, isMatchingNow = false;
     function limpiarListenersSala() {
+      if (queueRetryTimer) { clearInterval(queueRetryTimer); queueRetryTimer = null; }
+      isMatchingNow = false;
+      if (activeOppQueueRef) { activeOppQueueRef.off("child_added"); activeOppQueueRef = null; }
       if (activeQueueRef) { activeQueueRef.off(); activeQueueRef.remove().catch(() => {}); activeQueueRef = null; }
       if (activeSalaRef) { activeSalaRef.child("answer").off(); activeSalaRef.child("creatorCandidates").off(); activeSalaRef.child("peerCandidates").off(); }
       if (activeGiftsRef) activeGiftsRef.off();
@@ -3393,6 +3397,78 @@
       salaRef.onDisconnect().update({ endedAt: Date.now(), endedBy: myId });
     }
 
+    async function tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef) {
+      if (isMatchingNow || activeRoomId) return false;
+      isMatchingNow = true;
+      try {
+        const oppSnap = await oppQueueRef.once("value");
+        if (!oppSnap.exists()) return false;
+
+        const candidates = [];
+        oppSnap.forEach(ch => {
+          const val = ch.val();
+          if (ch.key !== myId && val?.status === "waiting" && !val.roomId) {
+            candidates.push({ id: ch.key, createdAt: val.createdAt || 0 });
+          }
+        });
+        candidates.sort((a, b) => a.createdAt - b.createdAt);
+
+        for (const cand of candidates) {
+          if (activeRoomId) return true;
+          const candRef = oppQueueRef.child(cand.id);
+          const roomRef = db.ref("rooms").push();
+          const newRoomId = roomRef.key;
+          let tx;
+          try {
+            tx = await candRef.transaction(cur => {
+              if (!cur || cur.status !== "waiting" || cur.roomId) return undefined;
+              return { ...cur, status: "matched", matchedWith: myId, roomId: newRoomId, matchedAt: Date.now() };
+            });
+          } catch (txErr) {
+            console.error("[Matchmaking] Error en transacción:", txErr);
+            const msg = txErr?.code === "PERMISSION_DENIED"
+              ? "Firebase bloqueó el emparejamiento (revisa Reglas de Realtime DB)."
+              : "Error en transacción de cola: " + (txErr?.message || txErr);
+            setEstado(msg);
+            showToast(msg);
+            return false;
+          }
+
+          if (tx && tx.committed && tx.snapshot.val()?.roomId === newRoomId) {
+            // Limpiar listeners de cola y nuestra entrada propia si estábamos esperando
+            if (queueRetryTimer) { clearInterval(queueRetryTimer); queueRetryTimer = null; }
+            if (activeOppQueueRef) { activeOppQueueRef.off("child_added"); activeOppQueueRef = null; }
+            if (activeQueueRef) {
+              activeQueueRef.off();
+              await activeQueueRef.remove().catch(() => {});
+              activeQueueRef = null;
+            }
+            await roomRef.set({
+              creator: myId,
+              creatorRole: myRole,
+              peer: cand.id,
+              peerRole: oppRole,
+              createdAt: Date.now()
+            });
+            setEstado(myRole === "female" ? "Usuario encontrado, conectando..." : "Modelo encontrada, conectando...");
+            await attachRoomPeerConnection(roomRef, true, myRole);
+            return true;
+          }
+        }
+        return false;
+      } catch (err) {
+        console.error("[Matchmaking] Fallo al leer cola:", err);
+        const msg = err?.code === "PERMISSION_DENIED"
+          ? "Sin permiso para leer la cola en Firebase (revisa Reglas)."
+          : "Error leyendo cola: " + (err?.message || err);
+        setEstado(msg);
+        showToast(msg);
+        return false;
+      } finally {
+        isMatchingNow = false;
+      }
+    }
+
     async function buscarPareja() {
       isRandomCallMode = true;
       setGlobeState("searching");
@@ -3409,54 +3485,33 @@
 
       setEstado(myRole === "female" ? "Buscando un usuario en la cola..." : "Buscando una modelo en la cola...");
 
-      // 1) Intentar emparejar de forma atómica con alguien de la cola opuesta
-      const oppSnap = await oppQueueRef.once("value");
-      let matchedRoomId = null;
-      if (oppSnap.exists()) {
-        const candidates = [];
-        oppSnap.forEach(ch => {
-          const val = ch.val();
-          if (ch.key !== myId && val?.status === "waiting" && (!val.roomId)) {
-            candidates.push({ id: ch.key, createdAt: val.createdAt || 0 });
-          }
-        });
-        candidates.sort((a, b) => a.createdAt - b.createdAt);
+      // 1) Intento inmediato
+      const matched = await tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef);
+      if (matched) return;
 
-        for (const cand of candidates) {
-          const candRef = oppQueueRef.child(cand.id);
-          const roomRef = db.ref("rooms").push();
-          const newRoomId = roomRef.key;
-          const tx = await candRef.transaction(cur => {
-            if (!cur || cur.status !== "waiting" || cur.roomId) return undefined;
-            return { ...cur, status: "matched", matchedWith: myId, roomId: newRoomId, matchedAt: Date.now() };
-          });
-          if (tx.committed && tx.snapshot.val()?.roomId === newRoomId) {
-            await roomRef.set({
-              creator: myId,
-              creatorRole: myRole,
-              peer: cand.id,
-              peerRole: oppRole,
-              createdAt: Date.now()
-            });
-            matchedRoomId = newRoomId;
-            await attachRoomPeerConnection(roomRef, true, myRole);
-            setEstado(myRole === "female" ? "Usuario encontrado, conectando..." : "Modelo encontrada, conectando...");
-            break;
-          }
-        }
-      }
-
-      if (matchedRoomId) return;
-
-      // 2) No había nadie libre: entrar a nuestra propia cola y esperar asignación de roomId
+      // 2) Entrar a nuestra propia cola y escuchar tanto nuestra asignación como la cola opuesta
       activeQueueRef = myQueueRef;
-      myQueueRef.onDisconnect().remove();
-      await myQueueRef.set({ userId: myId, role: myRole, status: "waiting", createdAt: Date.now() });
+      activeOppQueueRef = oppQueueRef;
+      try {
+        myQueueRef.onDisconnect().remove();
+        await myQueueRef.set({ userId: myId, role: myRole, status: "waiting", createdAt: Date.now() });
+      } catch (qErr) {
+        console.error("[Matchmaking] Error al entrar en cola:", qErr);
+        const msg = qErr?.code === "PERMISSION_DENIED"
+          ? "Sin permiso para escribir en queue/" + myRole + " (revisa Reglas)."
+          : "No se pudo entrar a la cola: " + (qErr?.message || qErr);
+        setEstado(msg);
+        showToast(msg);
+        return;
+      }
       setEstado(myRole === "female" ? "En cola: esperando a un usuario..." : "En cola: esperando a una modelo...");
 
+      // Escuchar si la otra persona nos empareja primero
       myQueueRef.on("value", async snap => {
         const val = snap.val();
-        if (val?.status === "matched" && val.roomId) {
+        if (val?.status === "matched" && val.roomId && !activeRoomId) {
+          if (queueRetryTimer) { clearInterval(queueRetryTimer); queueRetryTimer = null; }
+          if (activeOppQueueRef) { activeOppQueueRef.off("child_added"); activeOppQueueRef = null; }
           myQueueRef.off();
           activeQueueRef = null;
           await myQueueRef.remove().catch(() => {});
@@ -3465,6 +3520,24 @@
           await attachRoomPeerConnection(roomRef, false, myRole);
         }
       });
+
+      // Escucha reactiva en la cola opuesta: si alguien llega después, intentar emparejar al instante
+      oppQueueRef.on("child_added", snap => {
+        const val = snap.val();
+        if (!activeRoomId && snap.key !== myId && val?.status === "waiting" && !val.roomId) {
+          tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef);
+        }
+      });
+
+      // Reintento automático cada 2.5 segundos por si hubo carrera de escritura/transacción
+      queueRetryTimer = setInterval(() => {
+        if (activeRoomId || !activeQueueRef) {
+          clearInterval(queueRetryTimer);
+          queueRetryTimer = null;
+          return;
+        }
+        tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef);
+      }, 2500);
     }
 
     const GIFTS = [
