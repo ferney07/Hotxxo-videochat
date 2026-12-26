@@ -2639,7 +2639,7 @@
         document.getElementById("modelProfileBox").style.display = "none";
         document.getElementById("verifyStatusBadge").textContent = "Verificado";
         document.getElementById("verifyStatusBadge").className = "badge ok";
-        goNav("random"); bumpChatActivity(); iniciarCamara(); showWelcomeSplash();
+        goNav("random"); bumpChatActivity(); iniciarCamara().catch(() => { try { setEstado("Toca el botón de cámara para activar video y audio."); } catch (_) {} }); showWelcomeSplash();
       }
       updateBalanceUI(); renderCatalog(); renderInbox(); renderLedger();
     }
@@ -3373,7 +3373,8 @@
         }
         salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
       }
-      salaRef.onDisconnect().update({ endedAt: Date.now(), endedBy: myId });
+      salaRef.child("presence/" + myId).onDisconnect().set({ online: false, lastSeen: Date.now() });
+      salaRef.child("presence/" + myId).set({ online: true, lastSeen: Date.now() }).catch(() => {});
     }
 
     async function tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef) {
