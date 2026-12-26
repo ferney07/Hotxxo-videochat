@@ -1,0 +1,25 @@
+{
+  "name": "Miua",
+  "short_name": "Miua",
+  "description": "Miua — Video en vivo y traducción automática",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#ff3b7f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./1798090053710.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./1798090053710.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
