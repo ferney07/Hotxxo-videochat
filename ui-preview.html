@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Miua" />
   <link rel="icon" type="image/jpeg" href="./1798090053710.jpg" />
   <link rel="apple-touch-icon" href="./1798090053710.jpg" />
-  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIk1pdWEiLCAic2hvcnRfbmFtZSI6ICJNaXVhIiwgImRlc2NyaXB0aW9uIjogIk1pdWEg4oCUIFZpZGVvIGVuIHZpdm8geSB0cmFkdWNjacOzbiBhdXRvbcOhdGljYSIsICJzdGFydF91cmwiOiAiLi9taXVhLmh0bWwiLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiIzBiMGQxMiIsICJ0aGVtZV9jb2xvciI6ICIjZmYzYjdmIiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjRiV3h1Y3owaWFIUjBjRG92TDNkM2R5NTNNeTV2Y21jdk1qQXdNQzl6ZG1jaUlIWnBaWGRDYjNnOUlqQWdNQ0E1TmlBNU5pSStDaUFnUEdSbFpuTStDaUFnSUNBOGJHbHVaV0Z5UjNKaFpHbGxiblFnYVdROUltTmhkRU5oYlVkeVlXUkpZMjl1SWlCNE1UMGlNQ1VpSUhreFBTSXdKU0lnZURJOUlqRXdNQ1VpSUhreVBTSXhNREFsSWo0S0lDQWdJQ0FnUEhOMGIzQWdiMlptYzJWMFBTSXdKU0lnYzNSdmNDMWpiMnh2Y2owaUkyWm1NMkkzWmlJdlBnb2dJQ0FnSUNBOGMzUnZjQ0J2Wm1aelpYUTlJakV3TUNVaUlITjBiM0F0WTI5c2IzSTlJaU0zWXpWalptWWlMejRLSUNBZ0lEd3ZiR2x1WldGeVIzSmhaR2xsYm5RK0NpQWdQQzlrWldaelBnb2dJRHh5WldOMElIZHBaSFJvUFNJNU5pSWdhR1ZwWjJoMFBTSTVOaUlnY25nOUlqSTBJaUJtYVd4c1BTSjFjbXdvSTJOaGRFTmhiVWR5WVdSSlkyOXVLU0l2UGdvZ0lEeHdZWFJvSUdROUlrMHlOQ0F6TkNCTU1UZ2dNVFFnVERNNElESTJJRm9pSUdacGJHdzlJaU5tWm1ZaUx6NEtJQ0E4Y0dGMGFDQmtQU0pOTnpJZ016UWdURGM0SURFMElFdzFPQ0F5TmlCYUlpQm1hV3hzUFNJalptWm1JaTgrQ2lBZ1BIQmhkR2dnWkQwaVRUSTFJRE14SUV3eU1pQXhPU0JNTXpRZ01qY2dXaUlnWm1sc2JEMGlJMlptTTJJM1ppSXZQZ29nSUR4d1lYUm9JR1E5SWswM01TQXpNU0JNTnpRZ01Ua2dURFl5SURJM0lGb2lJR1pwYkd3OUlpTm1aak5pTjJZaUx6NEtJQ0E4Y21WamRDQjRQU0l4TmlJZ2VUMGlNeklpSUhkcFpIUm9QU0kyTkNJZ2FHVnBaMmgwUFNJME5DSWdjbmc5SWpFMElpQm1hV3hzUFNJak1HWXhNakZrSWlCemRISnZhMlU5SWlObVptWWlJSE4wY205clpTMTNhV1IwYUQwaU15SXZQZ29nSUR4amFYSmpiR1VnWTNnOUlqUTRJaUJqZVQwaU5UUWlJSEk5SWpFeklpQm1hV3hzUFNJak1XVXlPVE5pSWlCemRISnZhMlU5SWlObVpHVXdORGNpSUhOMGNtOXJaUzEzYVdSMGFEMGlNeUl2UGdvZ0lEeGphWEpqYkdVZ1kzZzlJalE0SWlCamVUMGlOVFFpSUhJOUlqVWlJR1pwYkd3OUlpTm1aak5pTjJZaUx6NEtJQ0E4Y0dGMGFDQmtQU0pOTWpJZ05UUWdTRE14SUUwMk5TQTFOQ0JJTnpRaUlITjBjbTlyWlQwaUkyWTVZVGhrTkNJZ2MzUnliMnRsTFhkcFpIUm9QU0l5TGpVaUlITjBjbTlyWlMxc2FXNWxZMkZ3UFNKeWIzVnVaQ0l2UGdvOEwzTjJaejQ9IiwgInNpemVzIjogIjk2eDk2IDE5MngxOTIgNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLCAicHVycG9zZSI6ICJhbnkgbWFza2FibGUifV19" />
+  <link rel="manifest" href="./manifest.json" />
 <style>
     :root {
       --bg: #0b0d12;
@@ -4511,6 +4511,35 @@
     }
 
     renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (document.getElementById('pwaInstallBanner')) return;
+      const btn = document.createElement('button');
+      btn.id = 'pwaInstallBanner';
+      btn.type = 'button';
+      btn.textContent = '📲 Instalar app Miua';
+      btn.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#ff3b7f,#7c5cff);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.45);cursor:pointer;';
+      btn.onclick = async () => {
+        btn.style.display = 'none';
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        }
+      };
+      document.body.appendChild(btn);
+    });
   </script>
 </body>
 </html>
