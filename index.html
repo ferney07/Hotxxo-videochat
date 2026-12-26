@@ -4510,6 +4510,127 @@
       e.target.value = "";
     }
 
+
+    const SESSION_KEY = "miua_session_v1";
+
+    function saveMiuaSession(viewName) {
+      try {
+        const activeScreen = document.querySelector(".screen.active")?.id?.replace("view-", "") || "random";
+        const data = {
+          currentEmail,
+          currentRole,
+          pendingGenderStep,
+          emailVerified,
+          verifiedEmailValue,
+          userGold,
+          modelEarnings,
+          platformRevenue,
+          totalSpentGold,
+          vipExpiresAt,
+          vipFreeVideoPass,
+          vipFreeRandomCall,
+          lastVipClaimDay,
+          ticketVideo,
+          ticketMatch,
+          checkinClaimed,
+          fwCompleted: !!fwState.completed,
+          modAlias: document.getElementById("modAlias")?.value || "",
+          modAge: document.getElementById("modAge")?.value || "",
+          modCity: document.getElementById("modCity")?.value || "",
+          modEthnicity: document.getElementById("modEthnicity")?.value || "Latina",
+          modRate: document.getElementById("modRate")?.value || "25",
+          modChatMode: document.getElementById("modChatMode")?.value || "free",
+          modBio: document.getElementById("modBio")?.value || "",
+          lastView: viewName || (activeScreen === "auth" ? "random" : activeScreen)
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    const _origGoNav = goNav;
+    goNav = function(view) {
+      _origGoNav(view);
+      if (currentEmail) saveMiuaSession(view);
+    };
+
+    const _origConfirmGender = confirmGenderAndEnter;
+    confirmGenderAndEnter = function() {
+      _origConfirmGender();
+      saveMiuaSession(currentRole === "female" && !fwState.completed ? "female-onboarding" : "random");
+    };
+
+    const _origUpdateBalanceUI = updateBalanceUI;
+    updateBalanceUI = function() {
+      _origUpdateBalanceUI();
+      if (currentEmail && emailVerified) saveMiuaSession();
+    };
+
+    function restoreMiuaSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (!s?.currentEmail || !s?.emailVerified) return;
+
+        currentEmail = s.currentEmail;
+        verifiedEmailValue = s.verifiedEmailValue || s.currentEmail.toLowerCase();
+        emailVerified = true;
+        currentRole = s.currentRole || "male";
+        pendingGenderStep = s.pendingGenderStep || currentRole;
+
+        userGold = Number(s.userGold ?? userGold);
+        modelEarnings = Number(s.modelEarnings ?? modelEarnings);
+        platformRevenue = Number(s.platformRevenue ?? platformRevenue);
+        totalSpentGold = Number(s.totalSpentGold ?? totalSpentGold);
+        vipExpiresAt = Number(s.vipExpiresAt ?? vipExpiresAt);
+        vipFreeVideoPass = Number(s.vipFreeVideoPass ?? vipFreeVideoPass);
+        vipFreeRandomCall = Number(s.vipFreeRandomCall ?? vipFreeRandomCall);
+        lastVipClaimDay = s.lastVipClaimDay || "";
+        ticketVideo = Number(s.ticketVideo ?? ticketVideo);
+        ticketMatch = Number(s.ticketMatch ?? ticketMatch);
+        if (Array.isArray(s.checkinClaimed)) checkinClaimed = s.checkinClaimed;
+        fwState.completed = !!s.fwCompleted;
+
+        document.getElementById("authEmail").value = currentEmail;
+        if (s.modAlias) document.getElementById("modAlias").value = s.modAlias;
+        if (s.modAge) document.getElementById("modAge").value = s.modAge;
+        if (s.modCity) document.getElementById("modCity").value = s.modCity;
+        if (s.modEthnicity) document.getElementById("modEthnicity").value = s.modEthnicity;
+        if (s.modRate) document.getElementById("modRate").value = s.modRate;
+        if (s.modChatMode) document.getElementById("modChatMode").value = s.modChatMode;
+        if (s.modBio) document.getElementById("modBio").value = s.modBio;
+
+        document.getElementById("bottomNav").style.display = "grid";
+        _origUpdateBalanceUI();
+        renderCatalog();
+        renderInbox();
+        renderLedger();
+        renderVipUI();
+
+        if (currentRole === "admin") {
+          renderAdmin();
+          _origGoNav("admin");
+        } else if (currentRole === "female" && !fwState.completed) {
+          openFemaleOnboarding();
+        } else {
+          const targetView = ["random", "catalog", "messages", "wallet", "vip"].includes(s.lastView) ? s.lastView : "random";
+          _origGoNav(targetView);
+          if (targetView === "random") {
+            bumpChatActivity();
+            iniciarCamara();
+          }
+        }
+      } catch (_) {}
+    }
+
+    const _origLogout = logoutToAuth;
+    logoutToAuth = function() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      _origLogout();
+    };
+
+    restoreMiuaSession();
+
     renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
   </script>
 
