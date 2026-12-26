@@ -2596,7 +2596,12 @@
 
     function rechargeGold(amount) {
       if (currentRole === "female") { showToast("Las modelos acumulan Oro por llamadas, mensajes y regalos"); return; }
-      userGold += amount; addLedger("Recarga demo de Oro", amount, "Recarga"); updateBalanceUI(); showToast(`+${amount} Oro acreditados`);
+      const amt = round2(amount);
+      if (amt <= 0) return;
+      userGold = round2(userGold + amt);
+      addLedger("Recarga demo de Oro", amt, "Recarga");
+      updateBalanceUI();
+      showToast(`+${formatGold(amt)} Oro acreditados`);
     }
 
     function enterApp() {
@@ -2644,6 +2649,7 @@
         goNav("random"); bumpChatActivity(); iniciarCamara().catch(() => { try { setEstado("Toca el botón de cámara para activar video y audio."); } catch (_) {} }); showWelcomeSplash();
       }
       updateBalanceUI(); renderCatalog(); renderInbox(); renderLedger();
+      saveMiuaSession(currentRole === "female" && !fwState.completed ? "female-onboarding" : "random");
     }
 
     function goNav(view) {
@@ -2655,6 +2661,7 @@
       if (view === "messages") renderInbox();
       if (view === "admin") renderAdmin();
       if (view === "wallet") renderLedger();
+      if (currentEmail) saveMiuaSession(view);
     }
 
     function renderCatalog() {
@@ -2681,10 +2688,10 @@
           return `<button type="button" class="chip ${active ? "active" : ""}" onclick="selectCountryFilter('${code}')">${locked ? "🔒 " : ""}${code === "ALL" ? "Todos países" : code}</button>`;
         }).join("");
       }
-      if (!isFemale) {
-        list.sort((a, b) => (b.earnings || 0) - (a.earnings || 0));
-      }
-      const filtered = list.filter(item => {
+      const orderedList = !isFemale
+        ? [...list].sort((a, b) => (b.earnings || 0) - (a.earnings || 0))
+        : list;
+      const filtered = orderedList.filter(item => {
         const modeOk = isFemale ? (catalogFilter === "online" ? item.status === "En línea" : true) : (catalogFilter === "all" ? true : item.chatMode === catalogFilter);
         const countryOk = isFemale || countryFilter === "ALL" || (item.country || "CO") === countryFilter;
         return modeOk && countryOk;
@@ -2735,6 +2742,22 @@
       document.getElementById("pfCallBtn").textContent = currentRole === "female" ? "Invitar a llamada" : "Llamar ahora";
       const pfGiftBtn = document.getElementById("pfGiftBtn");
       if (pfGiftBtn) pfGiftBtn.style.display = currentRole === "female" ? "none" : "inline-flex";
+      const photos = selectedProfile.photos || [];
+      const padded = [...photos];
+      while (padded.length < 6) padded.push({ bg: "linear-gradient(155deg,#2b1d38,#141824)", emoji: "✨" });
+      strip.className = "pf-grid-3x2";
+      strip.innerHTML = padded.slice(0, 6).map((ph, idx) => {
+        const style = ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`;
+        return `<div class="pf-grid-tile ${idx === 0 ? "active" : ""}" style="${style}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`;
+      }).join("");
+      const specs = document.getElementById("pfSpecs");
+      if (specs && !specs.dataset.v11Stats) {
+        specs.dataset.v11Stats = "1";
+        const statsDiv = document.createElement("div");
+        statsDiv.className = "pf-stats-3";
+        statsDiv.innerHTML = `<div><strong>21</strong><span>Siguiente</span></div><div><strong>377</strong><span>Fanáticos</span></div><div><strong>31</strong><span>Amigos</span></div>`;
+        specs.parentNode.insertBefore(statsDiv, specs);
+      }
       document.getElementById("profileSheetBackdrop").classList.add("open");
     }
 
@@ -2770,6 +2793,33 @@
             : `Límite de ${PAID_MSG_LIMIT} mensajes pagos alcanzado: este chat ya es gratis.`)
         : (currentRole === "female" ? "Envía un saludo para llamar su atención." : "Chat gratis.");
       document.getElementById("dmSimReplyBtn").style.display = currentRole === "female" ? "none" : "block";
+      const sheet = document.querySelector("#dmSheetBackdrop .sheet");
+      if (sheet) {
+        let banner = sheet.querySelector(".dm-paywall-banner");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.className = "dm-paywall-banner";
+          const form = sheet.querySelector("form");
+          sheet.insertBefore(banner, form);
+        }
+        banner.textContent = isPaid ? "🌹 Usa 10 Tokens para chatear con ella (o 0.2/turno)." : "💬 Chat habilitado · Escribe algo dulce...";
+        let toolbar = sheet.querySelector(".dm-toolbar-row");
+        if (!toolbar) {
+          toolbar = document.createElement("div");
+          toolbar.className = "dm-toolbar-row";
+          const extraBtn = currentRole === "female"
+            ? `<button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">📷</button>`
+            : `<button type="button" class="dm-tool-btn" onclick="closeDmSheet();openGiftSheet();">🎁</button>`;
+          toolbar.innerHTML = `
+            <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmInput').value += ' 😘'">😊</button>
+            <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">🖼️</button>
+            <button type="button" class="dm-tool-btn" onclick="closeDmSheet();startCallFromProfile();">📹</button>
+            ${extraBtn}
+          `;
+          const simBtn = document.getElementById("dmSimReplyBtn");
+          sheet.insertBefore(toolbar, simBtn);
+        }
+      }
       renderDmThread(); document.getElementById("dmSheetBackdrop").classList.add("open");
     }
     function closeDmSheet() { document.getElementById("dmSheetBackdrop").classList.remove("open"); renderInbox(); }
@@ -2789,10 +2839,11 @@
       if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && canChargeTurn) {
         const price = 0.2;
         if (userGold < price) { showToast("Saldo insuficiente"); return; }
-        userGold = Math.round((userGold - price) * 100) / 100;
-        const modelCut = Math.round(price * (1 - PLATFORM_FEE_RATE) * 100) / 100;
-        platformRevenue = Math.round((platformRevenue + (price - modelCut)) * 100) / 100;
-        target.earnings = Math.round(((target.earnings || 0) + modelCut) * 100) / 100;
+        const split = calculateSplit6040(price);
+        userGold = round2(userGold - price);
+        const modelCut = split.creatorCut;
+        platformRevenue = round2(platformRevenue + split.platformCut);
+        target.earnings = round2((target.earnings || 0) + modelCut);
         paidMsgCounts[target.id] = used + 1;
         turnOpenForBilling[target.id] = false;
         recordSpend(price);
@@ -3844,13 +3895,19 @@
     function sendGift(giftId) {
       const g = GIFTS.find(x => x.id === giftId); if (!g) return;
       if (currentRole === "female") { showToast("Solo los usuarios envían regalos"); return; }
-      if (userGold < g.cost) { showToast("Saldo insuficiente en Oro"); return; }
-      userGold -= g.cost;
-      recordSpend(g.cost);
+      const cost = round2(g.cost);
+      if (cost <= 0 || userGold < cost) { showToast("Saldo insuficiente en Oro"); return; }
+      userGold = round2(userGold - cost);
+      recordSpend(cost);
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
-      const _split = calculateSplit6040(g.cost); const modelCut = _split.creatorCut; platformRevenue = round2(platformRevenue + _split.platformCut); model.earnings = round2((model.earnings || 0) + modelCut);
-      addLedger(`Regalo ${g.name} a ${model.name}`, -g.cost, `Modelo +${modelCut}`); updateBalanceUI();
-      setEstado(`Enviaste ${g.name} (-${g.cost} Oro)`); playGiftFx(g);
+      const _split = calculateSplit6040(cost);
+      const modelCut = _split.creatorCut;
+      platformRevenue = round2(platformRevenue + _split.platformCut);
+      model.earnings = round2((model.earnings || 0) + modelCut);
+      addLedger(`Regalo ${g.name} a ${model.name}`, -cost, `Modelo +${modelCut}`);
+      updateBalanceUI();
+      setEstado(`Enviaste ${g.name} (-${formatGold(cost)} Oro)`);
+      playGiftFx(g);
       if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
     }
 
@@ -3947,7 +4004,7 @@
     function openSettingsSheet() { document.getElementById("cfgSafeSearch").checked = !!appSettings.safeSearch; document.getElementById("cfgDnd").checked = !!appSettings.dnd; document.getElementById("cfgBeauty").checked = !!appSettings.beauty; document.getElementById("settingsSheetBackdrop")?.classList.add("open"); }
     function saveAppSettings() { appSettings.safeSearch = document.getElementById("cfgSafeSearch").checked; appSettings.dnd = document.getElementById("cfgDnd").checked; appSettings.beauty = document.getElementById("cfgBeauty").checked; showToast("Configuración guardada"); }
     function clearAppCache() { translationCache.clear(); showToast("Caché temporal limpiada"); }
-    function logoutToAuth() { closeSheet("settingsSheetBackdrop"); try { limpiarConexion(); } catch (_) {} document.getElementById("bottomNav").style.display = "none"; document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("view-auth").classList.add("active"); }
+    function logoutToAuth() { try { localStorage.removeItem(SESSION_KEY); } catch (_) {} closeSheet("settingsSheetBackdrop"); try { limpiarConexion(); } catch (_) {} document.getElementById("bottomNav").style.display = "none"; document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("view-auth").classList.add("active"); }
 
 
     let pendingGenderStep = "male";
@@ -4380,7 +4437,7 @@
     function claimFirstRechargePromo() {
       if (firstRechargeBonusUsed) { showToast("Ya usaste el bono inicial"); return; }
       firstRechargeBonusUsed = true;
-      userGold += 900;
+      userGold = round2(userGold + 900);
       addLedger("Bono inicial +300% Tokens", 900, "Promo");
       updateBalanceUI();
       showToast("+900 Tokens promocionales acreditados");
@@ -4412,71 +4469,14 @@
     }
     function confirmCheckoutPurchase() {
       const price = getCheckoutPriceCop();
-      userGold += selectedPack.tokens;
+      userGold = round2(userGold + selectedPack.tokens);
       addLedger(`Recarga ${selectedPack.tokens} Tokens (${selectedCheckoutMethod.label})`, selectedPack.tokens, `CO$${price.toLocaleString()}`);
       updateBalanceUI();
       closeSheet("checkoutSheetBackdrop");
       showToast(`+${selectedPack.tokens} Tokens acreditados`);
     }
 
-    // Enhance Profile sheet with 3x2 photo grid + stats
-    const _origOpenProfileSheet = openProfileSheet;
-    openProfileSheet = function(id) {
-      _origOpenProfileSheet(id);
-      if (!selectedProfile) return;
-      const strip = document.getElementById("pfThumbStrip");
-      if (strip) {
-        const photos = selectedProfile.photos || [];
-        const padded = [...photos];
-        while (padded.length < 6) padded.push({ bg: "linear-gradient(155deg,#2b1d38,#141824)", emoji: "✨" });
-        strip.className = "pf-grid-3x2";
-        strip.innerHTML = padded.slice(0, 6).map((ph, idx) => {
-          const style = ph.dataUrl ? `background-image:url('${ph.dataUrl}')` : `background:${ph.bg}`;
-          return `<div class="pf-grid-tile ${idx === 0 ? "active" : ""}" style="${style}" onclick="setHeroPhoto(${idx}, this)">${ph.dataUrl ? "" : ph.emoji}</div>`;
-        }).join("");
-      }
-      const specs = document.getElementById("pfSpecs");
-      if (specs && !specs.dataset.v11Stats) {
-        specs.dataset.v11Stats = "1";
-        const statsDiv = document.createElement("div");
-        statsDiv.className = "pf-stats-3";
-        statsDiv.innerHTML = `<div><strong>21</strong><span>Siguiente</span></div><div><strong>377</strong><span>Fanáticos</span></div><div><strong>31</strong><span>Amigos</span></div>`;
-        specs.parentNode.insertBefore(statsDiv, specs);
-      }
-    };
 
-    // Enhance DM sheet with paywall banner + quick toolbar
-    const _origOpenDmSheet = openDmSheet;
-    openDmSheet = function(target) {
-      _origOpenDmSheet(target);
-      const sheet = document.querySelector("#dmSheetBackdrop .sheet");
-      if (!sheet) return;
-      let banner = sheet.querySelector(".dm-paywall-banner");
-      if (!banner) {
-        banner = document.createElement("div");
-        banner.className = "dm-paywall-banner";
-        const form = sheet.querySelector("form");
-        sheet.insertBefore(banner, form);
-      }
-      const isPaid = currentRole !== "female" && target.chatMode === "paid";
-      banner.textContent = isPaid ? "🌹 Usa 10 Tokens para chatear con ella (o 0.2/turno)." : "💬 Chat habilitado · Escribe algo dulce...";
-      let toolbar = sheet.querySelector(".dm-toolbar-row");
-      if (!toolbar) {
-        toolbar = document.createElement("div");
-        toolbar.className = "dm-toolbar-row";
-        const extraBtn = currentRole === "female"
-          ? `<button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">📷</button>`
-          : `<button type="button" class="dm-tool-btn" onclick="closeDmSheet();openGiftSheet();">🎁</button>`;
-        toolbar.innerHTML = `
-          <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmInput').value += ' 😘'">😊</button>
-          <button type="button" class="dm-tool-btn" onclick="document.getElementById('dmPhotoInput').click()">🖼️</button>
-          <button type="button" class="dm-tool-btn" onclick="closeDmSheet();startCallFromProfile();">📹</button>
-          ${extraBtn}
-        `;
-        const simBtn = document.getElementById("dmSimReplyBtn");
-        sheet.insertBefore(toolbar, simBtn);
-      }
-    };
 
 
     (function initDraggablePip() {
@@ -4596,23 +4596,8 @@
       } catch (_) {}
     }
 
-    const _origGoNav = goNav;
-    goNav = function(view) {
-      _origGoNav(view);
-      if (currentEmail) saveMiuaSession(view);
-    };
 
-    const _origConfirmGender = confirmGenderAndEnter;
-    confirmGenderAndEnter = function() {
-      _origConfirmGender();
-      saveMiuaSession(currentRole === "female" && !fwState.completed ? "female-onboarding" : "random");
-    };
 
-    const _origUpdateBalanceUI = updateBalanceUI;
-    updateBalanceUI = function() {
-      _origUpdateBalanceUI();
-      if (currentEmail && emailVerified) saveMiuaSession();
-    };
 
     function restoreMiuaSession() {
       try {
@@ -4650,7 +4635,7 @@
         if (s.modBio) document.getElementById("modBio").value = s.modBio;
 
         document.getElementById("bottomNav").style.display = "grid";
-        _origUpdateBalanceUI();
+        updateBalanceUI();
         renderCatalog();
         renderInbox();
         renderLedger();
@@ -4658,12 +4643,12 @@
 
         if (currentRole === "admin") {
           renderAdmin();
-          _origGoNav("admin");
+          goNav("admin");
         } else if (currentRole === "female" && !fwState.completed) {
           openFemaleOnboarding();
         } else {
           const targetView = ["random", "catalog", "messages", "wallet", "vip"].includes(s.lastView) ? s.lastView : "random";
-          _origGoNav(targetView);
+          goNav(targetView);
           if (targetView === "random") {
             bumpChatActivity();
             setEstado("Listo para iniciar cámara y conexión.");
@@ -4672,11 +4657,6 @@
       } catch (_) {}
     }
 
-    const _origLogout = logoutToAuth;
-    logoutToAuth = function() {
-      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-      _origLogout();
-    };
 
     restoreMiuaSession();
 
