@@ -2183,7 +2183,9 @@
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" }
-      ]
+        // En producción agrega aquí tu TURN (url, username, credential) desde backend/efímero
+      ],
+      iceCandidatePoolSize: 4
     };
 
 
@@ -3056,7 +3058,35 @@
       const b = document.getElementById("btnColgar");
       if (b) b.style.display = show ? "inline-flex" : "none";
     }
-    function limpiarConexion() { setColgarVisible(false); setGlobeState("idle"); stopBillingMonitor(); limpiarListenersSala(); pendingCandidates = []; roomMsgStore.clear(); chatMessagesEl.innerHTML = ""; if (pc) { pc.onconnectionstatechange = null; pc.ontrack = null; pc.onicecandidate = null; pc.close(); pc = null; } videoRemoto.srcObject = null; }
+    let callBillingStarted = false;
+    let disconnectGraceTimer = null;
+
+    function startBillingOnce() {
+      if (callBillingStarted || callInterval) return;
+      callBillingStarted = true;
+      startBillingMonitor();
+    }
+
+    function limpiarConexion() {
+      if (disconnectGraceTimer) { clearTimeout(disconnectGraceTimer); disconnectGraceTimer = null; }
+      callBillingStarted = false;
+      setColgarVisible(false);
+      setGlobeState("idle");
+      stopBillingMonitor();
+      limpiarListenersSala();
+      pendingCandidates = [];
+      roomMsgStore.clear();
+      chatMessagesEl.innerHTML = "";
+      if (pc) {
+        pc.onconnectionstatechange = null;
+        pc.oniceconnectionstatechange = null;
+        pc.ontrack = null;
+        pc.onicecandidate = null;
+        try { pc.close(); } catch (_) {}
+        pc = null;
+      }
+      videoRemoto.srcObject = null;
+    }
     function isEmojiOnly(text) { return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\s\u200d]/gu, "").length === 0; }
     async function translateAuto(text, sourceLang, targetLang) {
       const clean = (text || "").trim(); if (!clean || isEmojiOnly(clean) || (sourceLang && sourceLang === targetLang)) return clean;
@@ -3300,9 +3330,25 @@
       localStream.getTracks().forEach(track => {
         if (track.readyState !== "ended") pc.addTrack(track, localStream);
       });
+      pc.oniceconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.iceConnectionState === "disconnected") {
+          setEstado("Red inestable, reintentando...");
+          if (disconnectGraceTimer) clearTimeout(disconnectGraceTimer);
+          disconnectGraceTimer = setTimeout(() => {
+            if (pc && pc.iceConnectionState === "disconnected" && typeof pc.restartIce === "function") {
+              pc.restartIce();
+            }
+          }, 3500);
+        } else if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+          if (disconnectGraceTimer) { clearTimeout(disconnectGraceTimer); disconnectGraceTimer = null; }
+          startBillingOnce();
+        }
+      };
       pc.onconnectionstatechange = async () => {
         if (!pc) return;
         if (pc.connectionState === "connected") {
+          if (disconnectGraceTimer) { clearTimeout(disconnectGraceTimer); disconnectGraceTimer = null; }
           setGlobeState("hidden");
           setEstado("¡Conectado en videollamada!");
           if (localStream) {
@@ -3319,7 +3365,7 @@
               }, 350);
             }
           }
-          if (!callInterval) startBillingMonitor();
+          startBillingOnce();
         } else if (pc.connectionState === "failed") {
           setEstado("Conexión directa falló.");
           stopBillingMonitor();
@@ -3333,7 +3379,7 @@
           videoRemoto.play().catch(() => {});
           setGlobeState("hidden");
           setEstado("¡Conectado en videollamada!");
-          startBillingMonitor();
+          startBillingOnce();
         }
       };
 
@@ -3373,8 +3419,10 @@
         }
         salaRef.child("creatorCandidates").on("child_added", s => agregarCandidatoSeguro(s.val()));
       }
-      salaRef.child("presence/" + myId).onDisconnect().set({ online: false, lastSeen: Date.now() });
-      salaRef.child("presence/" + myId).set({ online: true, lastSeen: Date.now() }).catch(() => {});
+      const myPresenceRef = salaRef.child("presence/" + myId);
+      myPresenceRef.onDisconnect().set({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+      salaRef.child("endedAt").onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
+      myPresenceRef.set({ online: true, lastSeen: Date.now() }).catch(() => {});
     }
 
     async function tryMatchFromOppositeQueue(myRole, oppRole, oppQueueRef, myQueueRef) {
@@ -4618,7 +4666,7 @@
           _origGoNav(targetView);
           if (targetView === "random") {
             bumpChatActivity();
-            iniciarCamara();
+            setEstado("Listo para iniciar cámara y conexión.");
           }
         }
       } catch (_) {}
