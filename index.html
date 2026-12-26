@@ -3344,17 +3344,18 @@
       try {
         setEstado("Cambiando lente...");
         const dispositivos = await navigator.mediaDevices.enumerateDevices(), camarasDisponibles = dispositivos.filter(d => d.kind === "videoinput");
-        tracksPrevios.forEach(t => t.stop()); await new Promise(r => setTimeout(r, 650));
         let nuevoStream = null; const siguienteModo = facingModeActual === "user" ? "environment" : "user";
-        try { nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: siguienteModo, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: false }); facingModeActual = siguienteModo; } catch (_) {}
+        try { nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: siguienteModo }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: false }); } catch (_) {}
         if (!nuevoStream && camarasDisponibles.length > 1) {
           const candidatas = camarasDisponibles.filter(d => d.deviceId && d.deviceId !== idActual);
           const elegida = candidatas.find(d => siguienteModo === "environment" ? /back|rear|trasera|0/i.test(d.label) : /front|user|frontal|1/i.test(d.label)) || candidatas[0] || camarasDisponibles[0];
-          nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: elegida.deviceId } }, audio: false }); facingModeActual = siguienteModo;
+          nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: elegida.deviceId } }, audio: false });
         }
         const nuevoVideoTrack = nuevoStream?.getVideoTracks()?.[0]; if (!nuevoVideoTrack) throw new Error("Sin track");
         const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(nuevoVideoTrack);
-        tracksPrevios.forEach(t => localStream.removeTrack(t)); localStream.addTrack(nuevoVideoTrack);
+        tracksPrevios.forEach(t => { localStream.removeTrack(t); t.stop(); });
+        localStream.addTrack(nuevoVideoTrack);
+        facingModeActual = siguienteModo;
         videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {});
         setEstado(pc ? "¡Conectado en videollamada!" : "Cámara cambiada.");
       } catch (err) {
@@ -3550,8 +3551,8 @@
 
     async function buscarPareja() {
       isRandomCallMode = true;
-      setGlobeState("searching");
       try { limpiarConexion(); } catch (_) {}
+      setGlobeState("searching");
       const needCam = !localStream || localStream.getVideoTracks().every(t => t.readyState === "ended");
       if (needCam) { await iniciarCamara(); if (!localStream) return; }
       await ensureAudioTrackAlive();
@@ -4658,6 +4659,27 @@
     }
 
 
+        function applyRoleUiState(role) {
+      const isFemale = role === "female";
+      const isAdmin = role === "admin";
+      const mv = document.getElementById("modelVerifyBox");
+      const mp = document.getElementById("modelProfileBox");
+      const ur = document.getElementById("userRechargeBox");
+      if (mv) mv.style.display = isFemale ? "flex" : "none";
+      if (mp) mp.style.display = isFemale ? "flex" : "none";
+      if (ur) ur.style.display = isFemale ? "none" : "flex";
+      if (!isFemale && typeof renderCopRechargeGrid === "function") renderCopRechargeGrid();
+      const navLast = document.getElementById("navLastBtn");
+      if (navLast && isAdmin) {
+        navLast.title = "Admin";
+        navLast.dataset.view = "admin";
+        navLast.onclick = () => goNav("admin");
+      }
+      if (typeof syncFemaleHud === "function") syncFemaleHud();
+      if (typeof updateBalanceUI === "function") updateBalanceUI();
+    }
+
+    renderCopRechargeGrid();
     restoreMiuaSession();
 
     renderFavBar(); renderVipUI(); updateWithdrawEstimate(); renderWithdrawals(); updatePackBadges(); syncFemaleHud();
