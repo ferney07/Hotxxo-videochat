@@ -272,9 +272,12 @@
     .chat-messages {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      max-height: 64px;
+      gap: 4px;
+      max-height: 150px;
       overflow-y: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     .msg-item {
       font-size: 11.5px;
@@ -3179,30 +3182,66 @@
       item.appendChild(meta); chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight; bumpChatActivity();
     }
     async function sendChatMessage(event) {
-      event.preventDefault(); const text = chatInputEl.value.trim(); if (!text) return;
-      const now = Date.now(); if (now - lastSendTs < 600) return; lastSendTs = now;
-      const payload = { text, lang: myLangSelect.value || "es", senderId: myId, ts: now }; chatInputEl.value = "";
+      event.preventDefault();
+      const text = chatInputEl.value.trim();
+      if (!text) return;
+      const now = Date.now();
+      if (now - lastSendTs < 400) return;
+      lastSendTs = now;
+
+      const payload = { text, lang: myLangSelect.value || "es", senderId: myId, ts: now };
+      chatInputEl.value = "";
+
       const localKey = "local_" + now + "_" + Math.random().toString(36).slice(2, 6);
-      roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false }); renderChatMessage(localKey, payload, text, false);
+      roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false });
+      renderChatMessage(localKey, payload, text, false);
+
       if (activeCallProfileId) {
         if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
         dmThreads[activeCallProfileId].push({ from: "me", text, meta: `Videollamada · ${payload.lang.toUpperCase()}` });
       }
-      if (activeMessagesRef) await activeMessagesRef.push(payload);
+
+      if (activeMessagesRef) {
+        try {
+          await activeMessagesRef.push(payload);
+        } catch (err) {
+          console.error("[Chat] Error enviando a Firebase:", err);
+          showToast("No se pudo enviar el mensaje (revisa conexión/reglas)");
+        }
+      } else {
+        showToast("Conéctate a una sala para enviar mensajes");
+      }
     }
+
     function escucharMensajesSala(salaRef) {
-      if (activeMessagesRef) activeMessagesRef.off(); activeMessagesRef = salaRef.child("messages");
+      if (activeMessagesRef) activeMessagesRef.off();
+      activeMessagesRef = salaRef.child("messages");
+
       activeMessagesRef.on("child_added", async snap => {
-        const val = snap.val(); if (!val?.text || val.senderId === myId || (val.ts && val.ts < roomStartTime - 3000)) return;
-        const key = snap.key, targetLang = myLangSelect.value || "es";
-        roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false }); renderChatMessage(key, val, val.text, false);
+        const val = snap.val();
+        if (!val?.text || val.senderId === myId) return;
+
+        const key = snap.key;
+        if (roomMsgStore.has(key)) return;
+
+        const targetLang = myLangSelect.value || "es";
+        roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false });
+        renderChatMessage(key, val, val.text, false);
+
         const translated = await translateAuto(val.text, val.lang, targetLang);
-        const current = roomMsgStore.get(key); if (current) { current.translated = translated; renderChatMessage(key, val, translated, current.showOriginal); }
+        const current = roomMsgStore.get(key);
+        if (current) {
+          current.translated = translated;
+          renderChatMessage(key, val, translated, current.showOriginal);
+        }
+
         if (activeCallProfileId) {
           if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
           const displayTxt = translated && translated !== val.text ? `${translated} (${val.text})` : val.text;
           dmThreads[activeCallProfileId].push({ from: "them", text: displayTxt, meta: `Videollamada · ${(val.lang || "auto").toUpperCase()}` });
         }
+      }, err => {
+        console.error("[Chat] Error leyendo mensajes:", err);
       });
     }
     async function onLangChange() {
