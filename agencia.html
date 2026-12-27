@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>Miua · Portal de Agencias y Estudios</title>
+  <style>
+    :root {
+      --bg: #0b0d12; --panel: #141824; --panel-2: #1c2233;
+      --text: #f3f5fa; --muted: #9aa3b8;
+      --accent: #ff3b7f; --accent-2: #7c5cff;
+      --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --border: rgba(255,255,255,0.09);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; }
+    .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .auth-card { max-width: 420px; margin: 60px auto; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat span { display: block; font-size: 12px; color: var(--muted); }
+    .stat strong { font-size: 24px; color: #fff; }
+    .stat small { display: block; font-size: 11.5px; color: #86efac; margin-top: 2px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; background: var(--panel-2); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn.ok { background: rgba(34,197,94,0.22); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .badge { font-size: 11px; padding: 4px 9px; border-radius: 999px; font-weight: 700; background: rgba(250,204,21,0.16); color: #fde047; }
+    .badge.ok { background: rgba(34,197,94,0.18); color: #86efac; }
+    .badge.off { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .code-box { background: linear-gradient(135deg, #1b1530, #0f172a); border: 1px solid rgba(250,204,21,0.45); border-radius: 14px; padding: 14px; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1c2233; border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 99; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="wrap">
+    <div class="card auth-card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;">Portal de Agencias</h2>
+          <div class="muted">Acceso exclusivo para estudios reclutadores</div>
+        </div>
+        <span class="badge">50% / 50%</span>
+      </div>
+      <div>
+        <label for="agEmail">Correo del estudio</label>
+        <input id="agEmail" type="email" placeholder="estudio@ejemplo.com" />
+      </div>
+      <div>
+        <label for="agCode">Código de agencia / estudio</label>
+        <input id="agCode" type="text" value="EST-4821" style="text-transform:uppercase;" />
+      </div>
+      <div>
+        <label for="agPass">Contraseña</label>
+        <input id="agPass" type="password" placeholder="••••••" />
+      </div>
+      <button class="btn primary" onclick="loginAgency()">Entrar al panel del estudio</button>
+      <div class="muted">Nota: Tus modelos ingresan tu código en el Paso 1 del registro y quedan vinculadas aquí automáticamente.</div>
+    </div>
+  </div>
+
+  <div id="dashView" class="wrap hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;">Panel Agencia / Estudio</h2>
+          <div id="agHeaderInfo" class="muted">Código: EST-4821 · Reparto plataforma: 50% Estudio / 50% App</div>
+        </div>
+        <button class="btn danger" onclick="logoutAgency()">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <div class="code-box row">
+      <div>
+        <div class="muted" style="color:#fde68a;">Código único de reclutamiento para tus modelos</div>
+        <strong id="codeDisplay" style="font-size:24px;letter-spacing:1.2px;">EST-4821</strong>
+      </div>
+      <button class="btn ok" onclick="copyCode()">Copiar código</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat">
+        <span>Modelos vinculadas</span>
+        <strong id="stModels">0</strong>
+        <small id="stOnline">0 en línea ahora</small>
+      </div>
+      <div class="stat">
+        <span>Oro bruto generado</span>
+        <strong id="stGross">0</strong>
+        <small>Llamadas + regalos</small>
+      </div>
+      <div class="stat">
+        <span>Tu bloque (50% estudio)</span>
+        <strong id="stNet">0 Oro</strong>
+        <small id="stCop">≈ CO$0</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <strong>Modelos de tu estudio</strong>
+        <button class="btn" onclick="refreshFromFirebase()">↻ Actualizar</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo</th>
+              <th>Estado</th>
+              <th>Minutos hoy</th>
+              <th>Oro bruto</th>
+              <th>50% Estudio</th>
+            </tr>
+          </thead>
+          <tbody id="modelsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Solicitar retiro del bloque (Mínimo 1,200 Oro = $12 USD)</strong>
+      <div class="grid-3">
+        <div>
+          <label for="wdMethod">Método</label>
+          <select id="wdMethod">
+            <option value="binance">Binance USDT (~1 día)</option>
+            <option value="paypal">PayPal (~1 día)</option>
+            <option value="bank">Transferencia bancaria (3-5 días)</option>
+          </select>
+        </div>
+        <div>
+          <label for="wdAmount">Monto (Oro)</label>
+          <input id="wdAmount" type="number" min="1200" step="100" value="1200" />
+        </div>
+        <div>
+          <label for="wdDest">Destino (Correo / PayID / Cuenta)</label>
+          <input id="wdDest" type="text" placeholder="tu-cuenta@ejemplo.com" />
+        </div>
+      </div>
+      <div class="row">
+        <span class="muted">Tú decides internamente qué porcentaje pagas a cada una de tus modelos.</span>
+        <button class="btn primary" onclick="requestAgencyWithdraw()">Enviar solicitud de retiro</button>
+      </div>
+      <div id="wdHistory" class="muted">Sin solicitudes recientes.</div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBho-ZhkmyO44A8CF2HygvRFiYvLu3D7Ro",
+      authDomain: "hotxxo--videochat.firebaseapp.com",
+      databaseURL: "https://hotxxo--videochat-default-rtdb.firebaseio.com",
+      projectId: "hotxxo--videochat",
+      storageBucket: "hotxxo--videochat.firebasestorage.app",
+      messagingSenderId: "152822337853",
+      appId: "1:152822337853:web:1ea0b2c9dff223ff6d3554",
+      measurementId: "G-D8Z6ZJNSED"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const SPLIT_AGENCY = 0.50;
+    let currentCode = "EST-4821";
+    let demoModels = [
+      { name: "Valentina", status: "En línea", minutes: 24, grossGold: 480 },
+      { name: "Camila", status: "En línea", minutes: 38, grossGold: 760 },
+      { name: "Sofía", status: "Desconectada", minutes: 12, grossGold: 220 }
+    ];
+    let withdrawals = [];
+
+    function toast(msg) {
+      const old = document.querySelector(".toast"); if (old) old.remove();
+      const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+      document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+    }
+
+    function loginAgency() {
+      const code = (document.getElementById("agCode").value || "EST-4821").trim().toUpperCase();
+      currentCode = code;
+      document.getElementById("codeDisplay").textContent = currentCode;
+      document.getElementById("agHeaderInfo").textContent = `Código: ${currentCode} · Reparto plataforma: 50% Estudio / 50% App`;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      renderModels(demoModels);
+      refreshFromFirebase();
+    }
+
+    function logoutAgency() {
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function copyCode() {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(currentCode).then(() => toast("Código copiado: " + currentCode)).catch(() => toast("Código: " + currentCode));
+      } else toast("Código: " + currentCode);
+    }
+
+    function refreshFromFirebase() {
+      db.ref("agencies/" + currentCode + "/models").once("value").then(snap => {
+        if (snap.exists()) {
+          const list = [];
+          snap.forEach(ch => {
+            const v = ch.val() || {};
+            list.push({
+              name: v.name || ch.key,
+              status: v.status || "Desconectada",
+              minutes: Number(v.minutes || 0),
+              grossGold: Number(v.grossGold || v.earned || 0)
+            });
+          });
+          if (list.length) renderModels(list);
+          toast("Datos actualizados desde Firebase");
+        }
+      }).catch(() => {});
+    }
+
+    function renderModels(list) {
+      let online = 0, totalGross = 0;
+      const body = document.getElementById("modelsTableBody");
+      body.innerHTML = list.map(m => {
+        if (/línea|online/i.test(m.status)) online++;
+        totalGross += Number(m.grossGold || 0);
+        const cut = Math.round(m.grossGold * SPLIT_AGENCY * 100) / 100;
+        const isOnline = /línea|online/i.test(m.status);
+        return `<tr>
+          <td><strong>${m.name}</strong></td>
+          <td><span class="badge ${isOnline ? "ok" : "off"}">${m.status}</span></td>
+          <td>${m.minutes} min</td>
+          <td>🪙 ${m.grossGold.toLocaleString("es-CO")}</td>
+          <td><strong style="color:#86efac;">🪙 ${cut.toLocaleString("es-CO")}</strong></td>
+        </tr>`;
+      }).join("");
+      const net = Math.round(totalGross * SPLIT_AGENCY * 100) / 100;
+      document.getElementById("stModels").textContent = String(list.length);
+      document.getElementById("stOnline").textContent = `${online} en línea ahora`;
+      document.getElementById("stGross").textContent = `${totalGross.toLocaleString("es-CO")} Oro`;
+      document.getElementById("stNet").textContent = `${net.toLocaleString("es-CO")} Oro`;
+      document.getElementById("stCop").textContent = `≈ CO$${Math.round(net * 0.01 * 4100).toLocaleString("es-CO")}`;
+    }
+
+    function requestAgencyWithdraw() {
+      const method = document.getElementById("wdMethod").value;
+      const amt = parseFloat(document.getElementById("wdAmount").value || "0");
+      const dest = (document.getElementById("wdDest").value || "").trim();
+      if (amt < 1200) { toast("Retiro mínimo: 1,200 Oro ($12 USD)"); return; }
+      if (!dest) { toast("Ingresa el destino del retiro"); return; }
+      const entry = { method, amt, dest, ts: new Date().toLocaleString("es-CO"), status: "Pendiente" };
+      withdrawals.unshift(entry);
+      db.ref("withdrawals/agencies/" + currentCode).push(entry).catch(() => {});
+      document.getElementById("wdHistory").innerHTML = withdrawals.map(w =>
+        `• ${w.ts} — ${w.method.toUpperCase()} · ${w.amt} Oro → ${w.dest} (${w.status})`
+      ).join("<br/>");
+      toast("Solicitud de retiro enviada");
+    }
+  </script>
+</body>
+</html>
