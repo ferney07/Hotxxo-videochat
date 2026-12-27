@@ -2300,7 +2300,7 @@
     const chatReopenBtn = document.getElementById("chatReopenBtn");
     const myLangSelect = document.getElementById("myLangSelect");
 
-    let localStream = null, verifyStream = null, pc = null, pendingCandidates = [];
+    let localStream = null, verifyStream = null, pc = null, chatChannel = null, pendingCandidates = [];
     const myId = "user_" + Math.random().toString(36).substring(2, 9);
     let facingModeActual = "user", microActivo = true;
     let activeSalaRef = null, activeGiftsRef = null, activeMessagesRef = null, activeEarningsRef = null, roomStartTime = 0;
@@ -3154,7 +3154,18 @@
       pendingCandidates = [];
       roomMsgStore.clear();
       chatMessagesEl.innerHTML = "";
+      if (chatChannel) {
+        try {
+          chatChannel.onopen = null;
+          chatChannel.onclose = null;
+          chatChannel.onerror = null;
+          chatChannel.onmessage = null;
+          chatChannel.close();
+        } catch (_) {}
+        chatChannel = null;
+      }
       if (pc) {
+        pc.ondatachannel = null;
         pc.onconnectionstatechange = null;
         pc.oniceconnectionstatechange = null;
         pc.ontrack = null;
@@ -3189,28 +3200,88 @@
       if (now - lastSendTs < 400) return;
       lastSendTs = now;
 
-      const payload = { text, lang: myLangSelect.value || "es", senderId: myId, ts: now };
+      const msgId = "m_" + now + "_" + Math.random().toString(36).slice(2, 8);
+      const payload = { msgId, text, lang: myLangSelect.value || "es", senderId: myId, ts: now };
       chatInputEl.value = "";
 
-      const localKey = "local_" + now + "_" + Math.random().toString(36).slice(2, 6);
-      roomMsgStore.set(localKey, { payload, translated: text, showOriginal: false });
-      renderChatMessage(localKey, payload, text, false);
+      roomMsgStore.set(msgId, { payload, translated: text, showOriginal: false });
+      renderChatMessage(msgId, payload, text, false);
 
       if (activeCallProfileId) {
         if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
         dmThreads[activeCallProfileId].push({ from: "me", text, meta: `Videollamada · ${payload.lang.toUpperCase()}` });
       }
 
+      let sentViaDC = false;
+      if (chatChannel && chatChannel.readyState === "open") {
+        try {
+          chatChannel.send(JSON.stringify({ type: "chat", payload }));
+          sentViaDC = true;
+        } catch (dcErr) {
+          console.warn("[Chat DC] Error enviando por DataChannel:", dcErr);
+        }
+      }
+
+      let sentViaFB = false;
       if (activeMessagesRef) {
         try {
           await activeMessagesRef.push(payload);
+          sentViaFB = true;
         } catch (err) {
-          console.error("[Chat] Error enviando a Firebase:", err);
-          showToast("No se pudo enviar el mensaje (revisa conexión/reglas)");
+          console.error("[Chat FB] Error enviando a Firebase:", err);
         }
-      } else {
-        showToast("Conéctate a una sala para enviar mensajes");
       }
+
+      if (!sentViaDC && !sentViaFB) {
+        showToast(activeRoomId || pc ? "No se pudo enviar el mensaje (revisa conexión)" : "Conéctate a una sala para enviar mensajes");
+      }
+    }
+
+    async function handleIncomingChatMessage(val, fallbackKey) {
+      if (!val?.text || val.senderId === myId) return;
+      const key = val.msgId || fallbackKey || ("in_" + (val.ts || Date.now()) + "_" + Math.random().toString(36).slice(2, 6));
+      if (roomMsgStore.has(key)) return;
+
+      const targetLang = myLangSelect.value || "es";
+      roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false });
+      renderChatMessage(key, val, val.text, false);
+
+      const translated = await translateAuto(val.text, val.lang, targetLang);
+      const current = roomMsgStore.get(key);
+      if (current) {
+        current.translated = translated;
+        renderChatMessage(key, val, translated, current.showOriginal);
+      }
+
+      if (activeCallProfileId) {
+        if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
+        const displayTxt = translated && translated !== val.text ? `${translated} (${val.text})` : val.text;
+        dmThreads[activeCallProfileId].push({ from: "them", text: displayTxt, meta: `Videollamada · ${(val.lang || "auto").toUpperCase()}` });
+      }
+    }
+
+    function bindChatDataChannel(channel) {
+      if (!channel) return;
+      chatChannel = channel;
+      channel.onopen = () => {
+        console.log("[Chat DC] Canal directo abierto y listo.");
+      };
+      channel.onclose = () => {
+        console.log("[Chat DC] Canal directo cerrado.");
+      };
+      channel.onerror = err => {
+        console.warn("[Chat DC] Error en canal directo:", err);
+      };
+      channel.onmessage = evt => {
+        try {
+          const data = JSON.parse(evt.data);
+          if (data?.type === "chat" && data.payload) {
+            handleIncomingChatMessage(data.payload, data.payload.msgId);
+          }
+        } catch (err) {
+          console.warn("[Chat DC] Mensaje no válido:", err);
+        }
+      };
     }
 
     function escucharMensajesSala(salaRef) {
@@ -3219,29 +3290,9 @@
 
       activeMessagesRef.on("child_added", async snap => {
         const val = snap.val();
-        if (!val?.text || val.senderId === myId) return;
-
-        const key = snap.key;
-        if (roomMsgStore.has(key)) return;
-
-        const targetLang = myLangSelect.value || "es";
-        roomMsgStore.set(key, { payload: val, translated: val.text, showOriginal: false });
-        renderChatMessage(key, val, val.text, false);
-
-        const translated = await translateAuto(val.text, val.lang, targetLang);
-        const current = roomMsgStore.get(key);
-        if (current) {
-          current.translated = translated;
-          renderChatMessage(key, val, translated, current.showOriginal);
-        }
-
-        if (activeCallProfileId) {
-          if (!dmThreads[activeCallProfileId]) dmThreads[activeCallProfileId] = [];
-          const displayTxt = translated && translated !== val.text ? `${translated} (${val.text})` : val.text;
-          dmThreads[activeCallProfileId].push({ from: "them", text: displayTxt, meta: `Videollamada · ${(val.lang || "auto").toUpperCase()}` });
-        }
+        await handleIncomingChatMessage(val, snap.key);
       }, err => {
-        console.error("[Chat] Error leyendo mensajes:", err);
+        console.error("[Chat FB] Error leyendo mensajes:", err);
       });
     }
     async function onLangChange() {
@@ -3441,6 +3492,11 @@
       });
 
       pc = new RTCPeerConnection(rtcConfig);
+      pc.ondatachannel = event => {
+        if (event.channel && event.channel.label === "chat") {
+          bindChatDataChannel(event.channel);
+        }
+      };
       localStream.getTracks().forEach(track => {
         if (track.readyState !== "ended") pc.addTrack(track, localStream);
       });
@@ -3498,6 +3554,12 @@
       };
 
       if (isCreator) {
+        try {
+          const dc = pc.createDataChannel("chat", { ordered: true });
+          bindChatDataChannel(dc);
+        } catch (dcErr) {
+          console.warn("[Chat DC] No se pudo crear el DataChannel:", dcErr);
+        }
         pc.onicecandidate = e => { if (e.candidate) salaRef.child("creatorCandidates").push(e.candidate.toJSON()); };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
