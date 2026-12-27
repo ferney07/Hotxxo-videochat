@@ -1389,14 +1389,7 @@
           <strong>Femenino</strong>
         </button>
       </div>
-      <div>
-        <label class="label" for="genderAdminToggle" style="color:#4b5563;">Modo pruebas (opcional)</label>
-        <select id="genderAdminToggle" style="background:#f9fafb;color:#111827;border-color:#d1d5db;">
-          <option value="user">Cuenta normal (según género elegido)</option>
-          <option value="agency">Agencia / Estudio (Reclutador)</option>
-          <option value="admin">Administrador (Solo modo pruebas)</option>
-        </select>
-      </div>
+      <input type="hidden" id="genderAdminToggle" value="user" />
       <button type="button" class="gender-next-btn" onclick="confirmGenderAndEnter()">Next</button>
       <button type="button" class="btn" style="background:#e5e7eb;color:#111827;" onclick="logoutToAuth()">Volver</button>
     </div>
@@ -1686,7 +1679,7 @@
           <div class="muted">Tu saldo actual</div>
           <strong id="walletMainBalance" style="font-size:22px;">🪙 120 Oro</strong>
         </div>
-        <span class="badge ok">60% Modelo · 40% App</span>
+        <span class="badge ok">50% Modelo · 50% App</span>
       </div>
     </div>
 
@@ -1727,7 +1720,7 @@
     </div>
 
     <div id="femaleWalletEarningsCard" class="box" style="display:none;">
-      <div class="row-between"><strong>Ganancias de Modelo</strong><span class="badge ok">60% Llamadas y Regalos</span></div>
+      <div class="row-between"><strong>Ganancias de Modelo</strong><span class="badge ok">50% Llamadas y Regalos</span></div>
       <div class="earnings-card">
         <div class="earnings-col">
           <span>Ganado hoy</span>
@@ -1892,63 +1885,7 @@
       <strong>Beneficios incluidos (Protección de caja)</strong>
       <div class="list-item">• 3 Boletos Coincidentes diarios de 20s para llamada aleatoria (no generan comisión retirable).</div>
       <div class="list-item">• Desbloqueo del filtro por país (o automático al gastar 2,000 Oro).</div>
-      <div class="list-item">• Sin regalos masivos de Oro directo: tu 60% a modelos solo aplica sobre saldo pagado.</div>
-    </div>
-  </section>
-
-  <!-- 5C. PANEL AGENCIA / ESTUDIO RECLUTADOR -->
-  <section id="view-agency" class="screen">
-    <div class="topbar">
-      <span><strong>Panel Agencia / Estudio</strong></span>
-      <span id="agencyRevBadge" class="badge ok">0 Oro</span>
-    </div>
-    <div class="vip-black-card">
-      <div class="row-between">
-        <div>
-          <div class="muted" style="color:#fde68a;">Tu código para reclutar modelos</div>
-          <strong id="agencyCodeDisplay" style="font-size:20px;letter-spacing:1px;">EST-4821</strong>
-        </div>
-        <button type="button" class="vip-cta-btn" onclick="copyAgencyCode()">Copiar código</button>
-      </div>
-      <div class="muted" style="color:#e5e7eb;">Las modelos que ingresen este código en su registro quedan vinculadas a tu estudio.</div>
-    </div>
-    <div class="box">
-      <div class="row-between">
-        <strong>Ganancias del Estudio (60% bloque modelos)</strong>
-        <button type="button" class="btn ok" style="padding:5px 10px;font-size:11px;" onclick="goNav('wallet')">Retirar</button>
-      </div>
-      <div class="earnings-card">
-        <div class="earnings-col">
-          <span>Modelos activas</span>
-          <strong id="agencyModelsCount">0</strong>
-          <small>Vinculadas al código</small>
-        </div>
-        <div class="earnings-col">
-          <span>Saldo acumulado</span>
-          <strong>🪙 <span id="agencyEarningsVal">0</span></strong>
-          <small id="agencyEarningsCop">≈ CO$0.00</small>
-        </div>
-      </div>
-    </div>
-    <div class="box">
-      <strong>Modelos vinculadas a tu estudio</strong>
-      <div id="agencyModelsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </section>
-
-  <!-- 6. PANEL ADMINISTRADOR -->
-  <section id="view-admin" class="screen">
-    <div class="topbar">
-      <span><strong>Panel Admin</strong></span>
-      <span id="adminRevBadge" class="badge ok">App: 0 Oro</span>
-    </div>
-    <div class="box">
-      <strong>Cola de verificaciones faciales</strong>
-      <div id="adminVerifyList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-    <div class="box">
-      <strong>Reportes (con filtro anti-abuso)</strong>
-      <div id="adminReportList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="list-item">• Sin regalos masivos de Oro directo: tu 50% a modelos solo aplica sobre saldo pagado.</div>
     </div>
   </section>
 
@@ -1959,7 +1896,7 @@
       <div class="row-between">
         <div>
           <strong style="font-size:14px;">Todos los regalos</strong>
-          <div class="muted" style="font-size:11px;">El 60% se acredita a la modelo y el 40% a la plataforma</div>
+          <div class="muted" style="font-size:11px;">El 50% se acredita a la modelo/estudio y el 50% a la plataforma</div>
         </div>
         <button type="button" onclick="closeGiftSheet()" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
       </div>
@@ -2338,9 +2275,9 @@
       el.innerHTML = withdrawals.length ? withdrawals.map(w => `<div class="list-item"><div class="row-between"><strong>${w.method.toUpperCase()} · -${formatGold(w.amt)} Oro</strong><span class="badge warn">${w.eta}</span></div><div class="muted">${w.dest} · ${w.ts}</div></div>`).join("") : "";
     }
 
-    const PLATFORM_FEE_RATE = 0.40;
+    const PLATFORM_FEE_RATE = 0.50;
     const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
-    function calculateSplit6040(gross) {
+    function calculateSplit5050(gross) {
       const g = Math.max(0, round2(gross));
       const creatorCut = round2(g * (1 - PLATFORM_FEE_RATE));
       const platformCut = round2(g - creatorCut);
@@ -2879,7 +2816,7 @@
       if (target.chatMode === "paid" && used < PAID_MSG_LIMIT && canChargeTurn) {
         const price = 0.2;
         if (userGold < price) { showToast("Saldo insuficiente"); return; }
-        const split = calculateSplit6040(price);
+        const split = calculateSplit5050(price);
         userGold = round2(userGold - price);
         const modelCut = split.creatorCut;
         platformRevenue = round2(platformRevenue + split.platformCut);
@@ -3007,7 +2944,7 @@
         userGold = round2(userGold - amount);
         callChargedGold = round2(callChargedGold + amount);
         recordSpend(amount);
-        const { creatorCut, platformCut } = calculateSplit6040(amount);
+        const { creatorCut, platformCut } = calculateSplit5050(amount);
         platformRevenue = round2(platformRevenue + platformCut);
         if (model) model.earnings = round2((model.earnings || 0) + creatorCut);
         addLedger(label, -amount, kind);
@@ -3277,7 +3214,7 @@
       activeGiftsRef.on("child_added", snap => {
         const val = snap.val(); if (!val?.giftId || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
         const g = GIFTS.find(x => x.id === val.giftId);
-        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (60%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (50%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
       });
     }
     function escucharGananciasSala(salaRef) {
@@ -3290,7 +3227,7 @@
           const cut = Math.round(Number(val.cut) * 100) / 100;
           modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
           todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
-          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (60%)");
+          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (50%)");
           updateBalanceUI();
           showToast(`+${cut} Oro por llamada`);
         }
@@ -3987,7 +3924,7 @@
       userGold = round2(userGold - cost);
       recordSpend(cost);
       const model = MODELS.find(m => m.id === activeCallProfileId) || MODELS[0];
-      const _split = calculateSplit6040(cost);
+      const _split = calculateSplit5050(cost);
       const modelCut = _split.creatorCut;
       platformRevenue = round2(platformRevenue + _split.platformCut);
       model.earnings = round2((model.earnings || 0) + modelCut);
