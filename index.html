@@ -1389,8 +1389,7 @@
           <strong>Femenino</strong>
         </button>
       </div>
-      <input type="hidden" id="genderAdminToggle" value="user" />
-      <button type="button" class="gender-next-btn" onclick="confirmGenderAndEnter()">Next</button>
+            <button type="button" class="gender-next-btn" onclick="confirmGenderAndEnter()">Next</button>
       <button type="button" class="btn" style="background:#e5e7eb;color:#111827;" onclick="logoutToAuth()">Volver</button>
     </div>
   </section>
@@ -1971,7 +1970,7 @@
         </select>
       </div>
       <div id="reportMetricsPreview" class="spec-box"></div>
-      <button type="button" class="btn danger" onclick="submitCallReport()">Enviar reporte al Administrador</button>
+      <button type="button" class="btn danger" onclick="submitCallReport()">Enviar reporte a soporte</button>
     </div>
   </div>
 
@@ -2276,6 +2275,7 @@
     }
 
     const PLATFORM_FEE_RATE = 0.50;
+    function normalizePublicRole(r) { return r === "female" ? "female" : "male"; }
     const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
     function calculateSplit5050(gross) {
       const g = Math.max(0, round2(gross));
@@ -2431,7 +2431,7 @@
       document.getElementById("walletBadge").textContent = label;
       document.getElementById("walletMainBalance").textContent = label;
       document.getElementById("modelEarningsPill").textContent = `💰 Ganado: ${formatGold(modelEarnings)} Oro`;
-      document.getElementById("adminRevBadge").textContent = `App: ${formatGold(platformRevenue)} Oro`;
+      const _arb = document.getElementById("adminRevBadge"); if (_arb) _arb.textContent = `App: ${formatGold(platformRevenue)} Oro`;
       const hg = document.getElementById("hudGoldNum"); if (hg) hg.textContent = formatGold(val); syncFemaleHud();
       const tg = document.getElementById("tileGoldText"); if (tg) tg.textContent = formatGold(val) + " Oro";
       const lb = document.getElementById("levelBadge"); if (lb) lb.textContent = "Lv " + getCurrentLevel();
@@ -2585,7 +2585,7 @@
       if (!accepted) { errEl.textContent = "Debes confirmar que eres mayor de 18 años y aceptar las reglas."; return; }
       errEl.textContent = "";
       currentEmail = email;
-      const _gs = document.getElementById("genderSelect"); const _gat = document.getElementById("genderAdminToggle"); currentRole = _gs ? _gs.value : (_gat && _gat.value === "admin" ? "admin" : (typeof pendingGenderStep !== "undefined" && pendingGenderStep ? pendingGenderStep : (currentRole || "male")));
+      const _gs = document.getElementById("genderSelect"); currentRole = normalizePublicRole(_gs ? _gs.value : (typeof pendingGenderStep !== "undefined" && pendingGenderStep ? pendingGenderStep : (currentRole || "male")));
 
       document.getElementById("bottomNav").style.display = "grid";
       const navCatalogBtn = document.getElementById("navCatalogBtn");
@@ -3022,7 +3022,7 @@
       const pct = callTotalSamples ? Math.round((callBlackSamples / callTotalSamples) * 100) : 0;
       const confidence = reporterStrikes >= 2 ? "Baja (reincidente)" : (pct >= 50 ? "Alta" : "Media");
       reports.unshift({ id: "rep_" + now, target: model.name, reporter: currentEmail, reason, charged: callChargedGold, blackPct: pct, confidence, status: "open" });
-      closeReportModal(); showToast("Reporte enviado al Administrador");
+      closeReportModal(); showToast("Reporte enviado a soporte");
     }
 
     const agencyState = {
@@ -3950,10 +3950,10 @@
       { label: "Día 7", reward: "+2 Match", type: "match", amt: 2 }
     ];
     const BONUS_TASKS = [
-      { id: "t_verify", title: "Verificación de perfil", reward: "+5 Oro", gold: 5, done: false, action: "messages" },
-      { id: "t_gift", title: "Dar (0/1) regalos", reward: "+10 Oro", gold: 10, done: false, action: "random" },
-      { id: "t_vip", title: "Obtén VIP (7 días)", reward: "+50 Oro", gold: 50, done: false, action: "vip" },
-      { id: "t_rose", title: "Dar (0/10) Rosa", reward: "+50 Oro", gold: 50, done: false, action: "random" }
+      { id: "t_verify", title: "Verificación de perfil", reward: "+2 Oro", gold: 2, done: false, action: "messages" },
+      { id: "t_gift", title: "Dar (0/1) regalos", reward: "+2 Oro", gold: 2, done: false, action: "random" },
+      { id: "t_vip", title: "Obtén VIP (7 días)", reward: "+15 Oro", gold: 15, done: false, action: "vip" },
+      { id: "t_rose", title: "Dar (0/10) Rosa", reward: "+5 Oro", gold: 5, done: false, action: "random" }
     ];
     const LEVEL_TIERS = [
       { lv: 0, req: 0 }, { lv: 1, req: 100 }, { lv: 2, req: 1000 }, { lv: 3, req: 3000 },
@@ -4300,8 +4300,7 @@
     }
 
     function confirmGenderAndEnter() {
-      const mode = document.getElementById("genderAdminToggle")?.value || "user";
-      const role = mode === "admin" ? "admin" : (mode === "agency" ? "agency" : pendingGenderStep);
+      const role = normalizePublicRole(pendingGenderStep);
       const sel = document.getElementById("genderSelect");
       if (sel) sel.value = role;
       currentEmail = document.getElementById("authEmail").value.trim() || "usuario@correo.com";
@@ -4377,7 +4376,7 @@
     function openProfileEditorSheet() {
       document.getElementById("editNameInput").value = document.getElementById("profileDisplayName")?.textContent || "Ameleth";
       document.getElementById("editUserIdText").textContent = editorUserId;
-      document.getElementById("editGenderText").textContent = currentRole === "female" ? "Femenino" : (currentRole === "admin" ? "Admin" : "Masculino");
+      document.getElementById("editGenderText").textContent = currentRole === "female" ? "Femenino" : "Masculino";
       renderEditorAvatar();
       renderEditorGallery();
       document.getElementById("profileEditorBackdrop")?.classList.add("open");
@@ -4586,7 +4585,7 @@
     }
 
 
-    const SESSION_KEY = "miua_session_v1";
+    const SESSION_KEY = "miua_session_v2";
 
     function saveMiuaSession(viewName) {
       try {
@@ -4635,7 +4634,7 @@
         currentEmail = s.currentEmail;
         verifiedEmailValue = s.verifiedEmailValue || s.currentEmail.toLowerCase();
         emailVerified = true;
-        currentRole = s.currentRole || "male";
+        currentRole = normalizePublicRole(s.currentRole || "male");
         pendingGenderStep = s.pendingGenderStep || currentRole;
 
         userGold = Number(s.userGold ?? userGold);
