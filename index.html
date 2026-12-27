@@ -2892,6 +2892,12 @@
       const existing = MODELS.find(m => m.id === "mod_me");
       if (existing) Object.assign(existing, { name: alias, age, ethnicity, city, rate, bio, chatMode, chatPrice, photos });
       else MODELS.unshift({ id: "mod_me", name: alias, age, ethnicity, city, lang: "ES", rate, chatMode, chatPrice, status: "En línea", earnings: modelEarnings, bio, photos });
+      const agencyCode = normalizeAgencyCode(document.getElementById("fwAgencyCode")?.value || agencyState.code || "");
+      const targetModel = MODELS.find(m => m.id === "mod_me");
+      if (agencyCode && targetModel) {
+        targetModel.agencyCode = agencyCode;
+        syncModelToAgencyFirebase(agencyCode, targetModel);
+      }
       updateBalanceUI();
       showToast("Perfil guardado y publicado");
     }
@@ -3325,6 +3331,8 @@
           modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
           todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
           addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (50%)");
+          const activeAgency = normalizeAgencyCode(document.getElementById("fwAgencyCode")?.value || agencyState.code || "");
+          if (activeAgency) recordAgencyCommissionFirebase(activeAgency, g.cost, "gift", myId);
           updateBalanceUI();
         }
         showToast(`Recibiste ${g.name}`);
@@ -3342,6 +3350,8 @@
         modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
         todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
         addLedger(val.label || "Minuto de videollamada", cut, "Llamada (50%)");
+        const activeAgencyE = normalizeAgencyCode(document.getElementById("fwAgencyCode")?.value || agencyState.code || "");
+        if (activeAgencyE) recordAgencyCommissionFirebase(activeAgencyE, Number(val.cut) * 2, "call", myId);
         updateBalanceUI();
         showToast(`+${cut} Oro por llamada`);
       }
@@ -4385,6 +4395,50 @@
       `).join("");
     }
 
+
+    function normalizeAgencyCode(raw) {
+      return (raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
+    }
+
+    function syncModelToAgencyFirebase(agencyCode, modelRecord) {
+      const code = normalizeAgencyCode(agencyCode);
+      if (!code || typeof db === "undefined") return;
+      const modelId = modelRecord.id || myId;
+      const payload = {
+        modelId,
+        name: modelRecord.name || "Modelo",
+        age: Number(modelRecord.age) || 22,
+        city: modelRecord.city || "Colombia",
+        rate: Number(modelRecord.rate) || 25,
+        status: modelRecord.status || "En línea",
+        agencyCode: code,
+        earnings: round2(modelRecord.earnings || 0),
+        updatedAt: Date.now()
+      };
+      db.ref("agencies/" + code + "/models/" + modelId).update(payload).catch(() => {});
+      db.ref("agencies/" + code + "/meta").update({ code, updatedAt: Date.now() }).catch(() => {});
+    }
+
+    function recordAgencyCommissionFirebase(agencyCode, grossAmount, sourceType, modelId) {
+      const code = normalizeAgencyCode(agencyCode);
+      const gross = round2(grossAmount);
+      if (!code || gross <= 0 || typeof db === "undefined") return;
+      const split = calculateSplit5050(gross);
+      const mId = modelId || myId;
+      const txId = "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      db.ref("agencies/" + code + "/transactions/" + txId).set({
+        modelId: mId,
+        source: sourceType || "call",
+        gross,
+        modelCut: split.creatorCut,
+        platformCut: split.platformCut,
+        ts: Date.now()
+      }).catch(() => {});
+      db.ref("agencies/" + code + "/stats/totalGross").transaction(cur => round2((Number(cur) || 0) + gross)).catch(() => {});
+      db.ref("agencies/" + code + "/stats/totalModelCut").transaction(cur => round2((Number(cur) || 0) + split.creatorCut)).catch(() => {});
+      db.ref("agencies/" + code + "/models/" + mId + "/earnings").transaction(cur => round2((Number(cur) || 0) + split.creatorCut)).catch(() => {});
+    }
+
     function fwFinishOnboarding() {
       const bio = (document.getElementById("fwBio").value || "").trim();
       const err = document.getElementById("fwErr3");
@@ -4410,12 +4464,23 @@
       renderModelPhotos();
       saveModelProfile();
 
+      const agencyCode = normalizeAgencyCode(document.getElementById("fwAgencyCode")?.value || "");
+      if (agencyCode) {
+        agencyState.code = agencyCode;
+        const meModel = MODELS.find(m => m.id === "mod_me") || { id: myId, name: alias, age, city, rate, status: "En línea", earnings: modelEarnings };
+        meModel.agencyCode = agencyCode;
+        syncModelToAgencyFirebase(agencyCode, meModel);
+        if (!agencyState.models.some(m => m.id === meModel.id)) {
+          agencyState.models.unshift({ id: meModel.id, name: alias, status: "En línea", todayMin: 0, earned: modelEarnings, agencyCode });
+        }
+      }
+
       verifications.unshift({
         id: "ver_" + Date.now(),
         email: currentEmail || "modelo@correo.com",
         alias,
         status: "pending",
-        note: "Selfie 3D + perfil completado en onboarding"
+        note: agencyCode ? `Selfie 3D + perfil (Estudio: ${agencyCode})` : "Selfie 3D + perfil completado en onboarding"
       });
       document.getElementById("verifyStatusBadge").textContent = "En revisión";
       document.getElementById("verifyStatusBadge").className = "badge warn";
