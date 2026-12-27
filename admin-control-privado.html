@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel Privado · Control Central</title>
+  <style>
+    :root {
+      --bg: #07090e; --panel: #111622; --panel-2: #182032;
+      --text: #f3f5fa; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #6366f1;
+      --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
+    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 18px 16px 44px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .auth-card { max-width: 400px; margin: 72px auto; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat span { display: block; font-size: 11.5px; color: var(--muted); }
+    .stat strong { font-size: 22px; color: #fff; }
+    .stat small { display: block; font-size: 11px; color: var(--accent); margin-top: 2px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: #fff; background: var(--panel-2); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05080f; }
+    .btn.ok { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn.warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .badge.ok { background: rgba(34,197,94,0.18); color: #86efac; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge.danger { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { border: 1px solid var(--border); background: var(--panel); color: var(--muted); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .tab.active { background: var(--panel-2); color: #fff; border-color: var(--accent); }
+    .item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 99; }
+    .err { color: #fca5a5; font-size: 12px; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div id="authView" class="wrap">
+    <div class="card auth-card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;">Acceso Privado</h2>
+          <div class="muted">Solo propietario · Separado de la app pública</div>
+        </div>
+        <span class="badge danger">PRIVADO</span>
+      </div>
+      <div>
+        <label for="admEmail">Correo de administrador</label>
+        <input id="admEmail" type="email" placeholder="admin@tudominio.com" autocomplete="username" />
+      </div>
+      <div>
+        <label for="admPass">Contraseña</label>
+        <input id="admPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div>
+        <label for="admPin">PIN de seguridad (4–6 dígitos)</label>
+        <input id="admPin" type="password" placeholder="Ej: 2026" inputmode="numeric" />
+      </div>
+      <div id="authErr" class="err"></div>
+      <button class="btn primary" onclick="loginAdmin()">Entrar al panel de control</button>
+      <div class="muted">En producción, activa <strong>Firebase Authentication</strong> + <strong>Reglas de seguridad</strong> para que solo tu UID pueda leer y escribir estos nodos.</div>
+    </div>
+  </div>
+
+  <div id="dashView" class="wrap hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;">Panel de Administración Privado</h2>
+          <div id="admSessionInfo" class="muted">Reparto global activo: 50% Plataforma / 50% Modelo o Agencia</div>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="syncAll()">↻ Sincronizar Firebase</button>
+          <button class="btn danger" onclick="logoutAdmin()">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat">
+        <span>Plataforma (50% bruto)</span>
+        <strong id="stAppRev">0 Oro</strong>
+        <small id="stAppCop">≈ CO$0</small>
+      </div>
+      <div class="stat">
+        <span>Verificaciones pendientes</span>
+        <strong id="stPendingVer">0</strong>
+        <small>Selfies 3D por aprobar</small>
+      </div>
+      <div class="stat">
+        <span>Reportes abiertos</span>
+        <strong id="stOpenRep">0</strong>
+        <small>Anti-abuso activo</small>
+      </div>
+      <div class="stat">
+        <span>Retiros pendientes</span>
+        <strong id="stPendingWd">0</strong>
+        <small>Agencias y modelos</small>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="verifications" onclick="switchTab('verifications')">Verificaciones faciales</button>
+      <button class="tab" data-tab="reports" onclick="switchTab('reports')">Reportes y reembolsos</button>
+      <button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Retiros (50%)</button>
+      <button class="tab" data-tab="security" onclick="switchTab('security')">Seguridad y Reglas</button>
+    </div>
+
+    <div id="tab-verifications" class="card">
+      <strong>Cola de verificaciones faciales</strong>
+      <div id="verList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div id="tab-reports" class="card hidden">
+      <strong>Reportes de videollamada</strong>
+      <div id="repList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div id="tab-withdrawals" class="card hidden">
+      <strong>Solicitudes de retiro (Agencias y Modelos)</strong>
+      <div id="wdList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div id="tab-security" class="card hidden">
+      <strong>Blindaje recomendado en Firebase Realtime Database</strong>
+      <div class="muted">Como este archivo vive <strong>fuera</strong> de la app pública (`index-v7.html`), nadie ve el acceso en el celular. Para que tampoco puedan entrar aunque descubran la URL:</div>
+      <div class="item">
+        <div>1. Sube <code>admin-control-privado.html</code> a una ruta privada o hosting separado (por ejemplo, con otro nombre que solo tú sepas).</div>
+        <div>2. Cambia el PIN por defecto en este código y activa <strong>Email/Password</strong> en Firebase Authentication.</div>
+        <div>3. En <strong>Reglas de Firebase Realtime Database</strong>, restringe <code>/withdrawals</code>, <code>/verifications</code>, <code>/reports</code> y <code>/agencies</code> solo a tu UID de administrador.</div>
+      </div>
+      <div class="item">
+        <div class="muted">Cambiar PIN local de acceso rápido (guardado solo en este navegador):</div>
+        <div class="row">
+          <input id="newPinInput" type="password" placeholder="Nuevo PIN" style="max-width:200px;" />
+          <button class="btn ok" onclick="saveNewPin()">Actualizar PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBho-ZhkmyO44A8CF2HygvRFiYvLu3D7Ro",
+      authDomain: "hotxxo--videochat.firebaseapp.com",
+      databaseURL: "https://hotxxo--videochat-default-rtdb.firebaseio.com",
+      projectId: "hotxxo--videochat",
+      storageBucket: "hotxxo--videochat.firebasestorage.app",
+      messagingSenderId: "152822337853",
+      appId: "1:152822337853:web:1ea0b2c9dff223ff6d3554",
+      measurementId: "G-D8Z6ZJNSED"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const PIN_KEY = "miua_admin_pin_v1";
+    const getPin = () => localStorage.getItem(PIN_KEY) || "2026";
+
+    let verifications = [
+      { id: "ver_1", alias: "Sofía", email: "sofia.demo@mail.com", status: "pending", note: "Selfie 3D recibida" }
+    ];
+    let reports = [
+      { id: "rep_1", target: "Camila", reporter: "usuario_demo@mail.com", reason: "No tapar la cámara ni esconderse", charged: 20, blackPct: 78, confidence: "Alta", status: "open" }
+    ];
+    let withdrawals = [
+      { id: "wd_1", source: "Agencia EST-4821", method: "BINANCE", amt: 2400, dest: "estudio@mail.com", status: "Pendiente", ts: "Hoy" }
+    ];
+    let appRevenueGold = 1250;
+
+    function toast(msg) {
+      const old = document.querySelector(".toast"); if (old) old.remove();
+      const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+      document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+    }
+
+    function loginAdmin() {
+      const email = (document.getElementById("admEmail").value || "").trim();
+      const pass = (document.getElementById("admPass").value || "").trim();
+      const pin = (document.getElementById("admPin").value || "").trim();
+      const err = document.getElementById("authErr");
+      if (!email || pass.length < 6) { err.textContent = "Ingresa correo válido y contraseña (mín. 6 caracteres)."; return; }
+      if (pin !== getPin()) { err.textContent = "PIN de seguridad incorrecto."; return; }
+      err.textContent = "";
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      renderAll();
+      syncAll();
+    }
+
+    function logoutAdmin() {
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    function saveNewPin() {
+      const np = (document.getElementById("newPinInput").value || "").trim();
+      if (np.length < 4) { toast("El PIN debe tener al menos 4 dígitos"); return; }
+      localStorage.setItem(PIN_KEY, np);
+      document.getElementById("newPinInput").value = "";
+      toast("PIN actualizado en este navegador");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["verifications", "reports", "withdrawals", "security"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+    }
+
+    function syncAll() {
+      db.ref("withdrawals/agencies").once("value").then(snap => {
+        if (!snap.exists()) return;
+        const found = [];
+        snap.forEach(ag => {
+          ag.forEach(ch => {
+            const v = ch.val() || {};
+            found.push({
+              id: ch.key,
+              source: "Agencia " + ag.key,
+              method: (v.method || "N/A").toUpperCase(),
+              amt: Number(v.amt || 0),
+              dest: v.dest || "-",
+              status: v.status || "Pendiente",
+              ts: v.ts || ""
+            });
+          });
+        });
+        if (found.length) { withdrawals = found; renderAll(); toast("Retiros sincronizados desde Firebase"); }
+      }).catch(() => {});
+    }
+
+    function resolveVer(id, status) {
+      const v = verifications.find(x => x.id === id);
+      if (v) { v.status = status; renderAll(); toast("Verificación: " + status); }
+    }
+
+    function resolveRep(id, action) {
+      const r = reports.find(x => x.id === id);
+      if (!r) return;
+      r.status = action === "refund" ? "reembolsado" : "descartado";
+      renderAll();
+      toast(action === "refund" ? "Reembolso aprobado" : "Reporte marcado como falso");
+    }
+
+    function resolveWd(id, status) {
+      const w = withdrawals.find(x => x.id === id);
+      if (w) { w.status = status; renderAll(); toast("Retiro: " + status); }
+    }
+
+    function renderAll() {
+      document.getElementById("stAppRev").textContent = appRevenueGold.toLocaleString("es-CO") + " Oro";
+      document.getElementById("stAppCop").textContent = "≈ CO$" + Math.round(appRevenueGold * 0.01 * 4100).toLocaleString("es-CO");
+      document.getElementById("stPendingVer").textContent = String(verifications.filter(v => v.status === "pending").length);
+      document.getElementById("stOpenRep").textContent = String(reports.filter(r => r.status === "open").length);
+      document.getElementById("stPendingWd").textContent = String(withdrawals.filter(w => w.status === "Pendiente").length);
+
+      document.getElementById("verList").innerHTML = verifications.map(v => `
+        <div class="item">
+          <div class="row"><strong>${v.alias} (${v.email})</strong><span class="badge ${v.status === 'approved' ? 'ok' : v.status === 'rejected' ? 'danger' : 'warn'}">${v.status}</span></div>
+          <div class="muted">${v.note}</div>
+          ${v.status === 'pending' ? `<div class="row"><button class="btn ok" onclick="resolveVer('${v.id}','approved')">Aprobar</button><button class="btn danger" onclick="resolveVer('${v.id}','rejected')">Rechazar</button></div>` : ''}
+        </div>`).join("");
+
+      document.getElementById("repList").innerHTML = reports.map(r => `
+        <div class="item">
+          <div class="row"><strong>${r.target} · ${r.reason}</strong><span class="badge ${r.status === 'open' ? 'warn' : 'ok'}">${r.status}</span></div>
+          <div class="muted">Reportó: ${r.reporter} · Confianza: ${r.confidence} · Cobrado: ${r.charged} Oro · Negro: ${r.blackPct}%</div>
+          ${r.status === 'open' ? `<div class="row"><button class="btn danger" onclick="resolveRep('${r.id}','refund')">Confirmar y reembolsar</button><button class="btn" onclick="resolveRep('${r.id}','dismiss')">Reporte falso</button></div>` : ''}
+        </div>`).join("");
+
+      document.getElementById("wdList").innerHTML = withdrawals.map(w => `
+        <div class="item">
+          <div class="row"><strong>${w.source} · ${w.method} · ${w.amt.toLocaleString("es-CO")} Oro</strong><span class="badge ${w.status === 'Pagado' ? 'ok' : 'warn'}">${w.status}</span></div>
+          <div class="muted">Destino: ${w.dest} · ${w.ts}</div>
+          ${w.status === 'Pendiente' ? `<div class="row"><button class="btn ok" onclick="resolveWd('${w.id}','Pagado')">Marcar pagado</button><button class="btn danger" onclick="resolveWd('${w.id}','Rechazado')">Rechazar</button></div>` : ''}
+        </div>`).join("");
+    }
+  </script>
+</body>
+</html>
