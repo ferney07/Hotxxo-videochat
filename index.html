@@ -2951,8 +2951,13 @@
         platformRevenue = round2(platformRevenue + platformCut);
         if (model) model.earnings = round2((model.earnings || 0) + creatorCut);
         addLedger(label, -amount, kind);
+        const earningId = "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const earnPayload = { earningId, senderId: myId, cut: creatorCut, label, ts: Date.now() };
+        if (chatChannel && chatChannel.readyState === "open") {
+          try { chatChannel.send(JSON.stringify({ type: "earning", payload: earnPayload })); } catch (_) {}
+        }
         if (activeEarningsRef) {
-          activeEarningsRef.push({ senderId: myId, cut: creatorCut, label, ts: Date.now() });
+          activeEarningsRef.push(earnPayload).catch(() => {});
         }
         updateBalanceUI();
         return true;
@@ -3136,6 +3141,8 @@
       if (b) b.style.display = show ? "inline-flex" : "none";
     }
     let callBillingStarted = false;
+    const seenGiftIds = new Set();
+    const seenEarningIds = new Set();
     let disconnectGraceTimer = null;
 
     function startBillingOnce() {
@@ -3153,6 +3160,8 @@
       limpiarListenersSala();
       pendingCandidates = [];
       roomMsgStore.clear();
+      seenGiftIds.clear();
+      seenEarningIds.clear();
       chatMessagesEl.innerHTML = "";
       if (chatChannel) {
         try {
@@ -3277,6 +3286,10 @@
           const data = JSON.parse(evt.data);
           if (data?.type === "chat" && data.payload) {
             handleIncomingChatMessage(data.payload, data.payload.msgId);
+          } else if (data?.type === "gift" && data.payload) {
+            handleIncomingGift(data.payload, data.payload.giftEventId);
+          } else if (data?.type === "earning" && data.payload) {
+            handleIncomingEarning(data.payload, data.payload.earningId);
           }
         } catch (err) {
           console.warn("[Chat DC] Mensaje no válido:", err);
@@ -3299,12 +3312,45 @@
       const targetLang = myLangSelect.value || "es";
       for (const [key, entry] of roomMsgStore.entries()) { if (entry.payload.senderId === myId) continue; entry.translated = await translateAuto(entry.payload.text, entry.payload.lang, targetLang); renderChatMessage(key, entry.payload, entry.translated, entry.showOriginal); }
     }
+    function handleIncomingGift(val, fallbackKey) {
+      if (!val?.giftId || val.senderId === myId) return;
+      const key = val.giftEventId || fallbackKey;
+      if (key && seenGiftIds.has(key)) return;
+      if (key) seenGiftIds.add(key);
+
+      const g = GIFTS.find(x => x.id === val.giftId);
+      if (g) {
+        if (currentRole === "female") {
+          const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100;
+          modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
+          todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
+          addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (50%)");
+          updateBalanceUI();
+        }
+        showToast(`Recibiste ${g.name}`);
+        playGiftFx(g);
+      }
+    }
+    function handleIncomingEarning(val, fallbackKey) {
+      if (!val || val.senderId === myId) return;
+      const key = val.earningId || fallbackKey;
+      if (key && seenEarningIds.has(key)) return;
+      if (key) seenEarningIds.add(key);
+
+      if (currentRole === "female" && Number(val.cut) > 0) {
+        const cut = Math.round(Number(val.cut) * 100) / 100;
+        modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
+        todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
+        addLedger(val.label || "Minuto de videollamada", cut, "Llamada (50%)");
+        updateBalanceUI();
+        showToast(`+${cut} Oro por llamada`);
+      }
+    }
     function escucharRegalosSala(salaRef) {
       if (activeGiftsRef) activeGiftsRef.off(); activeGiftsRef = salaRef.child("gifts");
       activeGiftsRef.on("child_added", snap => {
-        const val = snap.val(); if (!val?.giftId || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
-        const g = GIFTS.find(x => x.id === val.giftId);
-        if (g) { if (currentRole === "female") { const cut = Math.round(g.cost * (1 - PLATFORM_FEE_RATE) * 100) / 100; modelEarnings = Math.round((modelEarnings + cut) * 100) / 100; todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100; addLedger(`Regalo recibido: ${g.name}`, cut, "Regalo (50%)"); updateBalanceUI(); } showToast(`Recibiste ${g.name}`); playGiftFx(g); }
+        const val = snap.val();
+        handleIncomingGift(val, snap.key);
       });
     }
     function escucharGananciasSala(salaRef) {
@@ -3312,15 +3358,7 @@
       activeEarningsRef = salaRef.child("earnings");
       activeEarningsRef.on("child_added", snap => {
         const val = snap.val();
-        if (!val || val.senderId === myId || (val.ts && val.ts < roomStartTime - 2000)) return;
-        if (currentRole === "female" && Number(val.cut) > 0) {
-          const cut = Math.round(Number(val.cut) * 100) / 100;
-          modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
-          todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
-          addLedger(val.label || "Minuto de videollamada", cut, "Llamada (50%)");
-          updateBalanceUI();
-          showToast(`+${cut} Oro por llamada`);
-        }
+        handleIncomingEarning(val, snap.key);
       });
     }
     async function syncMediaTracksToPeer(stream) {
@@ -4033,13 +4071,18 @@
       updateBalanceUI();
       setEstado(`Enviaste ${g.name} (-${formatGold(cost)} Oro)`);
       playGiftFx(g);
-      if (activeGiftsRef) activeGiftsRef.push({ giftId: g.id, senderId: myId, ts: Date.now() });
+      const giftEventId = "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+      const giftPayload = { giftEventId, giftId: g.id, senderId: myId, ts: Date.now() };
+      if (chatChannel && chatChannel.readyState === "open") {
+        try { chatChannel.send(JSON.stringify({ type: "gift", payload: giftPayload })); } catch (_) {}
+      }
+      if (activeGiftsRef) activeGiftsRef.push(giftPayload).catch(() => {});
     }
 
 
     let welcomeTimer = null;
     let checkinClaimed = [false, false, false, false, false, false, false];
-    let ticketVideo = 1, ticketMatch = 2;
+    let ticketVideo = 0, ticketMatch = 0;
     let appSettings = { safeSearch: false, dnd: false, beauty: true };
     const BONUS_DAYS = [
       { label: "Día 1", reward: "+1 Match", type: "match", amt: 1 },
