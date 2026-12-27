@@ -188,17 +188,7 @@
       text-overflow: ellipsis;
     }
     .stage-billing-pill {
-      position: absolute;
-      top: 46px;
-      left: 12px;
-      z-index: 3;
-      background: rgba(11,13,18,0.72);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      color: #fde047;
-      display: none;
+      display: none !important;
     }
     .stage-report-btn {
       position: absolute;
@@ -1403,6 +1393,7 @@
         <label class="label" for="genderAdminToggle" style="color:#4b5563;">Modo pruebas (opcional)</label>
         <select id="genderAdminToggle" style="background:#f9fafb;color:#111827;border-color:#d1d5db;">
           <option value="user">Cuenta normal (según género elegido)</option>
+          <option value="agency">Agencia / Estudio (Reclutador)</option>
           <option value="admin">Administrador (Solo modo pruebas)</option>
         </select>
       </div>
@@ -1460,6 +1451,10 @@
               <option value="Otra">Otra</option>
             </select>
           </div>
+        </div>
+        <div>
+          <label class="label" for="fwAgencyCode">Código de agencia / estudio (opcional)</label>
+          <input id="fwAgencyCode" type="text" placeholder="Ej: EST-4821" style="text-transform:uppercase;" />
         </div>
         <div id="fwErr1" class="error-text"></div>
         <button type="button" class="btn primary" onclick="fwGoStep2()">Siguiente: Selfie moviendo la cabeza</button>
@@ -1699,7 +1694,7 @@
       <div class="row-between"><strong>Promos y Bonos</strong><span class="badge ok">Movido de Azar</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="btn" style="background:linear-gradient(135deg,#7c5cff,#ff3b7f);padding:11px;" onclick="openBonusSheet()">🎁 Bono 7 días</button>
-        <button type="button" class="btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b0d12;font-weight:800;padding:11px;" onclick="document.getElementById('userRechargeBox')?.scrollIntoView({behavior:'smooth'})">🔥 60% OFF Tokens</button>
+        <button type="button" class="btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b0d12;font-weight:800;padding:11px;" onclick="claimFirstRechargePromo()">🎟️ Bono Bienvenida</button>
       </div>
     </div>
 
@@ -1718,14 +1713,14 @@
     <div id="userVipCardBox" class="vip-black-card">
       <div class="row-between">
         <strong>👑 MEMBERSHIP VIP</strong>
-        <span class="badge">7 DÍAS</span>
+        <span class="badge">1 · 3 · 6 MESES</span>
       </div>
-      <div class="muted" style="color:#e5e7eb;">Filtro por país, llamadas aleatorias gratis, bonos de Oro y video gratis.</div>
-      <div id="vipCardStatus" class="muted" style="font-size:11.5px;color:#fde68a;">Estado: Inactivo · Toca para ver beneficios y canjear recompensas</div>
+      <div class="muted" style="color:#e5e7eb;">Boletos diarios de 20s para llamada aleatoria (no retirable) + filtro por país.</div>
+      <div id="vipCardStatus" class="muted" style="font-size:11.5px;color:#fde68a;">Estado: Inactivo · Desde CO$11,400/mes</div>
       <div class="row-between" style="margin-top:2px;">
-        <strong>500 Oro / semana</strong>
+        <strong>CO$11,400 / mes</strong>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn" style="padding:7px 10px;font-size:11.5px;" onclick="goNav('vip')">VIP</button>
+          <button type="button" class="btn" style="padding:7px 10px;font-size:11.5px;" onclick="goNav('vip')">Planes</button>
           <button type="button" class="vip-cta-btn" onclick="buyWeeklyVip()">¡HAZTE VIP!</button>
         </div>
       </div>
@@ -1894,10 +1889,50 @@
       </div>
     </div>
     <div class="box">
-      <strong>Beneficios incluidos</strong>
+      <strong>Beneficios incluidos (Protección de caja)</strong>
+      <div class="list-item">• 3 Boletos Coincidentes diarios de 20s para llamada aleatoria (no generan comisión retirable).</div>
       <div class="list-item">• Desbloqueo del filtro por país (o automático al gastar 2,000 Oro).</div>
-      <div class="list-item">• Bono diario de Oro + 1 tarjeta de 1 minuto de video gratis.</div>
-      <div class="list-item">• 1 llamada de Zona aleatoria gratis al día.</div>
+      <div class="list-item">• Sin regalos masivos de Oro directo: tu 60% a modelos solo aplica sobre saldo pagado.</div>
+    </div>
+  </section>
+
+  <!-- 5C. PANEL AGENCIA / ESTUDIO RECLUTADOR -->
+  <section id="view-agency" class="screen">
+    <div class="topbar">
+      <span><strong>Panel Agencia / Estudio</strong></span>
+      <span id="agencyRevBadge" class="badge ok">0 Oro</span>
+    </div>
+    <div class="vip-black-card">
+      <div class="row-between">
+        <div>
+          <div class="muted" style="color:#fde68a;">Tu código para reclutar modelos</div>
+          <strong id="agencyCodeDisplay" style="font-size:20px;letter-spacing:1px;">EST-4821</strong>
+        </div>
+        <button type="button" class="vip-cta-btn" onclick="copyAgencyCode()">Copiar código</button>
+      </div>
+      <div class="muted" style="color:#e5e7eb;">Las modelos que ingresen este código en su registro quedan vinculadas a tu estudio.</div>
+    </div>
+    <div class="box">
+      <div class="row-between">
+        <strong>Ganancias del Estudio (60% bloque modelos)</strong>
+        <button type="button" class="btn ok" style="padding:5px 10px;font-size:11px;" onclick="goNav('wallet')">Retirar</button>
+      </div>
+      <div class="earnings-card">
+        <div class="earnings-col">
+          <span>Modelos activas</span>
+          <strong id="agencyModelsCount">0</strong>
+          <small>Vinculadas al código</small>
+        </div>
+        <div class="earnings-col">
+          <span>Saldo acumulado</span>
+          <strong>🪙 <span id="agencyEarningsVal">0</span></strong>
+          <small id="agencyEarningsCop">≈ CO$0.00</small>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <strong>Modelos vinculadas a tu estudio</strong>
+      <div id="agencyModelsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </section>
 
@@ -2253,16 +2288,14 @@
       showToast("VIP de 7 días activado");
     }
     function claimDailyVipPerks() {
-      if (!isVipActive()) { showToast("Activa tu VIP de 7 días primero"); return; }
+      if (!isVipActive()) { showToast("Activa tu plan VIP primero"); return; }
       const today = new Date().toISOString().slice(0, 10);
-      if (lastVipClaimDay === today) { showToast("Ya reclamaste tu bono diario VIP"); return; }
+      if (lastVipClaimDay === today) { showToast("Ya reclamaste tus boletos VIP de hoy"); return; }
       lastVipClaimDay = today;
-      userGold += 25;
-      vipFreeVideoPass += 1;
-      vipFreeRandomCall += 1;
-      addLedger("Bono diario VIP (+25 Oro + pases)", 25, "VIP Diario");
+      vipFreeRandomCall += 3;
+      addLedger("Bono diario VIP: 3 boletos de 20s (Azar)", 0, "VIP Diario");
       updateBalanceUI();
-      showToast("Bono VIP reclamado");
+      showToast("+3 Boletos de 20s acreditados");
     }
     function renderVipUI() {
       const el = document.getElementById("vipStatusBox");
@@ -2628,6 +2661,12 @@
         navLastBtn.title = "Admin"; navLastBtn.setAttribute("aria-label", "Admin");
         navLastBtn.dataset.view = "admin"; navLastBtn.onclick = () => goNav("admin");
         renderAdmin(); goNav("admin");
+      } else if (currentRole === "agency") {
+        navCatalogBtn.title = "Modelos"; navCatalogBtn.setAttribute("aria-label", "Modelos");
+        navMessagesBtn.title = "Mensajes"; navMessagesBtn.setAttribute("aria-label", "Mensajes");
+        navLastBtn.title = "Agencia"; navLastBtn.setAttribute("aria-label", "Agencia");
+        navLastBtn.dataset.view = "agency"; navLastBtn.onclick = () => goNav("agency");
+        renderAgency(); goNav("agency");
       } else if (currentRole === "female") {
         navCatalogBtn.title = "Usuarios"; navCatalogBtn.setAttribute("aria-label", "Usuarios");
         navMessagesBtn.title = "Perfil / Chat"; navMessagesBtn.setAttribute("aria-label", "Perfil / Chat");
@@ -2659,6 +2698,7 @@
       document.querySelectorAll("#bottomNav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
       if (view === "catalog") renderCatalog();
       if (view === "messages") renderInbox();
+      if (view === "agency") renderAgency();
       if (view === "admin") renderAdmin();
       if (view === "wallet") renderLedger();
       if (currentEmail) saveMiuaSession(view);
@@ -2956,7 +2996,7 @@
       const directRate = Math.max(1, Number(model?.rate || 25));
       const minuteRate = isRandomCallMode ? 20 : directRate;
 
-      billingPill.style.display = "block";
+      /* Contador de gasto oculto al usuario */ billingPill.style.display = "none";
       setColgarVisible(true);
 
       const chargeBlock = (amount, label, kind) => {
@@ -3026,7 +3066,7 @@
         const phaseTxt = isRandomCallMode
           ? (callSeconds <= 15 ? "Prueba 15s" : "Azar 20/min")
           : `Directa ${minuteRate}/min`;
-        billingPill.textContent = `⏱ ${mm}:${ss} · ${phaseTxt} · -${formatGold(callChargedGold)} Oro`;
+        /* Oculto: el usuario no ve el gasto en tiempo real */
       }, 1000);
     }
 
@@ -3046,6 +3086,52 @@
       const confidence = reporterStrikes >= 2 ? "Baja (reincidente)" : (pct >= 50 ? "Alta" : "Media");
       reports.unshift({ id: "rep_" + now, target: model.name, reporter: currentEmail, reason, charged: callChargedGold, blackPct: pct, confidence, status: "open" });
       closeReportModal(); showToast("Reporte enviado al Administrador");
+    }
+
+    const agencyState = {
+      code: "EST-4821",
+      earnings: 0,
+      models: [
+        { id: "mod_valentina", name: "Valentina", status: "En línea", todayMin: 18, earned: 240, agencyCode: "EST-4821" },
+        { id: "mod_camila", name: "Camila", status: "En línea", todayMin: 32, earned: 410, agencyCode: "EST-4821" }
+      ]
+    };
+
+    function copyAgencyCode() {
+      const code = agencyState.code || "EST-4821";
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast("Código copiado: " + code)).catch(() => showToast("Tu código: " + code));
+      } else {
+        showToast("Tu código: " + code);
+      }
+    }
+
+    function renderAgency() {
+      const codeEl = document.getElementById("agencyCodeDisplay");
+      if (codeEl) codeEl.textContent = agencyState.code;
+      const countEl = document.getElementById("agencyModelsCount");
+      if (countEl) countEl.textContent = String(agencyState.models.length);
+      const totalEarned = agencyState.models.reduce((sum, m) => sum + (Number(m.earned) || 0), 0);
+      agencyState.earnings = round2(totalEarned);
+      const badge = document.getElementById("agencyRevBadge");
+      if (badge) badge.textContent = `${formatGold(agencyState.earnings)} Oro`;
+      const valEl = document.getElementById("agencyEarningsVal");
+      if (valEl) valEl.textContent = formatGold(agencyState.earnings);
+      const copEl = document.getElementById("agencyEarningsCop");
+      if (copEl) copEl.textContent = "≈ CO$" + Math.round(agencyState.earnings * 0.01 * 4100).toLocaleString("es-CO");
+
+      const listEl = document.getElementById("agencyModelsList");
+      if (!listEl) return;
+      listEl.innerHTML = agencyState.models.length
+        ? agencyState.models.map(m => `
+            <div class="list-item">
+              <div class="row-between">
+                <strong>${m.name}</strong>
+                <span class="badge ok">${m.status}</span>
+              </div>
+              <div class="muted">Hoy: ${m.todayMin || 0} min · Generado: 🪙 ${formatGold(m.earned || 0)} Oro</div>
+            </div>`).join("")
+        : `<div class="muted">Aún no tienes modelos vinculadas. Comparte tu código ${agencyState.code}.</div>`;
     }
 
     function renderAdmin() {
@@ -4278,7 +4364,7 @@
 
     function confirmGenderAndEnter() {
       const mode = document.getElementById("genderAdminToggle")?.value || "user";
-      const role = mode === "admin" ? "admin" : pendingGenderStep;
+      const role = mode === "admin" ? "admin" : (mode === "agency" ? "agency" : pendingGenderStep);
       const sel = document.getElementById("genderSelect");
       if (sel) sel.value = role;
       currentEmail = document.getElementById("authEmail").value.trim() || "usuario@correo.com";
@@ -4418,7 +4504,7 @@
     function renderCopRechargeGrid() {
       const box = document.getElementById("userRechargeBox");
       if (!box) return;
-      const promoTxt = firstRechargeBonusUsed ? "Promo aplicada" : "+300% · 300 → 1,200 Tokens";
+      const promoTxt = firstRechargeBonusUsed ? "Bono de bienvenida reclamado" : "Bienvenida: 2 boletos (15s) + 3 Oro";
       box.innerHTML = `
         <div class="row-between"><strong>Obtener Tokens</strong><span class="badge">COP</span></div>
         <div class="promo-banner-v11"><span>🪙 ${promoTxt}</span><button type="button" class="btn primary" style="padding:5px 10px;font-size:11px;" onclick="claimFirstRechargePromo()">Activar</button></div>
@@ -4436,12 +4522,14 @@
       `;
     }
     function claimFirstRechargePromo() {
-      if (firstRechargeBonusUsed) { showToast("Ya usaste el bono inicial"); return; }
+      if (firstRechargeBonusUsed) { showToast("Ya reclamaste tu bono de bienvenida"); return; }
       firstRechargeBonusUsed = true;
-      userGold = round2(userGold + 900);
-      addLedger("Bono inicial +300% Tokens", 900, "Promo");
+      ticketMatch = (ticketMatch || 0) + 2;
+      userGold = round2(userGold + 3);
+      addLedger("Bono bienvenida: 2 boletos (15s) + 3 Oro", 3, "Bienvenida");
+      updatePackBadges();
       updateBalanceUI();
-      showToast("+900 Tokens promocionales acreditados");
+      showToast("Recibiste 2 boletos de 15s + 3 Oro");
     }
     function openCheckoutModal(idx) {
       if (currentRole === "female") { showToast("Las modelos acumulan puntos por llamadas y regalos"); return; }
