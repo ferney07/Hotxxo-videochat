@@ -754,7 +754,7 @@
               '<td>' + m.todayGold.toLocaleString("es-CO") + '</td>' +
               '<td>' + m.cycleGrossGold.toLocaleString("es-CO") + '</td>' +
               '<td><strong style="color:#86efac;">' + cut.toLocaleString("es-CO") + '</strong></td>' +
-              '<td><button type="button" class="btn sm" onclick="openModelModal('' + escapeAttr(m.id) + '')">Ver perfil</button></td>' +
+              '<td><button type="button" class="btn sm" onclick="openModelModal(\'' + escapeAttr(m.id) + '\')">Ver perfil</button></td>' +
             '</tr>'
           );
         }).join("");
@@ -995,7 +995,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\'");
+      return String(str).replace(/'/g, "\\'");
     }
   </script>
 </body>
