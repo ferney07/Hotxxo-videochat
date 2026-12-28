@@ -237,6 +237,39 @@
       margin-top: 8px;
       font-size: 12.5px;
     }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .photo-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      aspect-ratio: 3 / 4;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -296,7 +329,6 @@
         <button id="tabRegister" type="button" class="tab-btn" onclick="switchAuthTab('register')">Registrar estudio</button>
       </div>
 
-      <!-- Formulario Login -->
       <div id="formLogin" style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <label for="agEmail">Correo del estudio</label>
@@ -313,7 +345,6 @@
         <button type="button" class="btn primary" onclick="loginAgency()">Entrar al panel del estudio</button>
       </div>
 
-      <!-- Formulario Registro -->
       <div id="formRegister" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <label for="regName">Nombre del estudio / agencia</label>
@@ -498,7 +529,7 @@
 
       <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
         <strong>Gestión asistida de perfil (sin tocar credenciales ni retiros)</strong>
-        <div class="muted">Guarda un borrador de presentación y fotos para ayudar a la modelo a mejorar su perfil.</div>
+        <div class="muted">Sube fotos directo desde tu galería y redacta leyendas para ayudar a la modelo.</div>
         <div>
           <label for="draftTagline">Leyenda / título corto</label>
           <input id="draftTagline" type="text" placeholder="Ej: Charla divertida y juegos en vivo" />
@@ -508,8 +539,10 @@
           <textarea id="draftBio" placeholder="Describe horarios, idiomas y estilo de la modelo..."></textarea>
         </div>
         <div>
-          <label for="draftPhotos">URLs de fotos (una por línea)</label>
-          <textarea id="draftPhotos" placeholder="https://...&#10;https://..."></textarea>
+          <label for="galleryInput">Cargar fotos desde la galería</label>
+          <input id="galleryInput" type="file" accept="image/*" multiple onchange="handleGalleryFiles(event)" />
+          <div class="muted" style="margin-top:4px;">Se comprimen automáticamente para ahorrar espacio (máx. 6 fotos).</div>
+          <div id="photoPreviewGrid" class="photo-grid"></div>
         </div>
         <div class="row">
           <span id="draftStatus" class="muted">Sin cambios sin guardar.</span>
@@ -537,6 +570,7 @@
 
     const SPLIT_AGENCY = 0.50;
     const GOLD_TO_COP = 0.01 * 4100;
+    const MAX_DRAFT_PHOTOS = 6;
     let FEE_CONFIG = {
       binance: 20,
       bank: 60,
@@ -547,6 +581,7 @@
     let currentStudioName = "Agencia / Estudio";
     let loadedModels = [];
     let activeModelId = null;
+    let draftPhotos = [];
     let withdrawals = [];
 
     function toast(msg) {
@@ -610,12 +645,7 @@
       }
       currentCode = code;
       db.ref("agencies/" + currentCode + "/info").once("value").then(snap => {
-        if (snap.exists()) {
-          const info = snap.val() || {};
-          currentStudioName = info.name || "Agencia / Estudio";
-        } else {
-          currentStudioName = "Agencia / Estudio";
-        }
+        currentStudioName = snap.exists() ? ((snap.val() || {}).name || "Agencia / Estudio") : "Agencia / Estudio";
         openDashboard();
       }).catch(() => {
         currentStudioName = "Agencia / Estudio";
@@ -724,7 +754,7 @@
               '<td>' + m.todayGold.toLocaleString("es-CO") + '</td>' +
               '<td>' + m.cycleGrossGold.toLocaleString("es-CO") + '</td>' +
               '<td><strong style="color:#86efac;">' + cut.toLocaleString("es-CO") + '</strong></td>' +
-              '<td><button type="button" class="btn sm" onclick="openModelModal(\'' + escapeAttr(m.id) + '\')">Ver perfil</button></td>' +
+              '<td><button type="button" class="btn sm" onclick="openModelModal('' + escapeAttr(m.id) + '')">Ver perfil</button></td>' +
             '</tr>'
           );
         }).join("");
@@ -743,6 +773,7 @@
       const m = loadedModels.find(x => x.id === modelId);
       if (!m) return;
       activeModelId = modelId;
+      draftPhotos = [];
       const days = calcCycleDays(m);
       const prevGold = Math.max(0, m.cycleGrossGold - m.todayGold);
       const studioCut = Math.round(m.cycleGrossGold * SPLIT_AGENCY * 100) / 100;
@@ -759,15 +790,17 @@
 
       document.getElementById("draftTagline").value = "";
       document.getElementById("draftBio").value = "";
-      document.getElementById("draftPhotos").value = "";
+      document.getElementById("galleryInput").value = "";
       document.getElementById("draftStatus").textContent = "Cargando borrador...";
+      renderPhotoPreview();
 
       db.ref("modelDrafts/" + modelId).once("value").then(snap => {
         if (snap.exists()) {
           const d = snap.val() || {};
           document.getElementById("draftTagline").value = d.tagline || "";
           document.getElementById("draftBio").value = d.bio || "";
-          document.getElementById("draftPhotos").value = Array.isArray(d.photos) ? d.photos.join("\n") : "";
+          draftPhotos = Array.isArray(d.photos) ? d.photos.slice(0, MAX_DRAFT_PHOTOS) : [];
+          renderPhotoPreview();
           document.getElementById("draftStatus").textContent = "Borrador cargado.";
         } else {
           document.getElementById("draftStatus").textContent = "Sin borrador previo.";
@@ -777,6 +810,69 @@
       });
 
       document.getElementById("modelModal").classList.remove("hidden");
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleGalleryFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      document.getElementById("draftStatus").textContent = "Comprimiendo fotos...";
+      for (const file of files) {
+        if (draftPhotos.length >= MAX_DRAFT_PHOTOS) {
+          toast("Máximo " + MAX_DRAFT_PHOTOS + " fotos por borrador");
+          break;
+        }
+        try {
+          const dataUrl = await compressImageFile(file);
+          draftPhotos.push(dataUrl);
+        } catch (_) {
+          toast("No se pudo leer una imagen");
+        }
+      }
+      renderPhotoPreview();
+      document.getElementById("draftStatus").textContent = draftPhotos.length + " foto(s) lista(s) para guardar.";
+      event.target.value = "";
+    }
+
+    function removeDraftPhoto(idx) {
+      draftPhotos.splice(idx, 1);
+      renderPhotoPreview();
+      document.getElementById("draftStatus").textContent = "Foto quitada (guarda para confirmar).";
+    }
+
+    function renderPhotoPreview() {
+      const grid = document.getElementById("photoPreviewGrid");
+      if (!draftPhotos.length) {
+        grid.innerHTML = '<div class="muted">Sin fotos cargadas aún.</div>';
+        return;
+      }
+      grid.innerHTML = draftPhotos.map((src, i) => (
+        '<div class="photo-card">' +
+          '<img src="' + escapeAttr(src) + '" alt="Foto ' + (i + 1) + '" />' +
+          '<button type="button" class="photo-remove" onclick="removeDraftPhoto(' + i + ')">✕</button>' +
+        '</div>'
+      )).join("");
     }
 
     function closeModelModal() {
@@ -792,15 +888,11 @@
       if (!activeModelId) return;
       const tagline = (document.getElementById("draftTagline").value || "").trim();
       const bio = (document.getElementById("draftBio").value || "").trim();
-      const photos = (document.getElementById("draftPhotos").value || "")
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(Boolean);
 
       const draft = {
         tagline,
         bio,
-        photos,
+        photos: draftPhotos,
         updatedByStudio: currentCode,
         updatedAt: Date.now(),
         approvedByModel: false
@@ -810,7 +902,7 @@
         document.getElementById("draftStatus").textContent = "Borrador guardado correctamente.";
         toast("Borrador guardado para la modelo");
       }).catch(() => {
-        document.getElementById("draftStatus").textContent = "Error al guardar (revisa reglas de Firebase).";
+        document.getElementById("draftStatus").textContent = "Error al guardar (revisa reglas o tamaño en Firebase).";
         toast("No se pudo guardar el borrador");
       });
     }
@@ -903,7 +995,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
+      return String(str).replace(/'/g, "\'");
     }
   </script>
 </body>
