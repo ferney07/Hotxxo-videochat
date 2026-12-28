@@ -292,8 +292,8 @@
       </div>
 
       <div class="tabs">
-        <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Iniciar sesión</button>
-        <button id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">Registrar estudio</button>
+        <button id="tabLogin" type="button" class="tab-btn active" onclick="switchAuthTab('login')">Iniciar sesión</button>
+        <button id="tabRegister" type="button" class="tab-btn" onclick="switchAuthTab('register')">Registrar estudio</button>
       </div>
 
       <!-- Formulario Login -->
@@ -310,7 +310,7 @@
           <label for="agPass">Contraseña</label>
           <input id="agPass" type="password" placeholder="••••••" />
         </div>
-        <button class="btn primary" onclick="loginAgency()">Entrar al panel del estudio</button>
+        <button type="button" class="btn primary" onclick="loginAgency()">Entrar al panel del estudio</button>
       </div>
 
       <!-- Formulario Registro -->
@@ -327,7 +327,7 @@
           <label for="regPass">Contraseña</label>
           <input id="regPass" type="password" placeholder="Mínimo 6 caracteres" />
         </div>
-        <button class="btn primary" onclick="registerAgency()">Crear estudio y generar código</button>
+        <button type="button" class="btn primary" onclick="registerAgency()">Crear estudio y generar código</button>
         <div class="muted">Al registrarte se creará tu código único (ej: <strong>EST-7392</strong>) para que tus modelos se vinculen en Miua.</div>
       </div>
 
@@ -343,7 +343,7 @@
           <h2 id="agTitle" style="margin:0;">Panel Agencia / Estudio</h2>
           <div id="agHeaderInfo" class="muted">Código: EST-4821 · Reparto plataforma: 50% Estudio / 50% App</div>
         </div>
-        <button class="btn danger" onclick="logoutAgency()">Cerrar sesión</button>
+        <button type="button" class="btn danger" onclick="logoutAgency()">Cerrar sesión</button>
       </div>
     </div>
 
@@ -352,7 +352,7 @@
         <div class="muted" style="color:#fde68a;">Código único de reclutamiento para tus modelos</div>
         <strong id="codeDisplay" style="font-size:26px;letter-spacing:1.5px;">EST-4821</strong>
       </div>
-      <button class="btn ok" onclick="copyCode()">Copiar código</button>
+      <button type="button" class="btn ok" onclick="copyCode()">Copiar código</button>
     </div>
 
     <div class="grid-3">
@@ -380,7 +380,7 @@
           <strong>Modelos de tu estudio</strong>
           <div class="muted">El ciclo de cada modelo se cuenta desde su primera llamada o último retiro aprobado.</div>
         </div>
-        <button class="btn" onclick="refreshFromFirebase()">↻ Actualizar</button>
+        <button type="button" class="btn" onclick="refreshFromFirebase()">↻ Actualizar</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -452,7 +452,7 @@
 
       <div class="row">
         <span class="muted">Tú decides internamente qué porcentaje pagas a cada una de tus modelos.</span>
-        <button class="btn primary" onclick="requestAgencyWithdraw()">Enviar solicitud de retiro</button>
+        <button type="button" class="btn primary" onclick="requestAgencyWithdraw()">Enviar solicitud de retiro</button>
       </div>
 
       <div id="wdHistory" class="muted">Sin solicitudes recientes.</div>
@@ -467,7 +467,7 @@
           <h3 id="modalModelName" style="margin:0;">Perfil de Modelo</h3>
           <div id="modalModelMeta" class="muted">ID: - · Estado: -</div>
         </div>
-        <button class="btn sm danger" onclick="closeModelModal()">Cerrar</button>
+        <button type="button" class="btn sm danger" onclick="closeModelModal()">Cerrar</button>
       </div>
 
       <div class="grid-2">
@@ -509,12 +509,11 @@
         </div>
         <div>
           <label for="draftPhotos">URLs de fotos (una por línea)</label>
-          <textarea id="draftPhotos" placeholder="https://...
-https://..."></textarea>
+          <textarea id="draftPhotos" placeholder="https://...&#10;https://..."></textarea>
         </div>
         <div class="row">
           <span id="draftStatus" class="muted">Sin cambios sin guardar.</span>
-          <button class="btn ok" onclick="saveModelDraft()">Guardar borrador para la modelo</button>
+          <button type="button" class="btn ok" onclick="saveModelDraft()">Guardar borrador para la modelo</button>
         </div>
       </div>
     </div>
@@ -596,7 +595,10 @@ https://..."></textarea>
         openDashboard();
         toast("Estudio creado. Tu código es: " + code);
       }).catch(() => {
-        toast("No se pudo registrar en Firebase. Revisa las reglas.");
+        currentCode = code;
+        currentStudioName = name;
+        openDashboard();
+        toast("Panel abierto (revisa reglas de Firebase para guardar el registro)");
       });
     }
 
@@ -625,7 +627,7 @@ https://..."></textarea>
       document.getElementById("agTitle").textContent = currentStudioName;
       document.getElementById("codeDisplay").textContent = currentCode;
       document.getElementById("agHeaderInfo").textContent =
-        `Código: ${currentCode} · Reparto plataforma: 50% Estudio / 50% App`;
+        "Código: " + currentCode + " · Reparto plataforma: 50% Estudio / 50% App";
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("dashView").classList.remove("hidden");
       loadFeeConfig();
@@ -705,7 +707,7 @@ https://..."></textarea>
       const body = document.getElementById("modelsTableBody");
 
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="7" class="muted">Aún no hay modelos vinculadas con el código <strong>${currentCode}</strong>.</td></tr>`;
+        body.innerHTML = '<tr><td colspan="7" class="muted">Aún no hay modelos vinculadas con el código <strong>' + escapeHtml(currentCode) + '</strong>.</td></tr>';
       } else {
         body.innerHTML = list.map(m => {
           const isOnline = /línea|online/i.test(m.status);
@@ -714,27 +716,27 @@ https://..."></textarea>
           totalToday += m.todayGold;
           const cut = Math.round(m.cycleGrossGold * SPLIT_AGENCY * 100) / 100;
           const days = calcCycleDays(m);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(m.name)}</strong></td>
-              <td><span class="badge ${isOnline ? "ok" : "off"}">${escapeHtml(m.status)}</span></td>
-              <td>${days ? days + " d" : "—"}</td>
-              <td>${m.todayGold.toLocaleString("es-CO")}</td>
-              <td>${m.cycleGrossGold.toLocaleString("es-CO")}</td>
-              <td><strong style="color:#86efac;">${cut.toLocaleString("es-CO")}</strong></td>
-              <td><button class="btn sm" onclick="openModelModal('${escapeAttr(m.id)}')">Ver perfil</button></td>
-            </tr>
-          `;
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(m.name) + '</strong></td>' +
+              '<td><span class="badge ' + (isOnline ? 'ok' : 'off') + '">' + escapeHtml(m.status) + '</span></td>' +
+              '<td>' + (days ? days + ' d' : '—') + '</td>' +
+              '<td>' + m.todayGold.toLocaleString("es-CO") + '</td>' +
+              '<td>' + m.cycleGrossGold.toLocaleString("es-CO") + '</td>' +
+              '<td><strong style="color:#86efac;">' + cut.toLocaleString("es-CO") + '</strong></td>' +
+              '<td><button type="button" class="btn sm" onclick="openModelModal(\'' + escapeAttr(m.id) + '\')">Ver perfil</button></td>' +
+            '</tr>'
+          );
         }).join("");
       }
 
       const net = Math.round(totalCycle * SPLIT_AGENCY * 100) / 100;
       document.getElementById("stModels").textContent = String(list.length);
-      document.getElementById("stOnline").textContent = `${online} en línea ahora`;
-      document.getElementById("stGross").textContent = `${totalCycle.toLocaleString("es-CO")} Oro`;
-      document.getElementById("stTodayTotal").textContent = `Hoy: ${totalToday.toLocaleString("es-CO")} Oro`;
-      document.getElementById("stNet").textContent = `${net.toLocaleString("es-CO")} Oro`;
-      document.getElementById("stCop").textContent = `≈ CO$${Math.round(net * GOLD_TO_COP).toLocaleString("es-CO")}`;
+      document.getElementById("stOnline").textContent = online + " en línea ahora";
+      document.getElementById("stGross").textContent = totalCycle.toLocaleString("es-CO") + " Oro";
+      document.getElementById("stTodayTotal").textContent = "Hoy: " + totalToday.toLocaleString("es-CO") + " Oro";
+      document.getElementById("stNet").textContent = net.toLocaleString("es-CO") + " Oro";
+      document.getElementById("stCop").textContent = "≈ CO$" + Math.round(net * GOLD_TO_COP).toLocaleString("es-CO");
     }
 
     function openModelModal(modelId) {
@@ -746,14 +748,14 @@ https://..."></textarea>
       const studioCut = Math.round(m.cycleGrossGold * SPLIT_AGENCY * 100) / 100;
 
       document.getElementById("modalModelName").textContent = m.name;
-      document.getElementById("modalModelMeta").textContent = `ID: ${m.id} · Estado: ${m.status}`;
-      document.getElementById("modalTodayGold").textContent = `${m.todayGold.toLocaleString("es-CO")} Oro`;
-      document.getElementById("modalMinutes").textContent = `${m.minutes} min hoy`;
-      document.getElementById("modalCycleGold").textContent = `${m.cycleGrossGold.toLocaleString("es-CO")} Oro`;
-      document.getElementById("modalCycleDays").textContent = days ? `${days} días desde inicio/último retiro` : "Aún sin llamadas registradas";
-      document.getElementById("modalPrevDaysGold").textContent = `${prevGold.toLocaleString("es-CO")} Oro`;
-      document.getElementById("modalStudioCut").textContent = `${studioCut.toLocaleString("es-CO")} Oro`;
-      document.getElementById("modalStudioCop").textContent = `≈ CO$${Math.round(studioCut * GOLD_TO_COP).toLocaleString("es-CO")}`;
+      document.getElementById("modalModelMeta").textContent = "ID: " + m.id + " · Estado: " + m.status;
+      document.getElementById("modalTodayGold").textContent = m.todayGold.toLocaleString("es-CO") + " Oro";
+      document.getElementById("modalMinutes").textContent = m.minutes + " min hoy";
+      document.getElementById("modalCycleGold").textContent = m.cycleGrossGold.toLocaleString("es-CO") + " Oro";
+      document.getElementById("modalCycleDays").textContent = days ? days + " días desde inicio/último retiro" : "Aún sin llamadas registradas";
+      document.getElementById("modalPrevDaysGold").textContent = prevGold.toLocaleString("es-CO") + " Oro";
+      document.getElementById("modalStudioCut").textContent = studioCut.toLocaleString("es-CO") + " Oro";
+      document.getElementById("modalStudioCop").textContent = "≈ CO$" + Math.round(studioCut * GOLD_TO_COP).toLocaleString("es-CO");
 
       document.getElementById("draftTagline").value = "";
       document.getElementById("draftBio").value = "";
@@ -765,8 +767,7 @@ https://..."></textarea>
           const d = snap.val() || {};
           document.getElementById("draftTagline").value = d.tagline || "";
           document.getElementById("draftBio").value = d.bio || "";
-          document.getElementById("draftPhotos").value = Array.isArray(d.photos) ? d.photos.join("
-") : "";
+          document.getElementById("draftPhotos").value = Array.isArray(d.photos) ? d.photos.join("\n") : "";
           document.getElementById("draftStatus").textContent = "Borrador cargado.";
         } else {
           document.getElementById("draftStatus").textContent = "Sin borrador previo.";
@@ -792,8 +793,7 @@ https://..."></textarea>
       const tagline = (document.getElementById("draftTagline").value || "").trim();
       const bio = (document.getElementById("draftBio").value || "").trim();
       const photos = (document.getElementById("draftPhotos").value || "")
-        .split(/?
-/)
+        .split(/\r?\n/)
         .map(s => s.trim())
         .filter(Boolean);
 
@@ -821,10 +821,10 @@ https://..."></textarea>
       const fee = Number(FEE_CONFIG[method] ?? 0);
       const net = Math.max(0, gross - fee);
 
-      document.getElementById("feeGross").textContent = `${gross.toLocaleString("es-CO")} Oro`;
-      document.getElementById("feeApplied").textContent = `-${fee.toLocaleString("es-CO")} Oro`;
-      document.getElementById("feeNet").textContent = `${net.toLocaleString("es-CO")} Oro`;
-      document.getElementById("feeCop").textContent = `≈ CO$${Math.round(net * GOLD_TO_COP).toLocaleString("es-CO")}`;
+      document.getElementById("feeGross").textContent = gross.toLocaleString("es-CO") + " Oro";
+      document.getElementById("feeApplied").textContent = "-" + fee.toLocaleString("es-CO") + " Oro";
+      document.getElementById("feeNet").textContent = net.toLocaleString("es-CO") + " Oro";
+      document.getElementById("feeCop").textContent = "≈ CO$" + Math.round(net * GOLD_TO_COP).toLocaleString("es-CO");
     }
 
     function loadWithdrawHistory() {
@@ -848,16 +848,16 @@ https://..."></textarea>
         const gross = w.grossRequested ?? w.amt ?? 0;
         const fee = w.feeApplied ?? 0;
         const net = w.netEstimated ?? gross;
-        return `
-          <div class="wd-item">
-            <strong>${escapeHtml((w.method || "").toUpperCase())}</strong> ·
-            Solicitado: ${Number(gross).toLocaleString("es-CO")} Oro ·
-            Tarifa: -${Number(fee).toLocaleString("es-CO")} Oro ·
-            Neto: <strong style="color:#86efac;">${Number(net).toLocaleString("es-CO")} Oro</strong>
-            <br/>
-            <span class="muted">${escapeHtml(w.ts || "")} · Destino: ${escapeHtml(w.dest || "")} · Estado: <strong>${escapeHtml(w.status || "Pendiente")}</strong></span>
-          </div>
-        `;
+        return (
+          '<div class="wd-item">' +
+            '<strong>' + escapeHtml((w.method || "").toUpperCase()) + '</strong> · ' +
+            'Solicitado: ' + Number(gross).toLocaleString("es-CO") + ' Oro · ' +
+            'Tarifa: -' + Number(fee).toLocaleString("es-CO") + ' Oro · ' +
+            'Neto: <strong style="color:#86efac;">' + Number(net).toLocaleString("es-CO") + ' Oro</strong>' +
+            '<br/>' +
+            '<span class="muted">' + escapeHtml(w.ts || "") + ' · Destino: ' + escapeHtml(w.dest || "") + ' · Estado: <strong>' + escapeHtml(w.status || "Pendiente") + '</strong></span>' +
+          '</div>'
+        );
       }).join("");
     }
 
@@ -903,7 +903,7 @@ https://..."></textarea>
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\'");
+      return String(str).replace(/'/g, "\\'");
     }
   </script>
 </body>
