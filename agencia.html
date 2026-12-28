@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>Miua · Portal de Agencias y Estudios</title>
+  <title>Miua — Panel de Agencia / Estudio</title>
+  <meta name="theme-color" content="#ff3b7f" />
   <style>
     :root {
       --bg: #0b0d12;
@@ -22,535 +23,234 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-    }
-    .wrap {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 18px 16px 48px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 16px;
     }
-    .card {
+    .screen { display: none; flex: 1; padding: 16px; max-width: 900px; width: 100%; margin: 0 auto; }
+    .screen.active { display: flex; flex-direction: column; gap: 14px; }
+
+    .auth-box {
+      margin: auto;
+      width: 100%;
+      max-width: 420px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      border-radius: 18px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .auth-card {
-      max-width: 440px;
-      margin: 48px auto 0;
-    }
-    .row {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
       flex-wrap: wrap;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .stat {
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
+    .stat-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .stat span {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .stat strong {
-      font-size: 24px;
-      color: #fff;
-    }
-    .stat small {
-      display: block;
-      font-size: 11.5px;
-      color: #86efac;
-      margin-top: 3px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent-2);
-    }
-    textarea {
-      resize: vertical;
-      min-height: 76px;
-      font-family: inherit;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .stat-card span { font-size: 11.5px; color: var(--muted); }
+    .stat-card strong { font-size: 22px; color: #fff; }
+    .stat-card small { font-size: 11.5px; color: #fde047; }
+
     .btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 10px;
+      border: 0;
+      border-radius: 12px;
       padding: 10px 14px;
       font-weight: 700;
-      font-size: 13px;
       cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn.primary {
-      border: 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-    }
-    .btn.ok {
-      background: rgba(34,197,94,0.2);
-      color: #86efac;
-      border: 1px solid rgba(34,197,94,0.35);
-    }
-    .btn.danger {
-      background: rgba(239,68,68,0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(239,68,68,0.35);
-    }
-    .btn.sm {
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
+      color: var(--text);
       background: var(--panel-2);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-weight: 700;
       font-size: 13px;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn.ok { background: rgba(34,197,94,0.22); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250,204,21,0.14);
+      color: #fde047;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .list-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .code-banner {
+      background: linear-gradient(135deg, rgba(255,59,127,0.18), rgba(124,92,255,0.22));
+      border: 1px solid rgba(255,59,127,0.38);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toast-msg {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,24,36,0.96);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 99;
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12.5px;
       cursor: pointer;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
+      border-color: transparent;
     }
-    .badge {
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      background: rgba(250,204,21,0.14);
-      color: #fde68a;
-    }
-    .badge.ok {
-      background: rgba(34,197,94,0.18);
-      color: #86efac;
-    }
-    .badge.off {
-      background: rgba(148,163,184,0.18);
-      color: #cbd5e1;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th {
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    .code-box {
-      background: linear-gradient(135deg, #1b1530, #0f172a);
-      border: 1px solid rgba(250,204,21,0.4);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .fee-summary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      font-size: 13px;
-    }
-    .fee-summary div span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .fee-summary div strong {
-      font-size: 15px;
-      color: #fff;
-    }
-    .wd-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 12.5px;
-    }
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .photo-card {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      aspect-ratio: 3 / 4;
-    }
-    .photo-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .photo-remove {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      border: 0;
-      border-radius: 999px;
-      background: rgba(0,0,0,0.75);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 7px;
-      cursor: pointer;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-    .modal {
-      width: 100%;
-      max-width: 640px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1c2233;
-      border: 1px solid rgba(255,255,255,0.18);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 2000;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- VISTA ACCESO / REGISTRO -->
-  <div id="loginView" class="wrap">
-    <div class="card auth-card">
-      <div class="row">
-        <div>
-          <h2 style="margin:0;">Portal de Agencias</h2>
-          <div class="muted">Gestión de estudios y contaduría por modelo</div>
-        </div>
-        <span class="badge">50% / 50%</span>
-      </div>
-
-      <div class="tabs">
-        <button id="tabLogin" type="button" class="tab-btn active" onclick="switchAuthTab('login')">Iniciar sesión</button>
-        <button id="tabRegister" type="button" class="tab-btn" onclick="switchAuthTab('register')">Registrar estudio</button>
-      </div>
-
-      <div id="formLogin" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <label for="agEmail">Correo del estudio</label>
-          <input id="agEmail" type="email" placeholder="estudio@ejemplo.com" />
-        </div>
-        <div>
-          <label for="agCode">Código de agencia / estudio</label>
-          <input id="agCode" type="text" value="EST-4821" style="text-transform:uppercase;" />
-        </div>
-        <div>
-          <label for="agPass">Contraseña</label>
-          <input id="agPass" type="password" placeholder="••••••" />
-        </div>
-        <button type="button" class="btn primary" onclick="loginAgency()">Entrar al panel del estudio</button>
-      </div>
-
-      <div id="formRegister" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <label for="regName">Nombre del estudio / agencia</label>
-          <input id="regName" type="text" placeholder="Ej: Estudio Norte" />
-        </div>
-        <div>
-          <label for="regEmail">Correo del estudio</label>
-          <input id="regEmail" type="email" placeholder="contacto@estudio.com" />
-        </div>
-        <div>
-          <label for="regPass">Contraseña</label>
-          <input id="regPass" type="password" placeholder="Mínimo 6 caracteres" />
-        </div>
-        <button type="button" class="btn primary" onclick="registerAgency()">Crear estudio y generar código</button>
-        <div class="muted">Al registrarte se creará tu código único (ej: <strong>EST-7392</strong>) para que tus modelos se vinculen en Miua.</div>
-      </div>
-
-      <div class="muted">Tus modelos ingresan tu código en el registro principal y quedan vinculadas automáticamente a tu contaduría individual.</div>
-    </div>
-  </div>
-
-  <!-- VISTA PANEL DEL ESTUDIO -->
-  <div id="dashView" class="wrap hidden">
-    <div class="card">
-      <div class="row">
-        <div>
-          <h2 id="agTitle" style="margin:0;">Panel Agencia / Estudio</h2>
-          <div id="agHeaderInfo" class="muted">Código: EST-4821 · Reparto plataforma: 50% Estudio / 50% App</div>
-        </div>
-        <button type="button" class="btn danger" onclick="logoutAgency()">Cerrar sesión</button>
-      </div>
-    </div>
-
-    <div class="code-box row">
+  <!-- ACCESO AGENCIA -->
+  <section id="view-login" class="screen active">
+    <div class="auth-box">
       <div>
-        <div class="muted" style="color:#fde68a;">Código único de reclutamiento para tus modelos</div>
-        <strong id="codeDisplay" style="font-size:26px;letter-spacing:1.5px;">EST-4821</strong>
+        <h2 style="margin:0 0 4px;">Miua · Portal de Agencias</h2>
+        <div class="muted">Ingresa el código de tu estudio/agencia para ver tus modelos y comisiones en tiempo real.</div>
       </div>
-      <button type="button" class="btn ok" onclick="copyCode()">Copiar código</button>
+      <div>
+        <label class="label" for="agencyCodeInput">Código de Agencia / Estudio</label>
+        <input id="agencyCodeInput" type="text" placeholder="Ej: EST-4821" value="EST-4821" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;" />
+      </div>
+      <button type="button" class="btn primary" onclick="enterAgencyDashboard()">Entrar al panel</button>
+      <div class="muted" style="font-size:11px;">Conectado a la misma base de datos Firebase Realtime Database de la app Miua.</div>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL DE AGENCIA -->
+  <section id="view-dashboard" class="screen">
+    <div class="topbar">
+      <div>
+        <strong style="font-size:16px;">🏢 Panel de Agencia</strong>
+        <div id="headerCodeSub" class="muted">Código: EST-4821</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="connStatusBadge" class="badge warn">Conectando...</span>
+        <button type="button" class="btn" onclick="logoutAgency()">Cambiar código</button>
+      </div>
+    </div>
+
+    <div class="code-banner">
+      <div>
+        <div class="muted" style="color:#f9a8d4;">Comparte este código con tus modelos al registrarse en Miua:</div>
+        <strong id="agencyCodeDisplay" style="font-size:22px;letter-spacing:1.5px;">EST-4821</strong>
+      </div>
+      <button type="button" class="btn primary" onclick="copyAgencyCode()">📋 Copiar código</button>
     </div>
 
     <div class="grid-3">
-      <div class="stat">
+      <div class="stat-card">
         <span>Modelos vinculadas</span>
-        <strong id="stModels">0</strong>
-        <small id="stOnline">0 en línea ahora</small>
+        <strong id="statModelsCount">0</strong>
+        <small>Sincronizado en vivo</small>
       </div>
-      <div class="stat">
-        <span>Oro bruto del ciclo (total)</span>
-        <strong id="stGross">0 Oro</strong>
-        <small id="stTodayTotal">Hoy: 0 Oro</small>
+      <div class="stat-card">
+        <span>Bruto generado</span>
+        <strong id="statTotalGross">🪙 0 Oro</strong>
+        <small id="statGrossUsd">≈ $0.00 USD</small>
       </div>
-      <div class="stat">
-        <span>Tu bloque (50% estudio)</span>
-        <strong id="stNet">0 Oro</strong>
-        <small id="stCop">≈ CO$0</small>
-      </div>
-    </div>
-
-    <!-- TABLA DE MODELOS -->
-    <div class="card">
-      <div class="row">
-        <div>
-          <strong>Modelos de tu estudio</strong>
-          <div class="muted">El ciclo de cada modelo se cuenta desde su primera llamada o último retiro aprobado.</div>
-        </div>
-        <button type="button" class="btn" onclick="refreshFromFirebase()">↻ Actualizar</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Modelo</th>
-              <th>Estado</th>
-              <th>Días ciclo</th>
-              <th>Hoy (Oro)</th>
-              <th>Acum. ciclo</th>
-              <th>50% Estudio</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="modelsTableBody">
-            <tr><td colspan="7" class="muted">Cargando modelos...</td></tr>
-          </tbody>
-        </table>
+      <div class="stat-card">
+        <span>Parte Modelos / Estudio (50%)</span>
+        <strong id="statTotalModelCut">🪙 0 Oro</strong>
+        <small id="statCutCop">≈ CO$0</small>
       </div>
     </div>
 
-    <!-- SOLICITUD DE RETIRO CON TARIFAS -->
-    <div class="card">
-      <div class="row">
-        <div>
-          <strong>Solicitar retiro del bloque (Mínimo 1,200 Oro = $12 USD)</strong>
-          <div class="muted">Binance tiene la tarifa más baja. El descuento se muestra antes de enviar.</div>
-        </div>
-        <span class="badge ok">Binance recomendado</span>
-      </div>
-
-      <div class="grid-3">
-        <div>
-          <label for="wdMethod">Método de retiro</label>
-          <select id="wdMethod" onchange="updateFeePreview()">
-            <option value="binance">Binance USDT (Recomendado · Menor tarifa)</option>
-            <option value="bank">Transferencia bancaria (3-5 días)</option>
-            <option value="paypal">PayPal (~1 día · Tarifa más alta)</option>
-          </select>
-        </div>
-        <div>
-          <label for="wdAmount">Monto a retirar (Oro)</label>
-          <input id="wdAmount" type="number" min="1200" step="100" value="1200" oninput="updateFeePreview()" />
-        </div>
-        <div>
-          <label for="wdDest">Destino (Correo / PayID / Cuenta)</label>
-          <input id="wdDest" type="text" placeholder="tu-cuenta@ejemplo.com" />
-        </div>
-      </div>
-
-      <div class="fee-summary">
-        <div>
-          <span>Monto solicitado</span>
-          <strong id="feeGross">1,200 Oro</strong>
-        </div>
-        <div>
-          <span>Tarifa del método</span>
-          <strong id="feeApplied" style="color:#fde68a;">-20 Oro</strong>
-        </div>
-        <div>
-          <span>Neto estimado a recibir</span>
-          <strong id="feeNet" style="color:#86efac;">1,180 Oro</strong>
-        </div>
-        <div>
-          <span>Equivalente aprox. COP</span>
-          <strong id="feeCop">≈ CO$48.380</strong>
-        </div>
-      </div>
-
-      <div class="row">
-        <span class="muted">Tú decides internamente qué porcentaje pagas a cada una de tus modelos.</span>
-        <button type="button" class="btn primary" onclick="requestAgencyWithdraw()">Enviar solicitud de retiro</button>
-      </div>
-
-      <div id="wdHistory" class="muted">Sin solicitudes recientes.</div>
+    <div class="tabs">
+      <button id="tabModelsBtn" type="button" class="tab-btn active" onclick="switchTab('models')">👩 Modelos</button>
+      <button id="tabTxBtn" type="button" class="tab-btn" onclick="switchTab('tx')">💰 Movimientos</button>
     </div>
-  </div>
 
-  <!-- MODAL DETALLE Y EDICIÓN ASISTIDA DE MODELO -->
-  <div id="modelModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
-    <div class="modal">
-      <div class="row">
-        <div>
-          <h3 id="modalModelName" style="margin:0;">Perfil de Modelo</h3>
-          <div id="modalModelMeta" class="muted">ID: - · Estado: -</div>
-        </div>
-        <button type="button" class="btn sm danger" onclick="closeModelModal()">Cerrar</button>
+    <div id="panelModels" class="box">
+      <div class="row-between">
+        <strong>Modelos registradas con tu código</strong>
+        <span class="muted">Actualización automática</span>
       </div>
-
-      <div class="grid-2">
-        <div class="stat">
-          <span>Oro generado hoy</span>
-          <strong id="modalTodayGold">0 Oro</strong>
-          <small id="modalMinutes">0 min hoy</small>
-        </div>
-        <div class="stat">
-          <span>Acumulado del ciclo</span>
-          <strong id="modalCycleGold">0 Oro</strong>
-          <small id="modalCycleDays">0 días en ciclo</small>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="stat">
-          <span>Días previos del ciclo</span>
-          <strong id="modalPrevDaysGold">0 Oro</strong>
-          <small>Excluyendo lo de hoy</small>
-        </div>
-        <div class="stat">
-          <span>50% Estudio en este ciclo</span>
-          <strong id="modalStudioCut">0 Oro</strong>
-          <small id="modalStudioCop">≈ CO$0</small>
-        </div>
-      </div>
-
-      <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
-        <strong>Gestión asistida de perfil (sin tocar credenciales ni retiros)</strong>
-        <div class="muted">Sube fotos directo desde tu galería y redacta leyendas para ayudar a la modelo.</div>
-        <div>
-          <label for="draftTagline">Leyenda / título corto</label>
-          <input id="draftTagline" type="text" placeholder="Ej: Charla divertida y juegos en vivo" />
-        </div>
-        <div>
-          <label for="draftBio">Biografía / descripción</label>
-          <textarea id="draftBio" placeholder="Describe horarios, idiomas y estilo de la modelo..."></textarea>
-        </div>
-        <div>
-          <label for="galleryInput">Cargar fotos desde la galería</label>
-          <input id="galleryInput" type="file" accept="image/*" multiple onchange="handleGalleryFiles(event)" />
-          <div class="muted" style="margin-top:4px;">Se comprimen automáticamente para ahorrar espacio (máx. 6 fotos).</div>
-          <div id="photoPreviewGrid" class="photo-grid"></div>
-        </div>
-        <div class="row">
-          <span id="draftStatus" class="muted">Sin cambios sin guardar.</span>
-          <button type="button" class="btn ok" onclick="saveModelDraft()">Guardar borrador para la modelo</button>
-        </div>
+      <div id="modelsList" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="muted">Esperando datos de Firebase...</div>
       </div>
     </div>
-  </div>
+
+    <div id="panelTx" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Historial de comisiones (llamadas y regalos)</strong>
+        <span class="muted">Últimos 50 movimientos</span>
+      </div>
+      <div id="txList" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="muted">Aún no hay movimientos registrados.</div>
+      </div>
+    </div>
+  </section>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -565,437 +265,146 @@
       appId: "1:152822337853:web:1ea0b2c9dff223ff6d3554",
       measurementId: "G-D8Z6ZJNSED"
     };
+
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const SPLIT_AGENCY = 0.50;
-    const GOLD_TO_COP = 0.01 * 4100;
-    const MAX_DRAFT_PHOTOS = 6;
-    let FEE_CONFIG = {
-      binance: 20,
-      bank: 60,
-      paypal: 120
-    };
+    const COP_RATE = 4100;
+    let activeCode = "";
+    let activeRefs = [];
 
-    let currentCode = "EST-4821";
-    let currentStudioName = "Agencia / Estudio";
-    let loadedModels = [];
-    let activeModelId = null;
-    let draftPhotos = [];
-    let withdrawals = [];
-
-    function toast(msg) {
-      const old = document.querySelector(".toast");
-      if (old) old.remove();
-      const t = document.createElement("div");
-      t.className = "toast";
-      t.textContent = msg;
-      document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2600);
+    function normalizeCode(raw) {
+      return (raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
+    }
+    function formatGold(n) {
+      const val = Number(n || 0);
+      return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.00$/, "");
+    }
+    function showToast(msg) {
+      const prev = document.querySelector(".toast-msg"); if (prev) prev.remove();
+      const el = document.createElement("div"); el.className = "toast-msg"; el.textContent = msg;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2200);
     }
 
-    function switchAuthTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("tabLogin").classList.toggle("active", isLogin);
-      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
-      document.getElementById("formLogin").classList.toggle("hidden", !isLogin);
-      document.getElementById("formRegister").classList.toggle("hidden", isLogin);
+    function clearListeners() {
+      activeRefs.forEach(r => r.off());
+      activeRefs = [];
     }
 
-    function generateStudioCode() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return "EST-" + num;
-    }
-
-    function registerAgency() {
-      const name = (document.getElementById("regName").value || "").trim();
-      const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
-      const pass = (document.getElementById("regPass").value || "").trim();
-      if (!name || !email || pass.length < 6) {
-        toast("Completa nombre, correo y contraseña (mín. 6 caracteres)");
+    function enterAgencyDashboard() {
+      const code = normalizeCode(document.getElementById("agencyCodeInput").value);
+      if (!code || code.length < 3) {
+        showToast("Ingresa un código de agencia válido");
         return;
       }
-      const code = generateStudioCode();
-      const payload = {
-        name,
-        email,
-        code,
-        splitAgency: SPLIT_AGENCY,
-        status: "active",
-        createdAt: Date.now()
-      };
-      db.ref("agencies/" + code + "/info").set(payload).then(() => {
-        currentCode = code;
-        currentStudioName = name;
-        openDashboard();
-        toast("Estudio creado. Tu código es: " + code);
-      }).catch(() => {
-        currentCode = code;
-        currentStudioName = name;
-        openDashboard();
-        toast("Panel abierto (revisa reglas de Firebase para guardar el registro)");
-      });
-    }
+      activeCode = code;
+      localStorage.setItem("miua_agency_code", code);
+      document.getElementById("agencyCodeDisplay").textContent = code;
+      document.getElementById("headerCodeSub").textContent = "Código: " + code;
 
-    function loginAgency() {
-      const code = (document.getElementById("agCode").value || "EST-4821").trim().toUpperCase();
-      if (!code) {
-        toast("Ingresa tu código de estudio");
-        return;
-      }
-      currentCode = code;
-      db.ref("agencies/" + currentCode + "/info").once("value").then(snap => {
-        currentStudioName = snap.exists() ? ((snap.val() || {}).name || "Agencia / Estudio") : "Agencia / Estudio";
-        openDashboard();
-      }).catch(() => {
-        currentStudioName = "Agencia / Estudio";
-        openDashboard();
-      });
-    }
-
-    function openDashboard() {
-      document.getElementById("agTitle").textContent = currentStudioName;
-      document.getElementById("codeDisplay").textContent = currentCode;
-      document.getElementById("agHeaderInfo").textContent =
-        "Código: " + currentCode + " · Reparto plataforma: 50% Estudio / 50% App";
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("dashView").classList.remove("hidden");
-      loadFeeConfig();
-      refreshFromFirebase();
-      loadWithdrawHistory();
-      updateFeePreview();
+      document.getElementById("view-login").classList.remove("active");
+      document.getElementById("view-dashboard").classList.add("active");
+      listenAgencyData(code);
     }
 
     function logoutAgency() {
-      document.getElementById("dashView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
+      clearListeners();
+      document.getElementById("view-dashboard").classList.remove("active");
+      document.getElementById("view-login").classList.add("active");
     }
 
-    function copyCode() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentCode)
-          .then(() => toast("Código copiado: " + currentCode))
-          .catch(() => toast("Código: " + currentCode));
+    function copyAgencyCode() {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(activeCode).then(() => showToast("Código copiado: " + activeCode)).catch(() => showToast(activeCode));
       } else {
-        toast("Código: " + currentCode);
+        showToast("Código: " + activeCode);
       }
     }
 
-    function calcCycleDays(m) {
-      const start = Number(m.cycleStartAt || m.firstCallAt || 0);
-      if (!start) return 0;
-      const diffMs = Math.max(0, Date.now() - start);
-      return Math.max(1, Math.floor(diffMs / 86400000) + 1);
+    function switchTab(tab) {
+      document.getElementById("tabModelsBtn").classList.toggle("active", tab === "models");
+      document.getElementById("tabTxBtn").classList.toggle("active", tab === "tx");
+      document.getElementById("panelModels").style.display = tab === "models" ? "flex" : "none";
+      document.getElementById("panelTx").style.display = tab === "tx" ? "flex" : "none";
     }
 
-    function loadFeeConfig() {
-      db.ref("payoutConfig/feesGold").once("value").then(snap => {
-        if (snap.exists()) {
-          const v = snap.val() || {};
-          FEE_CONFIG = {
-            binance: Number(v.binance ?? FEE_CONFIG.binance),
-            bank: Number(v.bank ?? FEE_CONFIG.bank),
-            paypal: Number(v.paypal ?? FEE_CONFIG.paypal)
-          };
-          updateFeePreview();
-        }
-      }).catch(() => {});
-    }
+    function listenAgencyData(code) {
+      clearListeners();
+      const statusBadge = document.getElementById("connStatusBadge");
+      statusBadge.textContent = "En vivo";
+      statusBadge.className = "badge ok";
 
-    function refreshFromFirebase() {
-      db.ref("agencies/" + currentCode + "/models").once("value").then(snap => {
-        const list = [];
-        if (snap.exists()) {
-          snap.forEach(ch => {
-            const v = ch.val() || {};
-            const todayGold = Number(v.todayGold || 0);
-            const cycleGrossGold = Number(v.cycleGrossGold ?? v.grossGold ?? v.earned ?? todayGold);
-            list.push({
-              id: ch.key,
-              name: v.name || ch.key,
-              status: v.status || "Desconectada",
-              minutes: Number(v.minutes || v.minutesToday || 0),
-              todayGold,
-              cycleGrossGold,
-              cycleStartAt: v.cycleStartAt || v.firstCallAt || null,
-              firstCallAt: v.firstCallAt || null
-            });
-          });
-        }
-        loadedModels = list;
-        renderModels(list);
-        toast("Datos actualizados desde Firebase");
-      }).catch(() => {
-        toast("Error al leer Firebase. Revisa tus reglas de lectura.");
+      const statsRef = db.ref("agencies/" + code + "/stats");
+      const modelsRef = db.ref("agencies/" + code + "/models");
+      const txRef = db.ref("agencies/" + code + "/transactions").limitToLast(50);
+
+      activeRefs.push(statsRef, modelsRef, txRef);
+
+      statsRef.on("value", snap => {
+        const s = snap.val() || {};
+        const gross = Number(s.totalGross) || 0;
+        const cut = Number(s.totalModelCut) || 0;
+        document.getElementById("statTotalGross").textContent = "🪙 " + formatGold(gross) + " Oro";
+        document.getElementById("statGrossUsd").textContent = "≈ $" + (gross * 0.01).toFixed(2) + " USD";
+        document.getElementById("statTotalModelCut").textContent = "🪙 " + formatGold(cut) + " Oro";
+        document.getElementById("statCutCop").textContent = "≈ CO$" + Math.round(cut * 0.01 * COP_RATE).toLocaleString("es-CO");
+      }, err => {
+        statusBadge.textContent = "Error permiso";
+        statusBadge.className = "badge warn";
       });
-    }
 
-    function renderModels(list) {
-      let online = 0;
-      let totalCycle = 0;
-      let totalToday = 0;
-      const body = document.getElementById("modelsTableBody");
+      modelsRef.on("value", snap => {
+        const data = snap.val() || {};
+        const list = Object.values(data).sort((a, b) => (Number(b.earnings) || 0) - (Number(a.earnings) || 0));
+        document.getElementById("statModelsCount").textContent = String(list.length);
+        const container = document.getElementById("modelsList");
+        if (!list.length) {
+          container.innerHTML = `<div class="muted">Aún no hay modelos vinculadas al código <strong>${code}</strong>. Pídeles que lo escriban en el paso 1 de su registro.</div>`;
+          return;
+        }
+        container.innerHTML = list.map(m => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${m.name || "Modelo"} (${m.age || 22}) · ${m.city || "Colombia"}</strong>
+              <span class="badge ok">${m.status || "En línea"}</span>
+            </div>
+            <div class="row-between muted">
+              <span>Tarifa: 🪙 ${m.rate || 25} Oro/min</span>
+              <strong style="color:#86efac;">Generado: 🪙 ${formatGold(m.earnings || 0)} Oro</strong>
+            </div>
+          </div>
+        `).join("");
+      });
 
-      if (!list.length) {
-        body.innerHTML = '<tr><td colspan="7" class="muted">Aún no hay modelos vinculadas con el código <strong>' + escapeHtml(currentCode) + '</strong>.</td></tr>';
-      } else {
-        body.innerHTML = list.map(m => {
-          const isOnline = /línea|online/i.test(m.status);
-          if (isOnline) online++;
-          totalCycle += m.cycleGrossGold;
-          totalToday += m.todayGold;
-          const cut = Math.round(m.cycleGrossGold * SPLIT_AGENCY * 100) / 100;
-          const days = calcCycleDays(m);
-          return (
-            '<tr>' +
-              '<td><strong>' + escapeHtml(m.name) + '</strong></td>' +
-              '<td><span class="badge ' + (isOnline ? 'ok' : 'off') + '">' + escapeHtml(m.status) + '</span></td>' +
-              '<td>' + (days ? days + ' d' : '—') + '</td>' +
-              '<td>' + m.todayGold.toLocaleString("es-CO") + '</td>' +
-              '<td>' + m.cycleGrossGold.toLocaleString("es-CO") + '</td>' +
-              '<td><strong style="color:#86efac;">' + cut.toLocaleString("es-CO") + '</strong></td>' +
-              '<td><button type="button" class="btn sm" onclick="openModelModal(\'' + escapeAttr(m.id) + '\')">Ver perfil</button></td>' +
-            '</tr>'
-          );
+      txRef.on("value", snap => {
+        const data = snap.val() || {};
+        const list = Object.values(data).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        const container = document.getElementById("txList");
+        if (!list.length) {
+          container.innerHTML = `<div class="muted">Sin movimientos de llamadas o regalos todavía.</div>`;
+          return;
+        }
+        container.innerHTML = list.map(t => {
+          const dt = t.ts ? new Date(t.ts).toLocaleString("es-CO", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
+          const src = t.source === "gift" ? "🎁 Regalo" : "📹 Videollamada";
+          return `
+            <div class="list-item">
+              <div class="row-between">
+                <strong>${src} · ${t.modelId || "Modelo"}</strong>
+                <span class="badge ok">+${formatGold(t.modelCut)} Oro</span>
+              </div>
+              <div class="row-between muted">
+                <span>Bruto: ${formatGold(t.gross)} Oro · Plataforma: ${formatGold(t.platformCut)} Oro</span>
+                <span>${dt}</span>
+              </div>
+            </div>`;
         }).join("");
-      }
-
-      const net = Math.round(totalCycle * SPLIT_AGENCY * 100) / 100;
-      document.getElementById("stModels").textContent = String(list.length);
-      document.getElementById("stOnline").textContent = online + " en línea ahora";
-      document.getElementById("stGross").textContent = totalCycle.toLocaleString("es-CO") + " Oro";
-      document.getElementById("stTodayTotal").textContent = "Hoy: " + totalToday.toLocaleString("es-CO") + " Oro";
-      document.getElementById("stNet").textContent = net.toLocaleString("es-CO") + " Oro";
-      document.getElementById("stCop").textContent = "≈ CO$" + Math.round(net * GOLD_TO_COP).toLocaleString("es-CO");
-    }
-
-    function openModelModal(modelId) {
-      const m = loadedModels.find(x => x.id === modelId);
-      if (!m) return;
-      activeModelId = modelId;
-      draftPhotos = [];
-      const days = calcCycleDays(m);
-      const prevGold = Math.max(0, m.cycleGrossGold - m.todayGold);
-      const studioCut = Math.round(m.cycleGrossGold * SPLIT_AGENCY * 100) / 100;
-
-      document.getElementById("modalModelName").textContent = m.name;
-      document.getElementById("modalModelMeta").textContent = "ID: " + m.id + " · Estado: " + m.status;
-      document.getElementById("modalTodayGold").textContent = m.todayGold.toLocaleString("es-CO") + " Oro";
-      document.getElementById("modalMinutes").textContent = m.minutes + " min hoy";
-      document.getElementById("modalCycleGold").textContent = m.cycleGrossGold.toLocaleString("es-CO") + " Oro";
-      document.getElementById("modalCycleDays").textContent = days ? days + " días desde inicio/último retiro" : "Aún sin llamadas registradas";
-      document.getElementById("modalPrevDaysGold").textContent = prevGold.toLocaleString("es-CO") + " Oro";
-      document.getElementById("modalStudioCut").textContent = studioCut.toLocaleString("es-CO") + " Oro";
-      document.getElementById("modalStudioCop").textContent = "≈ CO$" + Math.round(studioCut * GOLD_TO_COP).toLocaleString("es-CO");
-
-      document.getElementById("draftTagline").value = "";
-      document.getElementById("draftBio").value = "";
-      document.getElementById("galleryInput").value = "";
-      document.getElementById("draftStatus").textContent = "Cargando borrador...";
-      renderPhotoPreview();
-
-      db.ref("modelDrafts/" + modelId).once("value").then(snap => {
-        if (snap.exists()) {
-          const d = snap.val() || {};
-          document.getElementById("draftTagline").value = d.tagline || "";
-          document.getElementById("draftBio").value = d.bio || "";
-          draftPhotos = Array.isArray(d.photos) ? d.photos.slice(0, MAX_DRAFT_PHOTOS) : [];
-          renderPhotoPreview();
-          document.getElementById("draftStatus").textContent = "Borrador cargado.";
-        } else {
-          document.getElementById("draftStatus").textContent = "Sin borrador previo.";
-        }
-      }).catch(() => {
-        document.getElementById("draftStatus").textContent = "No se pudo cargar el borrador.";
-      });
-
-      document.getElementById("modelModal").classList.remove("hidden");
-    }
-
-    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
       });
     }
 
-    async function handleGalleryFiles(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      document.getElementById("draftStatus").textContent = "Comprimiendo fotos...";
-      for (const file of files) {
-        if (draftPhotos.length >= MAX_DRAFT_PHOTOS) {
-          toast("Máximo " + MAX_DRAFT_PHOTOS + " fotos por borrador");
-          break;
-        }
-        try {
-          const dataUrl = await compressImageFile(file);
-          draftPhotos.push(dataUrl);
-        } catch (_) {
-          toast("No se pudo leer una imagen");
-        }
-      }
-      renderPhotoPreview();
-      document.getElementById("draftStatus").textContent = draftPhotos.length + " foto(s) lista(s) para guardar.";
-      event.target.value = "";
-    }
-
-    function removeDraftPhoto(idx) {
-      draftPhotos.splice(idx, 1);
-      renderPhotoPreview();
-      document.getElementById("draftStatus").textContent = "Foto quitada (guarda para confirmar).";
-    }
-
-    function renderPhotoPreview() {
-      const grid = document.getElementById("photoPreviewGrid");
-      if (!draftPhotos.length) {
-        grid.innerHTML = '<div class="muted">Sin fotos cargadas aún.</div>';
-        return;
-      }
-      grid.innerHTML = draftPhotos.map((src, i) => (
-        '<div class="photo-card">' +
-          '<img src="' + escapeAttr(src) + '" alt="Foto ' + (i + 1) + '" />' +
-          '<button type="button" class="photo-remove" onclick="removeDraftPhoto(' + i + ')">✕</button>' +
-        '</div>'
-      )).join("");
-    }
-
-    function closeModelModal() {
-      document.getElementById("modelModal").classList.add("hidden");
-      activeModelId = null;
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === "modelModal") closeModelModal();
-    }
-
-    function saveModelDraft() {
-      if (!activeModelId) return;
-      const tagline = (document.getElementById("draftTagline").value || "").trim();
-      const bio = (document.getElementById("draftBio").value || "").trim();
-
-      const draft = {
-        tagline,
-        bio,
-        photos: draftPhotos,
-        updatedByStudio: currentCode,
-        updatedAt: Date.now(),
-        approvedByModel: false
-      };
-
-      db.ref("modelDrafts/" + activeModelId).set(draft).then(() => {
-        document.getElementById("draftStatus").textContent = "Borrador guardado correctamente.";
-        toast("Borrador guardado para la modelo");
-      }).catch(() => {
-        document.getElementById("draftStatus").textContent = "Error al guardar (revisa reglas o tamaño en Firebase).";
-        toast("No se pudo guardar el borrador");
-      });
-    }
-
-    function updateFeePreview() {
-      const method = document.getElementById("wdMethod").value;
-      const gross = Math.max(0, parseFloat(document.getElementById("wdAmount").value || "0"));
-      const fee = Number(FEE_CONFIG[method] ?? 0);
-      const net = Math.max(0, gross - fee);
-
-      document.getElementById("feeGross").textContent = gross.toLocaleString("es-CO") + " Oro";
-      document.getElementById("feeApplied").textContent = "-" + fee.toLocaleString("es-CO") + " Oro";
-      document.getElementById("feeNet").textContent = net.toLocaleString("es-CO") + " Oro";
-      document.getElementById("feeCop").textContent = "≈ CO$" + Math.round(net * GOLD_TO_COP).toLocaleString("es-CO");
-    }
-
-    function loadWithdrawHistory() {
-      db.ref("withdrawals/agencies/" + currentCode).once("value").then(snap => {
-        const list = [];
-        if (snap.exists()) {
-          snap.forEach(ch => { list.unshift(ch.val() || {}); });
-        }
-        withdrawals = list;
-        renderWithdrawHistory();
-      }).catch(() => {});
-    }
-
-    function renderWithdrawHistory() {
-      const el = document.getElementById("wdHistory");
-      if (!withdrawals.length) {
-        el.innerHTML = "Sin solicitudes recientes.";
-        return;
-      }
-      el.innerHTML = withdrawals.slice(0, 10).map(w => {
-        const gross = w.grossRequested ?? w.amt ?? 0;
-        const fee = w.feeApplied ?? 0;
-        const net = w.netEstimated ?? gross;
-        return (
-          '<div class="wd-item">' +
-            '<strong>' + escapeHtml((w.method || "").toUpperCase()) + '</strong> · ' +
-            'Solicitado: ' + Number(gross).toLocaleString("es-CO") + ' Oro · ' +
-            'Tarifa: -' + Number(fee).toLocaleString("es-CO") + ' Oro · ' +
-            'Neto: <strong style="color:#86efac;">' + Number(net).toLocaleString("es-CO") + ' Oro</strong>' +
-            '<br/>' +
-            '<span class="muted">' + escapeHtml(w.ts || "") + ' · Destino: ' + escapeHtml(w.dest || "") + ' · Estado: <strong>' + escapeHtml(w.status || "Pendiente") + '</strong></span>' +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    function requestAgencyWithdraw() {
-      const method = document.getElementById("wdMethod").value;
-      const gross = parseFloat(document.getElementById("wdAmount").value || "0");
-      const dest = (document.getElementById("wdDest").value || "").trim();
-      if (gross < 1200) {
-        toast("Retiro mínimo: 1,200 Oro ($12 USD)");
-        return;
-      }
-      if (!dest) {
-        toast("Ingresa el destino del retiro");
-        return;
-      }
-      const fee = Number(FEE_CONFIG[method] ?? 0);
-      const net = Math.max(0, gross - fee);
-      const entry = {
-        method,
-        grossRequested: gross,
-        feeApplied: fee,
-        netEstimated: net,
-        dest,
-        ts: new Date().toLocaleString("es-CO"),
-        createdAt: Date.now(),
-        status: "Pendiente",
-        agencyCode: currentCode
-      };
-
-      db.ref("withdrawals/agencies/" + currentCode).push(entry).then(() => {
-        withdrawals.unshift(entry);
-        renderWithdrawHistory();
-        toast("Solicitud de retiro enviada");
-      }).catch(() => {
-        toast("Error al enviar retiro en Firebase");
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
-    }
-
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
+    const saved = localStorage.getItem("miua_agency_code");
+    if (saved) {
+      document.getElementById("agencyCodeInput").value = saved;
     }
   </script>
 </body>
