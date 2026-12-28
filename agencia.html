@@ -11,6 +11,7 @@
       --bg: #0b0d12;
       --panel: #141824;
       --panel-2: #1c2233;
+      --panel-3: #232a3e;
       --text: #f3f5fa;
       --muted: #9aa3b8;
       --accent: #ff3b7f;
@@ -30,20 +31,43 @@
       display: flex;
       flex-direction: column;
     }
-    .screen { display: none; flex: 1; padding: 16px; max-width: 900px; width: 100%; margin: 0 auto; }
+    .screen { display: none; flex: 1; padding: 16px; max-width: 960px; width: 100%; margin: 0 auto; }
     .screen.active { display: flex; flex-direction: column; gap: 14px; }
 
     .auth-box {
       margin: auto;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
     }
     .topbar {
       display: flex;
@@ -66,8 +90,10 @@
       gap: 10px;
     }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 440px) { .grid-4 { grid-template-columns: 1fr; } }
+
     .stat-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -78,7 +104,7 @@
       gap: 4px;
     }
     .stat-card span { font-size: 11.5px; color: var(--muted); }
-    .stat-card strong { font-size: 22px; color: #fff; }
+    .stat-card strong { font-size: 20px; color: #fff; }
     .stat-card small { font-size: 11.5px; color: #fde047; }
 
     .btn {
@@ -91,9 +117,11 @@
       background: var(--panel-2);
       font-size: 13px;
     }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
     .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
     .btn.ok { background: rgba(34,197,94,0.22); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
     .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+
     input {
       width: 100%;
       padding: 11px 12px;
@@ -117,6 +145,56 @@
     }
     .badge.ok { background: rgba(34,197,94,0.16); color: #86efac; }
     .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge.info { background: rgba(124,92,255,0.2); color: #c4b5fd; }
+
+    .model-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .model-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) { .model-metrics { grid-template-columns: 1fr; } }
+    .mini-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-stat span { font-size: 11px; color: var(--muted); }
+    .mini-stat strong { font-size: 14px; color: #fff; }
+    .mini-stat small { font-size: 11px; color: #86efac; }
+
+    .daily-wrap {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .daily-wrap.open { display: flex; }
+    .daily-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--panel-3);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+    }
+
     .list-item {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -151,7 +229,7 @@
       font-weight: 600;
       z-index: 99;
     }
-    .tabs { display: flex; gap: 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -167,23 +245,59 @@
       color: #fff;
       border-color: transparent;
     }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
   </style>
 </head>
 <body>
 
-  <!-- ACCESO AGENCIA -->
+  <!-- ACCESO / REGISTRO DE ESTUDIO -->
   <section id="view-login" class="screen active">
     <div class="auth-box">
       <div>
-        <h2 style="margin:0 0 4px;">Miua · Portal de Agencias</h2>
-        <div class="muted">Ingresa el código de tu estudio/agencia para ver tus modelos y comisiones en tiempo real.</div>
+        <h2 style="margin:0 0 4px;">Miua · Portal de Estudios</h2>
+        <div class="muted">Inicia sesión con tu estudio o registra una nueva agencia para gestionar tus modelos y ganancias diarias.</div>
       </div>
-      <div>
-        <label class="label" for="agencyCodeInput">Código de Agencia / Estudio</label>
-        <input id="agencyCodeInput" type="text" placeholder="Ej: EST-4821" value="EST-4821" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;" />
+
+      <div class="auth-tabs">
+        <button id="authTabLogin" type="button" class="auth-tab active" onclick="switchAuthTab('login')">Iniciar sesión</button>
+        <button id="authTabRegister" type="button" class="auth-tab" onclick="switchAuthTab('register')">Registrar estudio</button>
       </div>
-      <button type="button" class="btn primary" onclick="enterAgencyDashboard()">Entrar al panel</button>
-      <div class="muted" style="font-size:11px;">Conectado a la misma base de datos Firebase Realtime Database de la app Miua.</div>
+
+      <!-- LOGIN -->
+      <div id="formLogin" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="form-group">
+          <label class="label" for="loginCode">Código de Estudio / Agencia</label>
+          <input id="loginCode" type="text" placeholder="Ej: EST-4821" value="EST-4821" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="loginPin">Contraseña o PIN (opcional para estudios antiguos)</label>
+          <input id="loginPin" type="password" placeholder="Deja vacío si tu estudio no tiene clave aún" />
+        </div>
+        <button type="button" class="btn primary" onclick="loginStudio()">Entrar al panel</button>
+      </div>
+
+      <!-- REGISTRO -->
+      <div id="formRegister" style="display:none;flex-direction:column;gap:10px;">
+        <div class="form-group">
+          <label class="label" for="regName">Nombre del Estudio / Agencia</label>
+          <input id="regName" type="text" placeholder="Ej: Estudio Nova" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="regCode">Código de Estudio (se usará al registrar modelos)</label>
+          <input id="regCode" type="text" placeholder="Ej: EST-9050" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="regEmail">Correo de contacto</label>
+          <input id="regEmail" type="email" placeholder="estudio@ejemplo.com" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="regPin">Crea una contraseña o PIN</label>
+          <input id="regPin" type="password" placeholder="Mínimo 4 caracteres" />
+        </div>
+        <button type="button" class="btn primary" onclick="registerStudio()">Crear estudio y entrar</button>
+      </div>
+
+      <div class="muted" style="font-size:11px;">Conectado en tiempo real a Firebase Realtime Database de Miua.</div>
     </div>
   </section>
 
@@ -191,12 +305,12 @@
   <section id="view-dashboard" class="screen">
     <div class="topbar">
       <div>
-        <strong style="font-size:16px;">🏢 Panel de Agencia</strong>
+        <strong id="headerStudioName" style="font-size:16px;">🏢 Panel de Estudio</strong>
         <div id="headerCodeSub" class="muted">Código: EST-4821</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <span id="connStatusBadge" class="badge warn">Conectando...</span>
-        <button type="button" class="btn" onclick="logoutAgency()">Cambiar código</button>
+        <button type="button" class="btn" onclick="logoutAgency()">Cerrar sesión</button>
       </div>
     </div>
 
@@ -208,43 +322,62 @@
       <button type="button" class="btn primary" onclick="copyAgencyCode()">📋 Copiar código</button>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-4">
       <div class="stat-card">
         <span>Modelos vinculadas</span>
         <strong id="statModelsCount">0</strong>
-        <small>Sincronizado en vivo</small>
+        <small id="statActiveDays">0 días con actividad</small>
       </div>
       <div class="stat-card">
-        <span>Bruto generado</span>
+        <span>Ganado HOY (estudio/modelos)</span>
+        <strong id="statTodayCut">🪙 0 Oro</strong>
+        <small id="statTodayCop">≈ COP 0</small>
+      </div>
+      <div class="stat-card">
+        <span>Bruto histórico</span>
         <strong id="statTotalGross">🪙 0 Oro</strong>
         <small id="statGrossUsd">≈ $0.00 USD</small>
       </div>
       <div class="stat-card">
         <span>Parte Modelos / Estudio (50%)</span>
         <strong id="statTotalModelCut">🪙 0 Oro</strong>
-        <small id="statCutCop">≈ CO$0</small>
+        <small id="statCutCop">≈ COP 0</small>
       </div>
     </div>
 
     <div class="tabs">
-      <button id="tabModelsBtn" type="button" class="tab-btn active" onclick="switchTab('models')">👩 Modelos</button>
+      <button id="tabModelsBtn" type="button" class="tab-btn active" onclick="switchTab('models')">👩 Modelos y resumen diario</button>
+      <button id="tabDaysBtn" type="button" class="tab-btn" onclick="switchTab('days')">📅 Resumen por día</button>
       <button id="tabTxBtn" type="button" class="tab-btn" onclick="switchTab('tx')">💰 Movimientos</button>
     </div>
 
+    <!-- MODELOS -->
     <div id="panelModels" class="box">
       <div class="row-between">
-        <strong>Modelos registradas con tu código</strong>
-        <span class="muted">Actualización automática</span>
+        <strong>Listado por modelo (hoy y días trabajados)</strong>
+        <span class="muted">Toca "Ver días" en cada modelo</span>
       </div>
-      <div id="modelsList" style="display:flex;flex-direction:column;gap:8px;">
+      <div id="modelsList" style="display:flex;flex-direction:column;gap:10px;">
         <div class="muted">Esperando datos de Firebase...</div>
       </div>
     </div>
 
+    <!-- RESUMEN POR DÍA DEL ESTUDIO -->
+    <div id="panelDays" class="box" style="display:none;">
+      <div class="row-between">
+        <strong>Ganancias consolidadas por día</strong>
+        <span class="muted">Llamadas y regalos sumados</span>
+      </div>
+      <div id="daysList" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="muted">Aún no hay movimientos con fecha.</div>
+      </div>
+    </div>
+
+    <!-- MOVIMIENTOS -->
     <div id="panelTx" class="box" style="display:none;">
       <div class="row-between">
         <strong>Historial de comisiones (llamadas y regalos)</strong>
-        <span class="muted">Últimos 50 movimientos</span>
+        <span class="muted">Últimos 100 movimientos</span>
       </div>
       <div id="txList" style="display:flex;flex-direction:column;gap:8px;">
         <div class="muted">Aún no hay movimientos registrados.</div>
@@ -272,6 +405,9 @@
     const COP_RATE = 4100;
     let activeCode = "";
     let activeRefs = [];
+    let currentStats = {};
+    let currentModels = {};
+    let currentTx = [];
 
     function normalizeCode(raw) {
       return (raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
@@ -280,10 +416,39 @@
       const val = Number(n || 0);
       return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.00$/, "");
     }
+    function formatCopFromGold(gold) {
+      const cop = Math.round(Number(gold || 0) * 0.01 * COP_RATE);
+      return "COP " + cop.toLocaleString("es-CO");
+    }
     function showToast(msg) {
       const prev = document.querySelector(".toast-msg"); if (prev) prev.remove();
       const el = document.createElement("div"); el.className = "toast-msg"; el.textContent = msg;
-      document.body.appendChild(el); setTimeout(() => el.remove(), 2200);
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2500);
+    }
+    function simpleHash(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h) + str.charCodeAt(i);
+      return "h" + Math.abs(h).toString(16);
+    }
+    function toDayKey(ts) {
+      if (!ts) return "sin-fecha";
+      const d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return "sin-fecha";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function todayKey() {
+      return toDayKey(Date.now());
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+      document.getElementById("authTabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("formLogin").style.display = isLogin ? "flex" : "none";
+      document.getElementById("formRegister").style.display = isLogin ? "none" : "flex";
     }
 
     function clearListeners() {
@@ -291,15 +456,59 @@
       activeRefs = [];
     }
 
-    function enterAgencyDashboard() {
-      const code = normalizeCode(document.getElementById("agencyCodeInput").value);
-      if (!code || code.length < 3) {
-        showToast("Ingresa un código de agencia válido");
-        return;
+    async function registerStudio() {
+      const name = document.getElementById("regName").value.trim();
+      const code = normalizeCode(document.getElementById("regCode").value);
+      const email = document.getElementById("regEmail").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+
+      if (!name || name.length < 2) return showToast("Escribe el nombre del estudio");
+      if (!code || code.length < 3) return showToast("Escribe un código válido (ej: EST-9050)");
+      if (!pin || pin.length < 4) return showToast("La contraseña debe tener al menos 4 caracteres");
+
+      try {
+        const snap = await db.ref("agencies/" + code + "/profile").once("value");
+        if (snap.exists()) {
+          return showToast("Ese código ya está registrado. Inicia sesión.");
+        }
+        await db.ref("agencies/" + code + "/profile").set({
+          name,
+          code,
+          email,
+          pinHash: simpleHash(pin),
+          createdAt: Date.now()
+        });
+        showToast("Estudio registrado correctamente");
+        openDashboard(code, name);
+      } catch (err) {
+        showToast("Error al registrar estudio en Firebase");
       }
+    }
+
+    async function loginStudio() {
+      const code = normalizeCode(document.getElementById("loginCode").value);
+      const pin = document.getElementById("loginPin").value.trim();
+      if (!code || code.length < 3) return showToast("Ingresa un código de estudio válido");
+
+      try {
+        const snap = await db.ref("agencies/" + code + "/profile").once("value");
+        const profile = snap.val();
+        if (profile && profile.pinHash) {
+          if (!pin) return showToast("Este estudio requiere contraseña/PIN");
+          if (simpleHash(pin) !== profile.pinHash) return showToast("Contraseña o PIN incorrecto");
+        }
+        openDashboard(code, profile?.name || ("Estudio " + code));
+      } catch (err) {
+        // Fallback por si no hay permiso de lectura en profile
+        openDashboard(code, "Estudio " + code);
+      }
+    }
+
+    function openDashboard(code, studioName) {
       activeCode = code;
       localStorage.setItem("miua_agency_code", code);
       document.getElementById("agencyCodeDisplay").textContent = code;
+      document.getElementById("headerStudioName").textContent = "🏢 " + (studioName || "Panel de Estudio");
       document.getElementById("headerCodeSub").textContent = "Código: " + code;
 
       document.getElementById("view-login").classList.remove("active");
@@ -323,9 +532,186 @@
 
     function switchTab(tab) {
       document.getElementById("tabModelsBtn").classList.toggle("active", tab === "models");
+      document.getElementById("tabDaysBtn").classList.toggle("active", tab === "days");
       document.getElementById("tabTxBtn").classList.toggle("active", tab === "tx");
       document.getElementById("panelModels").style.display = tab === "models" ? "flex" : "none";
+      document.getElementById("panelDays").style.display = tab === "days" ? "flex" : "none";
       document.getElementById("panelTx").style.display = tab === "tx" ? "flex" : "none";
+    }
+
+    function toggleModelDays(id) {
+      const el = document.getElementById("days-" + id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function renderAll() {
+      const today = todayKey();
+      const modelsObj = currentModels || {};
+      const modelKeys = Object.keys(modelsObj);
+      const txList = currentTx || [];
+
+      // Agrupar movimientos por modelo y por día
+      const byModel = {};
+      const byDayStudio = {};
+      let todayCutStudio = 0;
+
+      txList.forEach(t => {
+        const day = toDayKey(t.ts);
+        const mid = t.modelId || "sin-id";
+        const gross = Number(t.gross || 0);
+        const cut = Number(t.modelCut || 0);
+        const isGift = t.source === "gift";
+
+        if (!byModel[mid]) {
+          byModel[mid] = { todayCut: 0, todayCalls: 0, todayGifts: 0, totalFromTx: 0, days: {} };
+        }
+        byModel[mid].totalFromTx += cut;
+        if (!byModel[mid].days[day]) {
+          byModel[mid].days[day] = { gross: 0, cut: 0, calls: 0, gifts: 0 };
+        }
+        byModel[mid].days[day].gross += gross;
+        byModel[mid].days[day].cut += cut;
+        if (isGift) byModel[mid].days[day].gifts += 1;
+        else byModel[mid].days[day].calls += 1;
+
+        if (day === today) {
+          byModel[mid].todayCut += cut;
+          if (isGift) byModel[mid].todayGifts += 1;
+          else byModel[mid].todayCalls += 1;
+          todayCutStudio += cut;
+        }
+
+        if (!byDayStudio[day]) byDayStudio[day] = { gross: 0, cut: 0, calls: 0, gifts: 0 };
+        byDayStudio[day].gross += gross;
+        byDayStudio[day].cut += cut;
+        if (isGift) byDayStudio[day].gifts += 1;
+        else byDayStudio[day].calls += 1;
+      });
+
+      const allDays = Object.keys(byDayStudio).sort((a, b) => b.localeCompare(a));
+      const grossTotal = Number(currentStats.totalGross) || txList.reduce((acc, t) => acc + Number(t.gross || 0), 0);
+      const cutTotal = Number(currentStats.totalModelCut) || txList.reduce((acc, t) => acc + Number(t.modelCut || 0), 0);
+
+      document.getElementById("statModelsCount").textContent = String(modelKeys.length);
+      document.getElementById("statActiveDays").textContent = allDays.filter(d => d !== "sin-fecha").length + " días con actividad";
+      document.getElementById("statTodayCut").textContent = "🪙 " + formatGold(todayCutStudio) + " Oro";
+      document.getElementById("statTodayCop").textContent = "≈ " + formatCopFromGold(todayCutStudio);
+      document.getElementById("statTotalGross").textContent = "🪙 " + formatGold(grossTotal) + " Oro";
+      document.getElementById("statGrossUsd").textContent = "≈ $" + (grossTotal * 0.01).toFixed(2) + " USD";
+      document.getElementById("statTotalModelCut").textContent = "🪙 " + formatGold(cutTotal) + " Oro";
+      document.getElementById("statCutCop").textContent = "≈ " + formatCopFromGold(cutTotal);
+
+      // Render modelos con ganancias de hoy y desglose por días
+      const modelsContainer = document.getElementById("modelsList");
+      if (!modelKeys.length) {
+        modelsContainer.innerHTML = `<div class="muted">Aún no hay modelos vinculadas al código <strong>${activeCode}</strong>. Pídeles que lo escriban en su registro.</div>`;
+      } else {
+        const sortedModels = modelKeys.map(k => {
+          const m = modelsObj[k] || {};
+          const mTx = byModel[k] || byModel[m.id] || byModel[m.name] || { todayCut: 0, todayCalls: 0, todayGifts: 0, totalFromTx: 0, days: {} };
+          return { key: k, m, mTx, totalEarned: Number(m.earnings || mTx.totalFromTx || 0) };
+        }).sort((a, b) => b.totalEarned - a.totalEarned);
+
+        modelsContainer.innerHTML = sortedModels.map(({ key, m, mTx, totalEarned }) => {
+          const safeId = key.replace(/[^a-zA-Z0-9_-]/g, "_");
+          const dayKeys = Object.keys(mTx.days).sort((a, b) => b.localeCompare(a));
+          const daysHtml = dayKeys.length
+            ? dayKeys.map(d => {
+                const info = mTx.days[d];
+                const label = d === today ? d + " (Hoy)" : (d === "sin-fecha" ? "Sin fecha" : d);
+                return `
+                  <div class="daily-row">
+                    <strong>${label}</strong>
+                    <span class="muted">📹 ${info.calls} llam. · 🎁 ${info.gifts} reg.</span>
+                    <strong style="color:#86efac;">+${formatGold(info.cut)} Oro</strong>
+                  </div>`;
+              }).join("")
+            : `<div class="muted">Sin registros diarios en transacciones todavía.</div>`;
+
+          return `
+            <div class="model-card">
+              <div class="row-between">
+                <div>
+                  <strong style="font-size:15px;">${m.name || "Modelo"} (${m.age || 22}) · ${m.city || "Colombia"}</strong>
+                  <div class="muted">Tarifa: 🪙 ${m.rate || 25} Oro/min · ID: ${key}</div>
+                </div>
+                <span class="badge ok">${m.status || "En línea"}</span>
+              </div>
+
+              <div class="model-metrics">
+                <div class="mini-stat">
+                  <span>Ganancias de HOY</span>
+                  <strong style="color:#fde047;">🪙 ${formatGold(mTx.todayCut)} Oro</strong>
+                  <small>${mTx.todayCalls} llam. · ${mTx.todayGifts} reg.</small>
+                </div>
+                <div class="mini-stat">
+                  <span>Total acumulado</span>
+                  <strong>🪙 ${formatGold(totalEarned)} Oro</strong>
+                  <small>≈ ${formatCopFromGold(totalEarned)}</small>
+                </div>
+                <div class="mini-stat">
+                  <span>Días trabajados</span>
+                  <strong>${dayKeys.filter(d => d !== "sin-fecha").length}</strong>
+                  <small>${dayKeys.length ? "Con detalle diario" : "Solo acumulado"}</small>
+                </div>
+              </div>
+
+              <div class="row-between">
+                <span class="muted">${dayKeys.length ? "Desglose por día disponible" : "Aún sin movimientos detallados"}</span>
+                <button type="button" class="btn sm" onclick="toggleModelDays('${safeId}')">📅 Ver días</button>
+              </div>
+              <div id="days-${safeId}" class="daily-wrap">
+                ${daysHtml}
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // Render resumen por día del estudio
+      const daysContainer = document.getElementById("daysList");
+      if (!allDays.length) {
+        daysContainer.innerHTML = `<div class="muted">Sin movimientos registrados todavía.</div>`;
+      } else {
+        daysContainer.innerHTML = allDays.map(d => {
+          const info = byDayStudio[d];
+          const label = d === today ? d + " (Hoy)" : (d === "sin-fecha" ? "Sin fecha" : d);
+          return `
+            <div class="list-item">
+              <div class="row-between">
+                <strong>📅 ${label}</strong>
+                <span class="badge ok">+${formatGold(info.cut)} Oro</span>
+              </div>
+              <div class="row-between muted">
+                <span>Bruto: ${formatGold(info.gross)} Oro · 📹 ${info.calls} llam. · 🎁 ${info.gifts} reg.</span>
+                <span>≈ ${formatCopFromGold(info.cut)}</span>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // Render movimientos
+      const txContainer = document.getElementById("txList");
+      if (!txList.length) {
+        txContainer.innerHTML = `<div class="muted">Sin movimientos de llamadas o regalos todavía.</div>`;
+      } else {
+        const sortedTx = [...txList].sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+        txContainer.innerHTML = sortedTx.map(t => {
+          const dt = t.ts ? new Date(Number(t.ts)).toLocaleString("es-CO", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "Sin fecha";
+          const src = t.source === "gift" ? "🎁 Regalo" : "📹 Videollamada";
+          const modelName = (modelsObj[t.modelId] && modelsObj[t.modelId].name) ? modelsObj[t.modelId].name : (t.modelId || "Modelo");
+          return `
+            <div class="list-item">
+              <div class="row-between">
+                <strong>${src} · ${modelName}</strong>
+                <span class="badge ok">+${formatGold(t.modelCut)} Oro</span>
+              </div>
+              <div class="row-between muted">
+                <span>Bruto: ${formatGold(t.gross)} Oro · Plataforma: ${formatGold(t.platformCut)} Oro</span>
+                <span>${dt}</span>
+              </div>
+            </div>`;
+        }).join("");
+      }
     }
 
     function listenAgencyData(code) {
@@ -336,75 +722,33 @@
 
       const statsRef = db.ref("agencies/" + code + "/stats");
       const modelsRef = db.ref("agencies/" + code + "/models");
-      const txRef = db.ref("agencies/" + code + "/transactions").limitToLast(50);
+      const txRef = db.ref("agencies/" + code + "/transactions").limitToLast(100);
 
       activeRefs.push(statsRef, modelsRef, txRef);
 
       statsRef.on("value", snap => {
-        const s = snap.val() || {};
-        const gross = Number(s.totalGross) || 0;
-        const cut = Number(s.totalModelCut) || 0;
-        document.getElementById("statTotalGross").textContent = "🪙 " + formatGold(gross) + " Oro";
-        document.getElementById("statGrossUsd").textContent = "≈ $" + (gross * 0.01).toFixed(2) + " USD";
-        document.getElementById("statTotalModelCut").textContent = "🪙 " + formatGold(cut) + " Oro";
-        document.getElementById("statCutCop").textContent = "≈ CO$" + Math.round(cut * 0.01 * COP_RATE).toLocaleString("es-CO");
-      }, err => {
+        currentStats = snap.val() || {};
+        renderAll();
+      }, () => {
         statusBadge.textContent = "Error permiso";
         statusBadge.className = "badge warn";
       });
 
       modelsRef.on("value", snap => {
-        const data = snap.val() || {};
-        const list = Object.values(data).sort((a, b) => (Number(b.earnings) || 0) - (Number(a.earnings) || 0));
-        document.getElementById("statModelsCount").textContent = String(list.length);
-        const container = document.getElementById("modelsList");
-        if (!list.length) {
-          container.innerHTML = `<div class="muted">Aún no hay modelos vinculadas al código <strong>${code}</strong>. Pídeles que lo escriban en el paso 1 de su registro.</div>`;
-          return;
-        }
-        container.innerHTML = list.map(m => `
-          <div class="list-item">
-            <div class="row-between">
-              <strong>${m.name || "Modelo"} (${m.age || 22}) · ${m.city || "Colombia"}</strong>
-              <span class="badge ok">${m.status || "En línea"}</span>
-            </div>
-            <div class="row-between muted">
-              <span>Tarifa: 🪙 ${m.rate || 25} Oro/min</span>
-              <strong style="color:#86efac;">Generado: 🪙 ${formatGold(m.earnings || 0)} Oro</strong>
-            </div>
-          </div>
-        `).join("");
+        currentModels = snap.val() || {};
+        renderAll();
       });
 
       txRef.on("value", snap => {
         const data = snap.val() || {};
-        const list = Object.values(data).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-        const container = document.getElementById("txList");
-        if (!list.length) {
-          container.innerHTML = `<div class="muted">Sin movimientos de llamadas o regalos todavía.</div>`;
-          return;
-        }
-        container.innerHTML = list.map(t => {
-          const dt = t.ts ? new Date(t.ts).toLocaleString("es-CO", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
-          const src = t.source === "gift" ? "🎁 Regalo" : "📹 Videollamada";
-          return `
-            <div class="list-item">
-              <div class="row-between">
-                <strong>${src} · ${t.modelId || "Modelo"}</strong>
-                <span class="badge ok">+${formatGold(t.modelCut)} Oro</span>
-              </div>
-              <div class="row-between muted">
-                <span>Bruto: ${formatGold(t.gross)} Oro · Plataforma: ${formatGold(t.platformCut)} Oro</span>
-                <span>${dt}</span>
-              </div>
-            </div>`;
-        }).join("");
+        currentTx = Object.values(data);
+        renderAll();
       });
     }
 
     const saved = localStorage.getItem("miua_agency_code");
     if (saved) {
-      document.getElementById("agencyCodeInput").value = saved;
+      document.getElementById("loginCode").value = saved;
     }
   </script>
 </body>
