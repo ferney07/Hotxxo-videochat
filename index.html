@@ -3565,26 +3565,92 @@
     }
     async function switchCamera() {
       if (!localStream) return iniciarCamara();
-      const tracksPrevios = localStream.getVideoTracks(), trackAnterior = tracksPrevios[0] || null, idActual = trackAnterior?.getSettings?.().deviceId || null, modoRespaldo = facingModeActual;
+      const tracksPrevios = localStream.getVideoTracks();
+      const trackAnterior = tracksPrevios[0] || null;
+      const idActual = trackAnterior?.getSettings?.().deviceId || null;
+      const modoRespaldo = facingModeActual;
+      const siguienteModo = facingModeActual === "user" ? "environment" : "user";
+
       try {
         setEstado("Cambiando lente...");
-        const dispositivos = await navigator.mediaDevices.enumerateDevices(), camarasDisponibles = dispositivos.filter(d => d.kind === "videoinput");
-        let nuevoStream = null; const siguienteModo = facingModeActual === "user" ? "environment" : "user";
-        try { nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: siguienteModo }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: false }); } catch (_) {}
+        const dispositivos = await navigator.mediaDevices.enumerateDevices();
+        const camarasDisponibles = dispositivos.filter(d => d.kind === "videoinput");
+
+        // 1. Liberar la cámara actual ANTES de abrir la otra (evita el bloqueo en Android)
+        tracksPrevios.forEach(t => {
+          localStream.removeTrack(t);
+          t.stop();
+        });
+        await new Promise(r => setTimeout(r, 200));
+
+        let nuevoStream = null;
+        const intentos = [
+          { video: { facingMode: { exact: siguienteModo } }, audio: false },
+          { video: { facingMode: { ideal: siguienteModo }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }
+        ];
+
+        for (const opts of intentos) {
+          try {
+            const s = await navigator.mediaDevices.getUserMedia(opts);
+            const vt = s?.getVideoTracks()?.[0];
+            if (vt && vt.getSettings?.().deviceId !== idActual) {
+              nuevoStream = s;
+              break;
+            } else if (s) {
+              s.getTracks().forEach(t => t.stop());
+            }
+          } catch (_) {}
+        }
+
+        // 2. Respaldo por deviceId si facingMode no cambió de lente
         if (!nuevoStream && camarasDisponibles.length > 1) {
           const candidatas = camarasDisponibles.filter(d => d.deviceId && d.deviceId !== idActual);
-          const elegida = candidatas.find(d => siguienteModo === "environment" ? /back|rear|trasera|0/i.test(d.label) : /front|user|frontal|1/i.test(d.label)) || candidatas[0] || camarasDisponibles[0];
-          nuevoStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: elegida.deviceId } }, audio: false });
+          const elegida = candidatas.find(d =>
+            siguienteModo === "environment"
+              ? /back|rear|trasera|environment|0/i.test(d.label)
+              : /front|user|frontal|1/i.test(d.label)
+          ) || candidatas[0];
+          if (elegida) {
+            nuevoStream = await navigator.mediaDevices.getUserMedia({
+              video: { deviceId: { exact: elegida.deviceId } },
+              audio: false
+            });
+          }
         }
-        const nuevoVideoTrack = nuevoStream?.getVideoTracks()?.[0]; if (!nuevoVideoTrack) throw new Error("Sin track");
-        const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(nuevoVideoTrack);
-        tracksPrevios.forEach(t => { localStream.removeTrack(t); t.stop(); });
+
+        const nuevoVideoTrack = nuevoStream?.getVideoTracks()?.[0];
+        if (!nuevoVideoTrack) throw new Error("Sin track");
+
+        const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null;
+        if (sender) await sender.replaceTrack(nuevoVideoTrack);
+
         localStream.addTrack(nuevoVideoTrack);
         facingModeActual = siguienteModo;
-        videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {});
+        videoLocal.srcObject = localStream;
+        videoLocal.classList.toggle("rear", facingModeActual !== "user");
+        await videoLocal.play().catch(() => {});
         setEstado(pc ? "¡Conectado en videollamada!" : "Cámara cambiada.");
       } catch (err) {
-        try { await new Promise(r => setTimeout(r, 400)); const fb = await navigator.mediaDevices.getUserMedia({ video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo }, audio: false }); const ft = fb.getVideoTracks()[0]; if (ft) { const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null; if (sender) await sender.replaceTrack(ft); localStream.getVideoTracks().forEach(t => localStream.removeTrack(t)); localStream.addTrack(ft); videoLocal.srcObject = localStream; videoLocal.classList.toggle("rear", facingModeActual !== "user"); await videoLocal.play().catch(() => {}); } setEstado("Se mantuvo la cámara actual."); } catch (_) { setEstado("No se pudo reactivar la cámara."); }
+        try {
+          await new Promise(r => setTimeout(r, 300));
+          const fb = await navigator.mediaDevices.getUserMedia({
+            video: idActual ? { deviceId: { ideal: idActual } } : { facingMode: modoRespaldo },
+            audio: false
+          });
+          const ft = fb.getVideoTracks()[0];
+          if (ft) {
+            const sender = pc ? pc.getSenders().find(s => s.track?.kind === "video") : null;
+            if (sender) await sender.replaceTrack(ft);
+            localStream.getVideoTracks().forEach(t => { localStream.removeTrack(t); t.stop(); });
+            localStream.addTrack(ft);
+            videoLocal.srcObject = localStream;
+            videoLocal.classList.toggle("rear", facingModeActual !== "user");
+            await videoLocal.play().catch(() => {});
+          }
+          setEstado("Se mantuvo la cámara actual.");
+        } catch (_) {
+          setEstado("No se pudo reactivar la cámara.");
+        }
       }
     }
     async function attachRoomPeerConnection(salaRef, isCreator, myRole) {
