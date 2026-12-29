@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Panel Privado · Control Central</title>
+  <title>Panel Privado · Control Central Miua</title>
   <style>
     :root {
       --bg: #07090e; --panel: #111622; --panel-2: #182032;
@@ -16,22 +16,21 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
-    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 18px 16px 44px; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .auth-card { max-width: 400px; margin: 72px auto; }
+    .auth-card { max-width: 420px; margin: 64px auto; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .stat span { display: block; font-size: 11.5px; color: var(--muted); }
     .stat strong { font-size: 22px; color: #fff; }
     .stat small { display: block; font-size: 11px; color: var(--accent); margin-top: 2px; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; }
     label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
     .btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: #fff; background: var(--panel-2); }
     .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05080f; }
     .btn.ok { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
     .btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .btn.warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
     .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(56,189,248,0.16); color: #7dd3fc; }
     .badge.ok { background: rgba(34,197,94,0.18); color: #86efac; }
     .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
@@ -40,10 +39,15 @@
     .tab { border: 1px solid var(--border); background: var(--panel); color: var(--muted); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
     .tab.active { background: var(--panel-2); color: #fff; border-color: var(--accent); }
     .item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .kyc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .kyc-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #05070c; cursor: zoom-in; }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
     .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 99; }
     .err { color: #fca5a5; font-size: 12px; min-height: 16px; }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 120; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 90dvh; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); }
   </style>
 </head>
 <body>
@@ -52,7 +56,7 @@
       <div class="row">
         <div>
           <h2 style="margin:0;">Acceso Privado</h2>
-          <div class="muted">Solo propietario · Separado de la app pública</div>
+          <div class="muted">Firebase Auth + Verificación de rol admin</div>
         </div>
         <span class="badge danger">PRIVADO</span>
       </div>
@@ -61,16 +65,12 @@
         <input id="admEmail" type="email" placeholder="admin@tudominio.com" autocomplete="username" />
       </div>
       <div>
-        <label for="admPass">Contraseña</label>
+        <label for="admPass">Contraseña (Firebase Auth)</label>
         <input id="admPass" type="password" placeholder="••••••••" autocomplete="current-password" />
       </div>
-      <div>
-        <label for="admPin">PIN de seguridad (4–6 dígitos)</label>
-        <input id="admPin" type="password" placeholder="Ej: 2026" inputmode="numeric" />
-      </div>
       <div id="authErr" class="err"></div>
-      <button class="btn primary" onclick="loginAdmin()">Entrar al panel de control</button>
-      <div class="muted">En producción, activa <strong>Firebase Authentication</strong> + <strong>Reglas de seguridad</strong> para que solo tu UID pueda leer y escribir estos nodos.</div>
+      <button class="btn primary" onclick="loginAdmin()">Entrar con Firebase Auth</button>
+      <div class="muted">Requiere <code>roles_admin/{uid}: true</code> en Realtime Database.</div>
     </div>
   </div>
 
@@ -78,80 +78,54 @@
     <div class="card">
       <div class="row">
         <div>
-          <h2 style="margin:0;">Panel de Administración Privado</h2>
-          <div id="admSessionInfo" class="muted">Reparto global activo: 50% Plataforma / 50% Modelo o Agencia</div>
+          <h2 style="margin:0;">Panel de Administración Privado · Tiempo Real</h2>
+          <div id="admSessionInfo" class="muted">Reparto global: 50% Plataforma / 50% Modelo o Agencia</div>
         </div>
         <div class="row">
-          <button class="btn" onclick="syncAll()">↻ Sincronizar Firebase</button>
+          <span class="badge ok">● En vivo</span>
           <button class="btn danger" onclick="logoutAdmin()">Cerrar sesión</button>
         </div>
       </div>
     </div>
 
     <div class="grid-4">
-      <div class="stat">
-        <span>Plataforma (50% bruto)</span>
-        <strong id="stAppRev">0 Oro</strong>
-        <small id="stAppCop">≈ CO$0</small>
-      </div>
-      <div class="stat">
-        <span>Verificaciones pendientes</span>
-        <strong id="stPendingVer">0</strong>
-        <small>Selfies 3D por aprobar</small>
-      </div>
-      <div class="stat">
-        <span>Reportes abiertos</span>
-        <strong id="stOpenRep">0</strong>
-        <small>Anti-abuso activo</small>
-      </div>
-      <div class="stat">
-        <span>Retiros pendientes</span>
-        <strong id="stPendingWd">0</strong>
-        <small>Agencias y modelos</small>
-      </div>
+      <div class="stat"><span>Plataforma (50% bruto)</span><strong id="stAppRev">0 Oro</strong><small id="stAppCop">≈ CO$0</small></div>
+      <div class="stat"><span>Agencias activas</span><strong id="stAgenciesCount">0</strong><small id="stAgenciesGross">Bruto: 0 Oro</small></div>
+      <div class="stat"><span>Verificaciones pendientes</span><strong id="stPendingVer">0</strong><small>Selfies 3D por revisar</small></div>
+      <div class="stat"><span>Soporte / Reportes</span><strong id="stSupportOpen">0 / 0</strong><small id="stPendingWd">Retiros pendientes: 0</small></div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="verifications" onclick="switchTab('verifications')">Verificaciones faciales</button>
-      <button class="tab" data-tab="reports" onclick="switchTab('reports')">Reportes y reembolsos</button>
-      <button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Retiros (50%)</button>
-      <button class="tab" data-tab="security" onclick="switchTab('security')">Seguridad y Reglas</button>
+      <button class="tab active" data-tab="verifications" onclick="switchTab('verifications')">Verificaciones (KYC)</button>
+      <button class="tab" data-tab="agencies" onclick="switchTab('agencies')">Agencias en vivo</button>
+      <button class="tab" data-tab="support" onclick="switchTab('support')">Soporte (Tickets)</button>
+      <button class="tab" data-tab="reports" onclick="switchTab('reports')">Reportes</button>
+      <button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Retiros</button>
+      <button class="tab" data-tab="security" onclick="switchTab('security')">Seguridad</button>
     </div>
 
     <div id="tab-verifications" class="card">
-      <strong>Cola de verificaciones faciales</strong>
-      <div id="verList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="row"><strong>Cola de verificación facial (anti-fraude)</strong><span class="muted">Toca una selfie para ampliar</span></div>
+      <div id="verList" class="kyc-grid"></div>
     </div>
-
-    <div id="tab-reports" class="card hidden">
-      <strong>Reportes de videollamada</strong>
-      <div id="repList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-
-    <div id="tab-withdrawals" class="card hidden">
-      <strong>Solicitudes de retiro (Agencias y Modelos)</strong>
-      <div id="wdList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-
+    <div id="tab-agencies" class="card hidden"><div id="agList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+    <div id="tab-support" class="card hidden"><div id="supList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+    <div id="tab-reports" class="card hidden"><div id="repList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+    <div id="tab-withdrawals" class="card hidden"><div id="wdList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
     <div id="tab-security" class="card hidden">
-      <strong>Blindaje recomendado en Firebase Realtime Database</strong>
-      <div class="muted">Como este archivo vive <strong>fuera</strong> de la app pública (`index-v7.html`), nadie ve el acceso en el celular. Para que tampoco puedan entrar aunque descubran la URL:</div>
       <div class="item">
-        <div>1. Sube <code>admin-control-privado.html</code> a una ruta privada o hosting separado (por ejemplo, con otro nombre que solo tú sepas).</div>
-        <div>2. Cambia el PIN por defecto en este código y activa <strong>Email/Password</strong> en Firebase Authentication.</div>
-        <div>3. En <strong>Reglas de Firebase Realtime Database</strong>, restringe <code>/withdrawals</code>, <code>/verifications</code>, <code>/reports</code> y <code>/agencies</code> solo a tu UID de administrador.</div>
-      </div>
-      <div class="item">
-        <div class="muted">Cambiar PIN local de acceso rápido (guardado solo en este navegador):</div>
-        <div class="row">
-          <input id="newPinInput" type="password" placeholder="Nuevo PIN" style="max-width:200px;" />
-          <button class="btn ok" onclick="saveNewPin()">Actualizar PIN</button>
-        </div>
+        <div>UID autenticado: <code id="admUidText">-</code></div>
+        <div>Asegúrate de tener <code>roles_admin/{uid}: true</code> y publicar las reglas de Realtime DB + Storage.</div>
       </div>
     </div>
   </div>
 
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Vista ampliada" />
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const firebaseConfig = {
@@ -165,129 +139,148 @@
       measurementId: "G-D8Z6ZJNSED"
     };
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
 
-    const PIN_KEY = "miua_admin_pin_v1";
-    const getPin = () => localStorage.getItem(PIN_KEY) || "2026";
-
-    let verifications = [
-      { id: "ver_1", alias: "Sofía", email: "sofia.demo@mail.com", status: "pending", note: "Selfie 3D recibida" }
-    ];
-    let reports = [
-      { id: "rep_1", target: "Camila", reporter: "usuario_demo@mail.com", reason: "No tapar la cámara ni esconderse", charged: 20, blackPct: 78, confidence: "Alta", status: "open" }
-    ];
-    let withdrawals = [
-      { id: "wd_1", source: "Agencia EST-4821", method: "BINANCE", amt: 2400, dest: "estudio@mail.com", status: "Pendiente", ts: "Hoy" }
-    ];
-    let appRevenueGold = 1250;
+    let verifications = [], agencies = [], tickets = [], reports = [], withdrawals = [], listeners = [];
 
     function toast(msg) {
       const old = document.querySelector(".toast"); if (old) old.remove();
       const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
-      document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+      document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
     }
+    function openLightbox(src) { if (!src) return; document.getElementById("lightboxImg").src = src; document.getElementById("lightbox").classList.add("open"); }
 
-    function loginAdmin() {
+    async function loginAdmin() {
       const email = (document.getElementById("admEmail").value || "").trim();
       const pass = (document.getElementById("admPass").value || "").trim();
-      const pin = (document.getElementById("admPin").value || "").trim();
       const err = document.getElementById("authErr");
-      if (!email || pass.length < 6) { err.textContent = "Ingresa correo válido y contraseña (mín. 6 caracteres)."; return; }
-      if (pin !== getPin()) { err.textContent = "PIN de seguridad incorrecto."; return; }
+      if (!email || pass.length < 6) { err.textContent = "Ingresa correo y contraseña válidos."; return; }
       err.textContent = "";
-      document.getElementById("authView").classList.add("hidden");
-      document.getElementById("dashView").classList.remove("hidden");
-      renderAll();
-      syncAll();
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+        const roleSnap = await db.ref("roles_admin/" + uid).once("value");
+        if (roleSnap.val() !== true) {
+          await auth.signOut();
+          err.textContent = "Tu UID no está autorizado en roles_admin/" + uid;
+          return;
+        }
+        document.getElementById("admUidText").textContent = uid;
+        document.getElementById("admSessionInfo").textContent = "Admin: " + email + " · 50% Plataforma / 50% Modelo o Agencia";
+        document.getElementById("authView").classList.add("hidden");
+        document.getElementById("dashView").classList.remove("hidden");
+        startLiveListeners();
+      } catch (e) {
+        err.textContent = "Error: " + (e.message || e);
+      }
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
+      listeners.forEach(r => r.off()); listeners = [];
+      await auth.signOut().catch(() => {});
       document.getElementById("dashView").classList.add("hidden");
       document.getElementById("authView").classList.remove("hidden");
     }
 
-    function saveNewPin() {
-      const np = (document.getElementById("newPinInput").value || "").trim();
-      if (np.length < 4) { toast("El PIN debe tener al menos 4 dígitos"); return; }
-      localStorage.setItem(PIN_KEY, np);
-      document.getElementById("newPinInput").value = "";
-      toast("PIN actualizado en este navegador");
-    }
-
     function switchTab(name) {
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      ["verifications", "reports", "withdrawals", "security"].forEach(t => {
+      ["verifications", "agencies", "support", "reports", "withdrawals", "security"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
       });
     }
 
-    function syncAll() {
-      db.ref("withdrawals/agencies").once("value").then(snap => {
-        if (!snap.exists()) return;
-        const found = [];
-        snap.forEach(ag => {
-          ag.forEach(ch => {
-            const v = ch.val() || {};
-            found.push({
-              id: ch.key,
-              source: "Agencia " + ag.key,
-              method: (v.method || "N/A").toUpperCase(),
-              amt: Number(v.amt || 0),
-              dest: v.dest || "-",
-              status: v.status || "Pendiente",
-              ts: v.ts || ""
-            });
-          });
-        });
-        if (found.length) { withdrawals = found; renderAll(); toast("Retiros sincronizados desde Firebase"); }
-      }).catch(() => {});
+    function startLiveListeners() {
+      listeners.forEach(r => r.off()); listeners = [];
+      const verRef = db.ref("verifications"), agRef = db.ref("agencies"), supRef = db.ref("support_tickets"), repRef = db.ref("reports"), wdRef = db.ref("withdrawals");
+      listeners.push(verRef, agRef, supRef, repRef, wdRef);
+
+      verRef.on("value", s => { verifications = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0)); renderAll(); });
+      agRef.on("value", s => {
+        agencies = Object.entries(s.val() || {}).map(([code, v]) => ({
+          code, name: v.profile?.name || ("Estudio " + code), modelsCount: Object.keys(v.models || {}).length,
+          totalGross: Number(v.stats?.totalGross || 0), totalModelCut: Number(v.stats?.totalModelCut || 0)
+        }));
+        renderAll();
+      });
+      supRef.on("value", s => { tickets = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); renderAll(); });
+      repRef.on("value", s => { reports = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); renderAll(); });
+      wdRef.on("value", s => {
+        const obj = s.val() || {};
+        withdrawals = Object.entries(obj).filter(([, v]) => v && typeof v === "object" && v.amt !== undefined).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAll();
+      });
     }
 
     function resolveVer(id, status) {
-      const v = verifications.find(x => x.id === id);
-      if (v) { v.status = status; renderAll(); toast("Verificación: " + status); }
+      const rejectionReason = status === "rejected" ? (document.getElementById("rej-" + id)?.value || "No cumple verificación") : "";
+      db.ref("verifications/" + id).update({ status, rejectionReason, reviewedAt: Date.now() }).then(() => toast("KYC: " + status));
     }
-
-    function resolveRep(id, action) {
-      const r = reports.find(x => x.id === id);
-      if (!r) return;
-      r.status = action === "refund" ? "reembolsado" : "descartado";
-      renderAll();
-      toast(action === "refund" ? "Reembolso aprobado" : "Reporte marcado como falso");
+    function replyTicket(id, closeAfter) {
+      const reply = (document.getElementById("sup-reply-" + id)?.value || "").trim();
+      db.ref("support_tickets/" + id).update({ reply, status: closeAfter ? "closed" : "open", updatedAt: Date.now() }).then(() => toast(closeAfter ? "Ticket cerrado" : "Respuesta enviada"));
     }
-
-    function resolveWd(id, status) {
-      const w = withdrawals.find(x => x.id === id);
-      if (w) { w.status = status; renderAll(); toast("Retiro: " + status); }
-    }
+    function resolveRep(id, action) { db.ref("reports/" + id).update({ status: action === "refund" ? "reembolsado" : "descartado", resolvedAt: Date.now() }).then(() => toast("Reporte actualizado")); }
+    function resolveWd(id, status) { db.ref("withdrawals/" + id).update({ status, resolvedAt: Date.now() }).then(() => toast("Retiro: " + status)); }
 
     function renderAll() {
-      document.getElementById("stAppRev").textContent = appRevenueGold.toLocaleString("es-CO") + " Oro";
-      document.getElementById("stAppCop").textContent = "≈ CO$" + Math.round(appRevenueGold * 0.01 * 4100).toLocaleString("es-CO");
+      const totalGross = agencies.reduce((a, b) => a + b.totalGross, 0);
+      const appRev = Math.round(totalGross * 0.5 * 100) / 100;
+      document.getElementById("stAppRev").textContent = appRev.toLocaleString("es-CO") + " Oro";
+      document.getElementById("stAppCop").textContent = "≈ CO$" + Math.round(appRev * 0.01 * 4100).toLocaleString("es-CO");
+      document.getElementById("stAgenciesCount").textContent = String(agencies.length);
+      document.getElementById("stAgenciesGross").textContent = "Bruto: " + totalGross.toLocaleString("es-CO") + " Oro";
       document.getElementById("stPendingVer").textContent = String(verifications.filter(v => v.status === "pending").length);
-      document.getElementById("stOpenRep").textContent = String(reports.filter(r => r.status === "open").length);
-      document.getElementById("stPendingWd").textContent = String(withdrawals.filter(w => w.status === "Pendiente").length);
+      document.getElementById("stSupportOpen").textContent = tickets.filter(t => t.status !== "closed").length + " / " + reports.filter(r => r.status === "open").length;
+      document.getElementById("stPendingWd").textContent = "Retiros pendientes: " + withdrawals.filter(w => w.status === "Pendiente" || w.status === "pending").length;
 
-      document.getElementById("verList").innerHTML = verifications.map(v => `
+      document.getElementById("verList").innerHTML = verifications.length ? verifications.map(v => `
         <div class="item">
-          <div class="row"><strong>${v.alias} (${v.email})</strong><span class="badge ${v.status === 'approved' ? 'ok' : v.status === 'rejected' ? 'danger' : 'warn'}">${v.status}</span></div>
-          <div class="muted">${v.note}</div>
-          ${v.status === 'pending' ? `<div class="row"><button class="btn ok" onclick="resolveVer('${v.id}','approved')">Aprobar</button><button class="btn danger" onclick="resolveVer('${v.id}','rejected')">Rechazar</button></div>` : ''}
-        </div>`).join("");
+          <div class="row"><strong>${v.alias || "Modelo"} · ${v.age || "?"}a</strong><span class="badge ${v.status === 'approved' ? 'ok' : v.status === 'rejected' ? 'danger' : 'warn'}">${v.status || 'pending'}</span></div>
+          <div class="muted">${v.email || ""} · ${v.city || ""} · Agencia: ${v.agencyCode || "-"}</div>
+          ${v.photoUrl ? `<img class="kyc-photo" src="${v.photoUrl}" alt="Selfie KYC" onclick="openLightbox('${v.photoUrl}')" />` : `<div class="muted">Sin foto en Storage.</div>`}
+          ${v.status === 'pending' ? `
+            <select id="rej-${v.id}">
+              <option value="Captura de pantalla o rostro no coincide">Motivo: Captura o rostro no coincide</option>
+              <option value="Edad no verificable / posible menor">Motivo: Edad no verificable</option>
+              <option value="Iluminación insuficiente o cámara tapada">Motivo: Iluminación / cámara tapada</option>
+            </select>
+            <div class="row"><button class="btn ok" onclick="resolveVer('${v.id}','approved')">Aprobar</button><button class="btn danger" onclick="resolveVer('${v.id}','rejected')">Rechazar</button></div>
+          ` : (v.rejectionReason ? `<div class="muted" style="color:#fca5a5;">Motivo: ${v.rejectionReason}</div>` : "")}
+        </div>
+      `).join("") : `<div class="muted">Sin verificaciones pendientes.</div>`;
 
-      document.getElementById("repList").innerHTML = reports.map(r => `
+      document.getElementById("agList").innerHTML = agencies.length ? agencies.map(a => `
+        <div class="item">
+          <div class="row"><strong>🏢 ${a.name} (${a.code})</strong><span class="badge ok">${a.modelsCount} modelos</span></div>
+          <div class="muted">Bruto: ${a.totalGross} Oro · Modelos/Estudio: ${a.totalModelCut} Oro · Plataforma: ${Math.round(a.totalGross * 0.5)} Oro</div>
+        </div>
+      `).join("") : `<div class="muted">Sin agencias registradas.</div>`;
+
+      document.getElementById("supList").innerHTML = tickets.length ? tickets.map(t => `
+        <div class="item">
+          <div class="row"><strong>${t.category} · ${t.email} (${t.role})</strong><span class="badge ${t.status === 'closed' ? 'ok' : 'warn'}">${t.status}</span></div>
+          <div>${t.message}</div>
+          <input id="sup-reply-${t.id}" type="text" placeholder="Escribe respuesta..." value="${t.reply || ''}" />
+          <div class="row"><button class="btn primary" onclick="replyTicket('${t.id}', false)">Responder</button><button class="btn ok" onclick="replyTicket('${t.id}', true)">Responder y cerrar</button></div>
+        </div>
+      `).join("") : `<div class="muted">Sin tickets de soporte.</div>`;
+
+      document.getElementById("repList").innerHTML = reports.length ? reports.map(r => `
         <div class="item">
           <div class="row"><strong>${r.target} · ${r.reason}</strong><span class="badge ${r.status === 'open' ? 'warn' : 'ok'}">${r.status}</span></div>
-          <div class="muted">Reportó: ${r.reporter} · Confianza: ${r.confidence} · Cobrado: ${r.charged} Oro · Negro: ${r.blackPct}%</div>
-          ${r.status === 'open' ? `<div class="row"><button class="btn danger" onclick="resolveRep('${r.id}','refund')">Confirmar y reembolsar</button><button class="btn" onclick="resolveRep('${r.id}','dismiss')">Reporte falso</button></div>` : ''}
-        </div>`).join("");
+          <div class="muted">Reportó: ${r.reporter} · Cobrado: ${r.charged} Oro · Negro: ${r.blackPct}%</div>
+          ${r.status === 'open' ? `<div class="row"><button class="btn danger" onclick="resolveRep('${r.id}','refund')">Reembolsar</button><button class="btn" onclick="resolveRep('${r.id}','dismiss')">Falso</button></div>` : ''}
+        </div>
+      `).join("") : `<div class="muted">Sin reportes.</div>`;
 
-      document.getElementById("wdList").innerHTML = withdrawals.map(w => `
+      document.getElementById("wdList").innerHTML = withdrawals.length ? withdrawals.map(w => `
         <div class="item">
-          <div class="row"><strong>${w.source} · ${w.method} · ${w.amt.toLocaleString("es-CO")} Oro</strong><span class="badge ${w.status === 'Pagado' ? 'ok' : 'warn'}">${w.status}</span></div>
-          <div class="muted">Destino: ${w.dest} · ${w.ts}</div>
-          ${w.status === 'Pendiente' ? `<div class="row"><button class="btn ok" onclick="resolveWd('${w.id}','Pagado')">Marcar pagado</button><button class="btn danger" onclick="resolveWd('${w.id}','Rechazado')">Rechazar</button></div>` : ''}
-        </div>`).join("");
+          <div class="row"><strong>${w.source} · ${w.method} · ${Number(w.amt || 0).toLocaleString("es-CO")} Oro</strong><span class="badge ${w.status === 'Pagado' ? 'ok' : 'warn'}">${w.status}</span></div>
+          <div class="muted">Destino: ${w.dest} · Agencia: ${w.agencyCode || '-'}</div>
+          ${(w.status === 'Pendiente' || w.status === 'pending') ? `<div class="row"><button class="btn ok" onclick="resolveWd('${w.id}','Pagado')">Marcar pagado</button><button class="btn danger" onclick="resolveWd('${w.id}','Rechazado')">Rechazar</button></div>` : ''}
+        </div>
+      `).join("") : `<div class="muted">Sin retiros.</div>`;
     }
   </script>
 </body>
