@@ -1,0 +1,83 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "roles_admin": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('roles_admin/' + auth.uid).val() === true)",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "verifications": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('roles_admin/' + auth.uid).val() === true)",
+        ".write": "auth != null && auth.uid === $uid",
+        "status": {
+          ".write": "auth != null && root.child('roles_admin/' + auth.uid).val() === true"
+        },
+        "rejectionReason": {
+          ".write": "auth != null && root.child('roles_admin/' + auth.uid).val() === true"
+        },
+        "reviewedAt": {
+          ".write": "auth != null && root.child('roles_admin/' + auth.uid).val() === true"
+        }
+      }
+    },
+    "agencies": {
+      "$code": {
+        ".read": "auth != null",
+        "profile": {
+          ".write": "auth != null"
+        },
+        "models": {
+          ".write": "auth != null"
+        },
+        "stats": {
+          ".write": "auth != null"
+        },
+        "transactions": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "withdrawals": {
+      ".read": "auth != null && root.child('roles_admin/' + auth.uid).val() === true",
+      "$reqId": {
+        ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('roles_admin/' + auth.uid).val() === true)",
+        ".write": "auth != null"
+      }
+    },
+    "reports": {
+      ".read": "auth != null && root.child('roles_admin/' + auth.uid).val() === true",
+      "$repId": {
+        ".write": "auth != null"
+      }
+    },
+    "support_tickets": {
+      ".read": "auth != null",
+      "$ticketId": {
+        ".write": "auth != null"
+      }
+    },
+    "queue": {
+      "$role": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
