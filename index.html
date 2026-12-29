@@ -188,7 +188,7 @@
       pointer-events: none;
     }
     .call-timer-pill.active {
-      display: inline-flex;
+      display: inline-flex !important;
       align-items: center;
       gap: 5px;
     }
@@ -2949,10 +2949,13 @@
     }
 
     function startCallTimer() {
-      stopCallTimer();
+      const pill = document.getElementById("callTimerPill");
+      if (callTimerInterval) {
+        if (pill) pill.classList.add("active");
+        return;
+      }
       callTimerSeconds = 0;
       renderCallTimer();
-      const pill = document.getElementById("callTimerPill");
       if (pill) pill.classList.add("active");
       callTimerInterval = setInterval(() => {
         callTimerSeconds += 1;
@@ -3210,6 +3213,7 @@
     let disconnectGraceTimer = null;
 
     function startBillingOnce() {
+      startCallTimer();
       if (callBillingStarted || callInterval) return;
       callBillingStarted = true;
       startBillingMonitor();
@@ -3405,6 +3409,7 @@
       if (key) seenEarningIds.add(key);
 
       if (currentRole === "female" && Number(val.cut) > 0) {
+        startCallTimer();
         const cut = Math.round(Number(val.cut) * 100) / 100;
         modelEarnings = Math.round((modelEarnings + cut) * 100) / 100;
         todayEarnedGold = Math.round((todayEarnedGold + cut) * 100) / 100;
@@ -3628,6 +3633,7 @@
           if (disconnectGraceTimer) { clearTimeout(disconnectGraceTimer); disconnectGraceTimer = null; }
           setGlobeState("hidden");
           setEstado("¡Conectado en videollamada!");
+          startCallTimer();
           if (localStream) {
             await ensureAudioTrackAlive();
             await syncMediaTracksToPeer(localStream);
@@ -3656,6 +3662,7 @@
           videoRemoto.play().catch(() => {});
           setGlobeState("hidden");
           setEstado("¡Conectado en videollamada!");
+          startCallTimer();
           startBillingOnce();
         }
       };
